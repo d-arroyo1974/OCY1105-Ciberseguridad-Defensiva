@@ -1,0 +1,20 @@
+# OCY1105 · Ciberseguridad Defensiva — Portal Web Interactivo
+
+Portal educativo interactivo estilo consola SOC / Blue Team para la asignatura **OCY1105 Ciberseguridad Defensiva** de **Duoc UC**. Todos los módulos están desarrollados en HTML5, CSS3 y JavaScript Vanilla autocontenidos, con manejo de estado en memoria y total compatibilidad con GitHub Pages y bloques *Insertar código* de Google Sites.
+
+> **Autor y Docente:** Mgs. Dennis Arroyo Marín — Escuela de Informática y Telecomunicaciones, Duoc UC.
+
+## Estructura del Portal
+
+| Archivo | Experiencia de Aprendizaje | Contenidos y Laboratorios Interactivos |
+| --- | --- | --- |
+| `index.html` | **Portal Principal Unificado** | Acceso directo a EA1, EA2 y EA3 + buscador rápido de temas, herramientas y casos. |
+| `ea1_ocy1105.html` | **EA1: Fundamentos de la Ciberseguridad Defensiva** (Semanas 1–4) | Clasificador de controles de seguridad, Stepper SOC de 5 etapas, Calculadora SLE/ARO/ALE (caso *NetChile*), Visor del Playbook de Ransomware y Autoevaluación EP1. |
+| `ea2_ocy1105.html` | **EA2: Forense Digital y Respuesta a Incidentes** (Semanas 6–9) | Simulador de Orden de Volatilidad y Cadena de Custodia, Consola Simulada PCAP (`tshark`/`tcpdump`), Checklist/Simulador de Laboratorio de Malware (formato PE y sandbox CTI), Buscador DFIR Windows/Linux y Autoevaluación EP2. |
+| `ea3_ocy1105.html` | **EA3: Monitoreo y Detección Proactiva de Amenazas Cibernéticas** (Semanas 11–14) | Simulador OSINT (caso *FormatC Ltda.*), Correlacionador y Clasificador de Logs (Host vs. Red), Explorador SIEM y Módulos Wazuh, Laboratorio de Integración Suricata → Wazuh (`eve.json`, `jq`, `ossec.conf`) y Autoevaluación EP3. |
+
+## Características Técnicas
+
+- **100% autocontenido:** sin dependencias externas, fuentes remotas ni CDNs que puedan ser bloqueados por políticas CSP.
+- **Compatible con iframes sandbox (Google Sites):** sin uso de `localStorage` ni `sessionStorage`; todo el estado se gestiona en memoria.
+- **Diseño responsivo unificado:** estética oscura Blue Team (`#0b1120`, `#111827`, `#38bdf8`, `#22c55e`, `#f59e0b`, `#ef4444`) adaptable a escritorio, tablet y móvil.
