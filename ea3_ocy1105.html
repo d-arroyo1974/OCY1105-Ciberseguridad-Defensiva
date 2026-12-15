@@ -1,0 +1,2813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OCY1105 · EA3: Monitoreo y Detección Proactiva de Amenazas Cibernéticas | Duoc UC</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --bg-elevated: #172033;
+      --bg-input: #0f172a;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.4);
+      --success: #22c55e;
+      --success-dim: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-dim: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-dim: rgba(239, 68, 68, 0.14);
+      --purple: #a78bfa;
+      --purple-dim: rgba(167, 139, 250, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(34, 197, 94, 0.05), transparent 36%);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+      width: 100%;
+    }
+
+    /* Header Institucional */
+    .soc-header {
+      background: linear-gradient(145deg, #111827 0%, #0f1a2e 100%);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .soc-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-duoc {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .badge-course {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .badge-ea {
+      background: var(--success-dim);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      flex-shrink: 0;
+    }
+
+    .soc-header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+      line-height: 1.25;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .soc-header p {
+      margin: 0 0 14px;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      max-width: 900px;
+    }
+
+    .il-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .il-chip {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .il-chip strong {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      margin-right: 4px;
+    }
+
+    /* Navegación de 5 pestañas */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+      margin-bottom: 18px;
+      position: sticky;
+      top: 8px;
+      z-index: 40;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+      min-width: 0;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .tab-btn:focus-visible,
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Secciones y Tarjetas */
+    .section-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 14px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+    }
+
+    .section-banner h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: #ffffff;
+    }
+
+    .section-banner .sub {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .tag-meta {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      min-width: 0;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h4 {
+      margin: 0 0 6px;
+      font-size: 0.94rem;
+      color: var(--accent);
+    }
+
+    .card p {
+      margin: 0 0 10px;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--bg-input);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .subcard {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .subcard-accent { border-top: 3px solid var(--accent); }
+    .subcard-success { border-top: 3px solid var(--success); }
+    .subcard-warning { border-top: 3px solid var(--warning); }
+    .subcard-danger { border-top: 3px solid var(--danger); }
+    .subcard-purple { border-top: 3px solid var(--purple); }
+
+    .subcard h4 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subcard p, .subcard li {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    .clean-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .clean-list li {
+      margin-bottom: 5px;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .clean-list li strong {
+      color: var(--text-primary);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mini-pill {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .mini-pill.cyan { color: var(--accent); border-color: var(--accent-border); background: var(--accent-dim); }
+    .mini-pill.green { color: #4ade80; border-color: rgba(34, 197, 94, 0.4); background: var(--success-dim); }
+    .mini-pill.amber { color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); background: var(--warning-dim); }
+    .mini-pill.red { color: #f87171; border-color: rgba(239, 68, 68, 0.4); background: var(--danger-dim); }
+    .mini-pill.purple { color: #c4b5fd; border-color: rgba(167, 139, 250, 0.45); background: var(--purple-dim); }
+
+    /* Callouts */
+    .callout {
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .callout.cyan { border-left: 4px solid var(--accent); }
+    .callout.amber { border-left: 4px solid var(--warning); }
+    .callout.green { border-left: 4px solid var(--success); }
+    .callout.red { border-left: 4px solid var(--danger); }
+    .callout strong { color: var(--text-primary); }
+
+    /* Botones generales */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.1s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: #ffffff;
+      background: #1e2c44;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #7dd3fc;
+      color: #082f49;
+      border-color: #7dd3fc;
+    }
+
+    .btn-active-filter {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Caja Interactiva Base */
+    .interactive-box {
+      border: 1px solid var(--accent-border);
+      background: linear-gradient(180deg, #111827 0%, #0e1627 100%);
+    }
+
+    .interactive-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .score-pill {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .score-pill strong {
+      color: var(--accent);
+    }
+
+    /* Tablas responsivas */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--bg-elevated);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: #ffffff;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+    }
+
+    .form-control.mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Consola / Bloques de código */
+    .terminal-shell {
+      background: #060a14;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .terminal-bar {
+      background: #131c2e;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .term-dots {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .term-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .terminal-output {
+      padding: 13px;
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+      overflow-x: auto;
+      max-height: 320px;
+      overflow-y: auto;
+      white-space: pre;
+    }
+
+    .t-cyan { color: #38bdf8; font-weight: 700; }
+    .t-red { color: #f87171; font-weight: 700; }
+    .t-green { color: #4ade80; font-weight: 700; }
+    .t-amber { color: #fbbf24; font-weight: 700; }
+    .t-muted { color: #64748b; }
+
+    /* =======================================================
+     * MÓDULO 3.1: SIMULADOR OSINT FORMATC LTDA.
+     * ======================================================= */
+    .osint-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .osint-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .osint-card.is-ok {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .osint-card.is-err {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .osint-query {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      background: #060a14;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 6px 9px;
+      border-radius: 6px;
+      word-break: break-word;
+    }
+
+    .feedback-inline {
+      font-size: 0.81rem;
+      padding: 8px 10px;
+      border-radius: 6px;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .feedback-inline.show { display: block; }
+    .feedback-inline.ok { background: var(--success-dim); color: #bbf7d0; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .feedback-inline.err { background: var(--danger-dim); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+    /* =======================================================
+     * MÓDULO 3.2: CORRELACIONADOR Y CLASIFICADOR DE LOGS
+     * ======================================================= */
+    .log-toolbar {
+      display: grid;
+      grid-template-columns: 1.2fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .log-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-entry {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .log-entry.is-ok { border-color: var(--success); background: rgba(34, 197, 94, 0.07); }
+    .log-entry.is-err { border-color: var(--danger); background: rgba(239, 68, 68, 0.07); }
+
+    .log-raw-line {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      background: #060a14;
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 6px;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .log-controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    /* =======================================================
+     * MÓDULO 3.3: EXPLORADOR SIEM Y MÓDULOS WAZUH
+     * ======================================================= */
+    .flow-diagram {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .flow-node {
+      background: var(--bg-input);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      position: relative;
+    }
+
+    .flow-node .step-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .flow-node .node-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 3px 0 4px;
+    }
+
+    .flow-node .node-desc {
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+    }
+
+    .module-toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .module-toggle-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .module-toggle-card.enabled {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .module-toggle-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* =======================================================
+     * MÓDULO 3.4: STEPPER INTEGRACIÓN SURICATA -> WAZUH
+     * ======================================================= */
+    .stepper-track {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .step-node {
+      appearance: none;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+    }
+
+    .step-node:hover { border-color: var(--accent); color: var(--text-primary); }
+    .step-node.active { background: var(--accent-dim); border-color: var(--accent); color: #ffffff; }
+    .step-node.completed { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.08); }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .step-node.active .step-num { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    .step-node.completed .step-num { background: var(--success); color: #052e16; border-color: var(--success); }
+
+    .step-label {
+      font-size: 0.77rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .checklist-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      color: var(--text-primary);
+    }
+
+    .checklist-row input[type="checkbox"] {
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    /* Matriz Confusión IDS */
+    .conf-cell {
+      text-align: center;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    .conf-good { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .conf-warn { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+    .conf-bad { background: rgba(239, 68, 68, 0.22); color: #fecaca; }
+
+    /* =======================================================
+     * AUTOEVALUACIÓN EP3 (Misma estructura CSS de EA1/EA2)
+     * ======================================================= */
+    .quiz-dashboard {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-stat {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .quiz-stat .lbl {
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .quiz-stat .val {
+      font-size: 1.2rem;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-card.answered-ok { border-color: rgba(34, 197, 94, 0.55); }
+    .quiz-card.answered-err { border-color: rgba(239, 68, 68, 0.55); }
+
+    .quiz-q-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .quiz-q-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 12px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt-btn {
+      width: 100%;
+      appearance: none;
+      text-align: left;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    .quiz-opt-btn:disabled { cursor: default; }
+
+    .quiz-opt-letter {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.8rem;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .quiz-opt-btn.opt-correct { background: var(--success-dim); border-color: var(--success); color: #dcfce7; }
+    .quiz-opt-btn.opt-correct .quiz-opt-letter { background: var(--success); color: #052e16; border-color: var(--success); }
+    .quiz-opt-btn.opt-wrong { background: var(--danger-dim); border-color: var(--danger); color: #fee2e2; }
+    .quiz-opt-btn.opt-wrong .quiz-opt-letter { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--success-dim); border: 1px solid rgba(34, 197, 94, 0.4); color: #dcfce7; }
+    .quiz-feedback.err { background: var(--danger-dim); border: 1px solid rgba(239, 68, 68, 0.4); color: #fee2e2; }
+
+    .summary-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
+    }
+
+    .summary-box.show { display: block; }
+
+    .copy-toast {
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      color: #4ade80;
+      margin-left: 8px;
+    }
+
+    .soc-footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive para Google Sites */
+    @media (max-width: 960px) {
+      .grid-4, .flow-diagram { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .module-toggle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .log-toolbar { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .tab-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        position: static;
+      }
+      .tab-nav .tab-btn:last-child {
+        grid-column: 1 / -1;
+      }
+      .grid-2, .grid-3, .grid-4, .osint-grid, .flow-diagram, .module-toggle-grid, .log-controls-row {
+        grid-template-columns: 1fr;
+      }
+      .stepper-track {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .stepper-track .step-node:last-child {
+        grid-column: 1 / -1;
+      }
+      .quiz-dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 480px) {
+      .app-shell { padding: 10px 8px 28px; }
+      .soc-header { padding: 15px 14px; }
+      .card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ENCABEZADO INSTITUCIONAL -->
+    <header class="soc-header">
+      <div class="soc-header-top">
+        <div class="badge-row">
+          <span class="badge badge-duoc">&#9733; Duoc UC</span>
+          <span class="badge badge-course">OCY1105 · Ciberseguridad Defensiva</span>
+          <span class="badge badge-ea">EA3 · Monitoreo y Detección Proactiva de Amenazas</span>
+        </div>
+        <div class="status-pill" aria-label="Estado de consola SIEM educativa">
+          <span class="pulse-dot"></span>
+          <span>CONSOLA SIEM &amp; NIDS · SEMANAS 11–14 · EP3</span>
+        </div>
+      </div>
+      <h1>EA3: Monitoreo y Detección Proactiva de Amenazas Cibernéticas</h1>
+      <p>
+        Recurso interactivo de aprendizaje enfocado en inteligencia de amenazas abiertas y Dark Web (<strong>OSINT / CTI</strong>), análisis profundo de <strong>logs de host y red</strong>, implementación del SIEM open source <strong>Wazuh</strong> e integración de sondas NIDS <strong>Suricata</strong> para visibilidad 24/7.
+      </p>
+      <div class="il-strip">
+        <div class="il-chip"><strong>EP3 · Ítem 1 (25%)</strong> OSINT, subdominios, Google Dorks y exposición pública (FormatC Ltda.)</div>
+        <div class="il-chip"><strong>EP3 · Ítem 2 (25%)</strong> Análisis de logs de sistemas y red (CLI Linux y correlación)</div>
+        <div class="il-chip"><strong>EP3 · Ítems 3 y 4 (50%)</strong> SIEM Wazuh + registro de agentes e integración NIDS Suricata</div>
+      </div>
+    </header>
+
+    <!-- NAVEGACIÓN PRINCIPAL DE 5 PESTAÑAS -->
+    <nav class="tab-nav" role="tablist" aria-label="Módulos de EA3">
+      <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-31" id="tab-31" data-tab="panel-31">
+        <span>&#128373;</span><span>3.1 OSINT &amp; Threat Intel</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-32" id="tab-32" data-tab="panel-32">
+        <span>&#128220;</span><span>3.2 Análisis de Logs</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-33" id="tab-33" data-tab="panel-33">
+        <span>&#128737;</span><span>3.3 SIEM Wazuh</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-34" id="tab-34" data-tab="panel-34">
+        <span>&#128225;</span><span>3.4 Suricata + SIEM</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-ep3" id="tab-ep3" data-tab="panel-ep3">
+        <span>&#9989;</span><span>Autoevaluación EP3</span>
+      </button>
+    </nav>
+
+    <main>
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 1: 3.1 OSINT & THREAT INTEL                       -->
+      <!-- ========================================================= -->
+      <section class="tab-panel active" id="panel-31" role="tabpanel" aria-labelledby="tab-31">
+        <div class="section-banner">
+          <div>
+            <h2>3.1 Investigación de Amenazas en Fuentes Abiertas (OSINT) y Dark Web</h2>
+            <p class="sub">Act 3.1.1 y Act 3.1.2 · Ciclo de Inteligencia, evaluación de exposición pública, Google Dorks y monitoreo en Dark Web.</p>
+          </div>
+          <span class="tag-meta">EP3 · Ítem 1 (25%)</span>
+        </div>
+
+        <!-- OSINT y Ciclo de Inteligencia -->
+        <div class="card">
+          <h3>&#128269; OSINT, Superficie de Ataque y Ciclo de Inteligencia</h3>
+          <p>
+            <strong>OSINT (Open-Source Intelligence)</strong> recopila y analiza información de fuentes públicamente accesibles para ejecutar una <strong>evaluación de exposición pública</strong>: identificar subdominios, activos expuestos a Internet, registros DNS, portales olvidados, correos corporativos o filtraciones de credenciales para reducir la <strong>superficie de ataque</strong> antes de que los atacantes la exploten.
+          </p>
+          <div class="grid-4" style="margin-top:12px;">
+            <div class="subcard subcard-accent">
+              <h4>1. Planificación y Dirección</h4>
+              <p>Define el objetivo de la investigación, el alcance legal y qué inteligencia se busca responder.</p>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>2. Recopilación</h4>
+              <p>Obtención de datos usando plataformas en línea, CLI (<em>Recon-ng</em>), <em>OSINT Framework</em> y <em>Google Dorks</em>.</p>
+            </div>
+            <div class="subcard subcard-purple">
+              <h4>3. Tratamiento y Análisis</h4>
+              <p>Validación, filtrado y decodificación de datos brutos para producir un informe de inteligencia accionable.</p>
+            </div>
+            <div class="subcard subcard-success">
+              <h4>4. Difusión a Clientes</h4>
+              <p>Entrega del reporte estructurado a tomadores de decisiones para cerrar brechas y mitigar riesgos.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Dorks y Regiones de Internet -->
+        <div class="card">
+          <h3>&#127760; Google Dorks y las 3 Regiones de Internet (Clear, Deep y Dark Web)</h3>
+          <div class="grid-2">
+            <div class="subcard subcard-accent">
+              <h4>Operadores Google Dorks Esenciales</h4>
+              <ul class="clean-list">
+                <li><code>site:dominio.cl -site:www.dominio.cl</code> &rarr; Enumeración pasiva de subdominios.</li>
+                <li><code>site:dominio.cl filetype:pdf</code> &rarr; Recuperación de documentos públicos o sensibles.</li>
+                <li><code>inurl:/admin</code> o <code>intitle:"Login" inurl:/login</code> &rarr; Detección de portales de acceso expuestos.</li>
+                <li><code>intitle:"index of" inurl:/backup</code> &rarr; Listados abiertos de directorios o respaldos.</li>
+              </ul>
+            </div>
+            <div class="subcard subcard-purple">
+              <h4>Clear Web vs. Deep Web vs. Dark Web</h4>
+              <ul class="clean-list">
+                <li><strong>Clear / Surface Web:</strong> Sitios indexados públicamente por motores como Google o Bing.</li>
+                <li><strong>Deep Web:</strong> Contenido no indexado (banca en línea, portales privados, sesiones autenticadas); no equivale a ilegalidad.</li>
+                <li><strong>Dark Web (<code>.onion</code>):</strong> Accesible mediante enrutamiento cebolla <strong>TOR</strong> (cifrado en múltiples nodos). Uso defensivo legítimo: inteligencia sobre venta de credenciales, vulnerabilidades y sitios de extorsión de grupos ransomware (<em>Black Basta, RansomHub, Cactus, Akira</em>).</li>
+              </ul>
+            </div>
+          </div>
+          <div class="callout amber">
+            <strong>Precauciones en Dark Web:</strong> TOR mejora la privacidad pero no garantiza 100% de anonimato. Al investigar CTI en la Dark Web utiliza un entorno aislado y actualizado, deshabilita scripts innecesarios y nunca interactúes ni descargues archivos desconocidos en equipos de producción.
+          </div>
+        </div>
+
+        <!-- Componente Interactivo Obligatorio 3.1: Simulador OSINT FormatC Ltda. -->
+        <div class="card interactive-box">
+          <div class="interactive-head">
+            <div>
+              <h3 style="margin-bottom:4px;">&#128373; Simulador de Investigación OSINT · Caso FormatC Ltda. (Municipalidad)</h3>
+              <p style="margin:0; font-size:0.86rem;">
+                Como analista de <strong>FormatC Ltda.</strong>, auditas la infraestructura digital de una municipalidad. Clasifica la <strong>criticidad</strong> y selecciona la <strong>mitigación prioritaria</strong> para cada hallazgo OSINT/Dark Web.
+              </p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="score-pill" id="osint-score-pill">Hallazgos resueltos: <strong>0 / 6</strong></span>
+              <button type="button" class="btn" id="btn-reset-osint">&#8635; Reiniciar auditoría</button>
+            </div>
+          </div>
+
+          <div class="osint-grid" id="osint-cards-container"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 2: 3.2 ANÁLISIS DE LOGS                           -->
+      <!-- ========================================================= -->
+      <section class="tab-panel" id="panel-32" role="tabpanel" aria-labelledby="tab-32">
+        <div class="section-banner">
+          <div>
+            <h2>3.2 Análisis Profundo de Tráfico y Logs de Sistemas</h2>
+            <p class="sub">Act 3.2.1 y Act 3.2.2 · Ciclo de vida, retención Hot/Warm/Cold, fuentes Host vs. Red y análisis CLI en Linux.</p>
+          </div>
+          <span class="tag-meta">EP3 · Ítem 2 (25%)</span>
+        </div>
+
+        <!-- Ciclo de Vida, Retención y NTP -->
+        <div class="card">
+          <h3>&#128197; Ciclo de Vida de los Logs, Sincronización Horaria y Retención</h3>
+          <p>
+            Cada evento deja una huella con <em>timestamp</em>, origen, tipo y detalles para responder: <strong>¿Qué, cuándo, dónde, quién, si tuvo éxito y qué resultado produjo?</strong> La sincronización mediante <strong>NTP</strong> (ej. <code>ntpdate ntp.shoa.cl</code> o <code>pool.ntp.org</code>) es indispensable para correlacionar cronologías entre múltiples sistemas.
+          </p>
+          <div class="grid-3" style="margin-top:12px;">
+            <div class="subcard subcard-danger">
+              <h4>Hot Storage (3 a 6 meses)</h4>
+              <p>Logs recientes y altamente accesibles con consultas casi en tiempo real para alertas activas, SOC y respuesta inmediata.</p>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>Warm Storage (6 meses a 2 años)</h4>
+              <p>Lago de datos intermedio accesible para investigaciones de amenazas persistentes y auditorías periódicas.</p>
+            </div>
+            <div class="subcard subcard-accent">
+              <h4>Cold Storage (2 a 5 años)</h4>
+              <p>Registros archivados y comprimidos para cumplimiento legal/forense retroactivo. Antes de borrar: backup y políticas RGPD.</p>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="subcard subcard-purple">
+              <h4>Fuentes Centradas en el Host</h4>
+              <p>Eventos ocurridos dentro del endpoint: <strong>Windows Event Logs</strong>, <strong>Sysmon</strong>, <strong>Osquery</strong>, inicios de sesión, acceso a archivos, ejecución de <strong>PowerShell</strong> y cambios en el Registro.</p>
+            </div>
+            <div class="subcard subcard-success">
+              <h4>Fuentes Centradas en la Red</h4>
+              <p>Tráfico y sesiones entre hosts o Internet: <strong>SSH</strong>, <strong>VPN</strong>, <strong>HTTP/S</strong>, <strong>FTP</strong>, <strong>DNS</strong>, firewalls y alertas de sensores NIDS (Suricata).</p>
+            </div>
+          </div>
+
+          <div class="callout cyan">
+            <strong>Comandos CLI clave para EP3 Ítem 2 (<code>access.log</code>):</strong>
+            Últimas 30 líneas: <code>tail -n 30 access.log</code> ·
+            IPs únicas: <code>awk '{print $1}' access.log | sort | uniq</code> ·
+            Peticiones POST: <code>grep '"POST ' access.log</code> ·
+            User-Agents únicos: <code>awk -F'"' '{print $6}' access.log | sort | uniq</code>.
+          </div>
+        </div>
+
+        <!-- Componente Interactivo Obligatorio 3.2: Correlacionador y Clasificador de Logs -->
+        <div class="card interactive-box">
+          <div class="interactive-head">
+            <div>
+              <h3 style="margin-bottom:4px;">&#128202; Correlacionador y Clasificador Interactivo de Logs (Host vs. Red)</h3>
+              <p style="margin:0; font-size:0.86rem;">
+                Filtra las entradas en tiempo real, inspecciona cada registro y clasifica su <strong>fuente</strong> (<em>Host</em> o <em>Red</em>) y su <strong>veredicto</strong> (<em>Actividad Normal</em>, <em>Falso Positivo</em> o <em>Ataque Real</em>).
+              </p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="score-pill" id="logs-score-pill">Clasificados: <strong>0 / 8</strong></span>
+              <button type="button" class="btn" id="btn-reset-logs">&#8635; Reiniciar visor</button>
+            </div>
+          </div>
+
+          <div class="log-toolbar">
+            <input type="text" id="log-search-input" class="form-control" placeholder="Filtrar logs por palabra clave (ej. PowerShell, Sysmon, SSH, POST, Suricata, DNS, FTP)...">
+            <div class="filter-row" id="log-source-filters">
+              <button type="button" class="btn btn-sm btn-active-filter" data-src="all">Todas (8)</button>
+              <button type="button" class="btn btn-sm" data-src="host">Host (4)</button>
+              <button type="button" class="btn btn-sm" data-src="red">Red (4)</button>
+            </div>
+          </div>
+
+          <div class="log-stream" id="log-stream-container"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 3: 3.3 SIEM WAZUH                                 -->
+      <!-- ========================================================= -->
+      <section class="tab-panel" id="panel-33" role="tabpanel" aria-labelledby="tab-33">
+        <div class="section-banner">
+          <div>
+            <h2>3.3 SIEM Empresariales e Implementación de Wazuh Opensource</h2>
+            <p class="sub">Act 3.3.1 y Act 3.3.2 · Arquitectura SIEM (SIM + SEM), ingesta de logs, componentes Wazuh y módulos del agente.</p>
+          </div>
+          <span class="tag-meta">EP3 · Ítem 3 (25%)</span>
+        </div>
+
+        <!-- Qué es SIEM y Arquitectura Wazuh -->
+        <div class="card">
+          <h3>&#128737; Plataforma SIEM + XDR: Los 4 Componentes Centrales de Wazuh</h3>
+          <p>
+            Un <strong>SIEM</strong> combina la administración de información (<strong>SIM</strong>) y de eventos de seguridad (<strong>SEM</strong>) para ingestar, normalizar y correlacionar eventos 24/7, sintonizar reglas contra falsos positivos y cubrir puntos ciegos. <strong>Wazuh</strong> unifica capacidades SIEM + XDR open source con 4 componentes:
+          </p>
+          <div class="grid-4" style="margin-top:12px;">
+            <div class="subcard subcard-accent">
+              <h4>1. Agente Wazuh</h4>
+              <p>Multiplataforma (~35 MB RAM). Envía logs y telemetría por el <strong>puerto 1514 (TCP/UDP)</strong> cifrado con <strong>AES-256</strong> tras inscribirse con clave única.</p>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>2. Wazuh Server</h4>
+              <p>Decodifica y evalúa reglas, enriquece con <strong>MITRE ATT&amp;CK</strong> y guarda en <code>archives.json</code> (todo) y <code>alerts.json</code> (alertas sobre umbral).</p>
+            </div>
+            <div class="subcard subcard-purple">
+              <h4>3. Wazuh Indexer</h4>
+              <p>Motor escalable de búsqueda e indexación de texto completo casi en tiempo real que almacena eventos como documentos <strong>JSON</strong>.</p>
+            </div>
+            <div class="subcard subcard-success">
+              <h4>4. Wazuh Dashboard</h4>
+              <p>Interfaz web con RBAC/SSO para alertas, vulnerabilidades de agentes, FIM, SCA y cumplimiento (PCI DSS, GDPR, HIPAA, CIS, NIST 800-53).</p>
+            </div>
+          </div>
+
+          <div class="callout cyan">
+            <strong>Despliegue rápido (Semana 13 / EP3):</strong> Instalación todo-en-uno con <code>curl -sO https://packages.wazuh.com/4.8/wazuh-install.sh &amp;&amp; sudo bash ./wazuh-install.sh -a</code> y recuperación de credenciales con <code>sudo tar -O -xvf wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt</code>.
+          </div>
+        </div>
+
+        <!-- Componente Interactivo Obligatorio 3.3: Explorador SIEM + Simulador Módulos Wazuh -->
+        <div class="card interactive-box">
+          <div class="interactive-head">
+            <div>
+              <h3 style="margin-bottom:4px;">&#9881; Explorador Interactivo de Arquitectura SIEM y Módulos Wazuh</h3>
+              <p style="margin:0; font-size:0.86rem;">
+                <strong>Parte A:</strong> Compara los métodos de ingesta de logs hacia el SIEM. <strong>Parte B:</strong> Activa o desactiva los módulos del agente Wazuh y dispara un incidente simulado en el endpoint para observar la reacción en tiempo real.
+              </p>
+            </div>
+            <span class="score-pill" id="wazuh-mod-pill">Módulos activos: <strong>3 / 3</strong></span>
+          </div>
+
+          <h4 style="color:#ffffff; margin-bottom:8px;">Parte A · Métodos de Ingesta de Logs hacia el SIEM</h4>
+          <div class="filter-row" id="ingest-method-tabs">
+            <button type="button" class="btn btn-sm btn-active-filter" data-ingest="agent">1. Agente Wazuh / OSSEC</button>
+            <button type="button" class="btn btn-sm" data-ingest="syslog">2. Protocolo Syslog</button>
+            <button type="button" class="btn btn-sm" data-ingest="portfwd">3. Reenvío de Puertos</button>
+            <button type="button" class="btn btn-sm" data-ingest="manual">4. Carga Manual (Offline)</button>
+          </div>
+
+          <div class="flow-diagram" id="ingest-flow-diagram"></div>
+          <div class="callout cyan" id="ingest-detail-note" style="margin-top:0;"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;">
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+            <div>
+              <h4 style="color:#ffffff; margin:0 0 2px;">Parte B · Simulador de Módulos del Agente Wazuh (Endpoint Ubuntu Server)</h4>
+              <p style="margin:0; font-size:0.83rem;">Haz clic en cada módulo para habilitarlo o deshabilitarlo y luego ejecuta la simulación de amenaza.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-sim-wazuh">&#9654; Simular actividad sospechosa en endpoint</button>
+          </div>
+
+          <div class="module-toggle-grid" id="wazuh-modules-grid"></div>
+
+          <div class="terminal-shell">
+            <div class="terminal-bar">
+              <span class="term-dots">
+                <span class="term-dot" style="background:#ef4444;"></span>
+                <span class="term-dot" style="background:#f59e0b;"></span>
+                <span class="term-dot" style="background:#22c55e;"></span>
+                <span style="margin-left:6px;">/var/ossec/logs/alerts/alerts.json · Wazuh Manager</span>
+              </span>
+              <span>Puerto agente: 1514/TCP (AES-256)</span>
+            </div>
+            <pre class="terminal-output" id="wazuh-sim-output"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 4: 3.4 SURICATA + SIEM                            -->
+      <!-- ========================================================= -->
+      <section class="tab-panel" id="panel-34" role="tabpanel" aria-labelledby="tab-34">
+        <div class="section-banner">
+          <div>
+            <h2>3.4 Integración del NIDS Suricata al SIEM Wazuh</h2>
+            <p class="sub">Act 3.4.1 y Act 3.4.2 · NIDS vs HIDS, matriz de alertas IDS, arquitectura multihilo Suricata, eve.json y ossec.conf.</p>
+          </div>
+          <span class="tag-meta">EP3 · Ítem 4 (25%) · IL3.3</span>
+        </div>
+
+        <!-- NIDS vs HIDS + Matriz de Confusión -->
+        <div class="card">
+          <h3>&#128225; NIDS vs. HIDS y Evaluación de Alertas IDS</h3>
+          <div class="grid-2">
+            <div class="subcard subcard-accent">
+              <h4>NIDS (Suricata / Snort) vs. HIDS (Wazuh / OSSEC)</h4>
+              <ul class="clean-list">
+                <li><strong>NIDS (Basado en Red):</strong> Analiza el tráfico en segmentos estratégicos. Requiere interfaz en <strong>modo promiscuo</strong> y <strong>port-mirroring / SPAN</strong> en el switch.</li>
+                <li><strong>HIDS (Basado en Host):</strong> Se instala en el endpoint para vigilar archivos, logs locales y configuraciones.</li>
+                <li><strong>Suricata (OISF):</strong> Motor IDS/IPS <strong>multihilo</strong> de alta velocidad (PF_RING/AF_PACKET), soporte de reglas Snort/ET, decodificación automática de HTTP/TLS/DNS/FTP y salida estructurada <code>eve.json</code>.</li>
+              </ul>
+            </div>
+            <div class="subcard">
+              <h4>Matriz de Precisión de Alertas IDS</h4>
+              <div class="table-wrap" style="margin-top:8px;">
+                <table style="min-width:340px;">
+                  <thead>
+                    <tr>
+                      <th>Actividad \ IDS</th>
+                      <th style="text-align:center;">Genera Alerta</th>
+                      <th style="text-align:center;">Sin Alerta</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Intrusiva (Ataque)</strong></td>
+                      <td class="conf-cell conf-good">Verdadero Positivo<br><span style="font-weight:400; font-size:0.75rem;">(Deseado)</span></td>
+                      <td class="conf-cell conf-bad">Falso Negativo<br><span style="font-weight:400; font-size:0.75rem;">(Crítico: inadvertido)</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Benigna (Normal)</strong></td>
+                      <td class="conf-cell conf-warn">Falso Positivo<br><span style="font-weight:400; font-size:0.75rem;">(Fatiga de alerta)</span></td>
+                      <td class="conf-cell conf-good">Verdadero Negativo<br><span style="font-weight:400; font-size:0.75rem;">(Deseado)</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Componente Interactivo Obligatorio 3.4: Laboratorio Suricata -> Wazuh -->
+        <div class="card interactive-box">
+          <div class="interactive-head">
+            <div>
+              <h3 style="margin-bottom:4px;">&#128736; Laboratorio Interactivo: Integración Suricata &rarr; Wazuh (5 Etapas)</h3>
+              <p style="margin:0; font-size:0.86rem;">
+                Completa el despliegue real de <strong>Guía 3.4.2 / EP3 Ítem 4</strong> en tu sonda Linux (Red NAT en modo promiscuo) conectada al servidor Wazuh.
+              </p>
+            </div>
+            <span class="score-pill" id="suri-step-pill">Paso <strong>1 / 5</strong></span>
+          </div>
+
+          <div class="stepper-track" id="suri-stepper-track" role="tablist" aria-label="Pasos de integración Suricata a Wazuh"></div>
+
+          <div class="subcard" id="suri-stage-panel"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:14px; flex-wrap:wrap;">
+            <button type="button" class="btn" id="btn-suri-prev">&larr; Paso anterior</button>
+            <button type="button" class="btn btn-primary" id="btn-suri-next">Siguiente paso &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 5: AUTOEVALUACIÓN EP3                             -->
+      <!-- ========================================================= -->
+      <section class="tab-panel" id="panel-ep3" role="tabpanel" aria-labelledby="tab-ep3">
+        <div class="section-banner">
+          <div>
+            <h2>Autoevaluación Tipo Evaluación Parcial N° 3 (EP3)</h2>
+            <p class="sub">10 preguntas integradoras sobre OSINT/Dark Web, Análisis de Logs, SIEM Wazuh e Integración NIDS Suricata.</p>
+          </div>
+          <span class="tag-meta">Ponderación EP3: 35%</span>
+        </div>
+
+        <div class="card interactive-box">
+          <div class="quiz-dashboard">
+            <div class="quiz-stat">
+              <div class="lbl">Progreso</div>
+              <div class="val" id="qz3-progress">0 / 10</div>
+            </div>
+            <div class="quiz-stat">
+              <div class="lbl">Aciertos</div>
+              <div class="val" id="qz3-score" style="color:var(--success);">0</div>
+            </div>
+            <div class="quiz-stat">
+              <div class="lbl">% Logro</div>
+              <div class="val" id="qz3-percent" style="color:var(--accent);">0%</div>
+            </div>
+            <div class="quiz-stat">
+              <div class="lbl">Nivel Duoc UC</div>
+              <div class="val" id="qz3-level" style="font-size:0.92rem; color:var(--warning);">Sin evaluar</div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <button type="button" class="btn btn-primary" id="btn-copy-ep3">&#128203; Copiar resumen de resultados</button>
+              <button type="button" class="btn" id="btn-reset-ep3">&#8635; Reiniciar autoevaluación</button>
+              <span class="copy-toast" id="ep3-copy-toast" role="status" aria-live="polite"></span>
+            </div>
+            <span style="font-size:0.8rem; color:var(--text-secondary);">Escala EP3: 100% Muy bueno · 80% Bueno · 60% Aceptable · 30% Incipiente</span>
+          </div>
+
+          <pre class="summary-box" id="ep3-summary-preview"></pre>
+        </div>
+
+        <div id="ep3-questions-container"></div>
+      </section>
+    </main>
+
+    <footer class="soc-footer">
+      <span><strong>Duoc UC</strong> · Asignatura OCY1105 Ciberseguridad Defensiva · EA3 (Semanas 11–14 · EP3)</span>
+      <span>Recurso HTML5 autocontenido · Estado en memoria · Compatible con Google Sites</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===========================================================
+       * UTILIDAD DE COPIADO COMPATIBLE CON GOOGLE SITES SANDBOX
+       * =========================================================== */
+      function copyTextSafe(text, onDone) {
+        function fallback() {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            onDone(ok);
+          } catch (e) {
+            onDone(false);
+          }
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            onDone(true);
+          }, function () {
+            fallback();
+          });
+        } else {
+          fallback();
+        }
+      }
+
+      /* ===========================================================
+       * 1. NAVEGACIÓN PRINCIPAL DE 5 PESTAÑAS
+       * =========================================================== */
+      var tabButtons = document.querySelectorAll('.tab-btn');
+      var tabPanels = document.querySelectorAll('.tab-panel');
+
+      function activateTab(panelId) {
+        for (var i = 0; i < tabButtons.length; i++) {
+          var isMatch = tabButtons[i].getAttribute('data-tab') === panelId;
+          tabButtons[i].classList.toggle('active', isMatch);
+          tabButtons[i].setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        }
+        for (var j = 0; j < tabPanels.length; j++) {
+          tabPanels[j].classList.toggle('active', tabPanels[j].id === panelId);
+        }
+      }
+
+      for (var t = 0; t < tabButtons.length; t++) {
+        tabButtons[t].addEventListener('click', function () {
+          activateTab(this.getAttribute('data-tab'));
+        });
+      }
+
+      /* ===========================================================
+       * 2. MÓDULO 3.1: SIMULADOR OSINT (CASO FORMATC LTDA.)
+       * =========================================================== */
+      var OSINT_FINDINGS = [
+        {
+          id: 'o1',
+          source: 'Subdominio expuesto · Recon-ng / Dork',
+          query: 'site:muni-demo.cl -site:www.muni-demo.cl -> dev-admin.muni-demo.cl/login.php',
+          detail: 'Portal de desarrollo antiguo accesible desde Internet con login administrativo sin MFA y versión PHP desactualizada.',
+          correctCrit: 'critica',
+          correctMit: 'restringir',
+          mitOptions: [
+            { val: 'restringir', label: 'Retirar/restringir tras VPN + habilitar MFA y parchear' },
+            { val: 'ignorar', label: 'Mantener público ya que es solo un servidor de pruebas' },
+            { val: 'exif', label: 'Eliminar metadatos EXIF de las fotografías' }
+          ],
+          feedback: 'Un subdominio de pruebas olvidado con panel admin sin MFA amplía peligrosamente la superficie de ataque y suele ser vector de intrusión inicial.'
+        },
+        {
+          id: 'o2',
+          source: 'Dark Web CTI (.onion)',
+          query: 'Monitor CTI Dark Web -> Combo filtrado: 14 cuentas @muni-demo.cl (finanzas y TI)',
+          detail: 'Aparecen contraseñas reutilizadas de funcionarios municipales en un foro de venta de accesos iniciales.',
+          correctCrit: 'critica',
+          correctMit: 'rotar',
+          mitOptions: [
+            { val: 'rotar', label: 'Forzar restablecimiento inmediato de claves, revocar sesiones y activar MFA' },
+            { val: 'dork', label: 'Solo solicitar desindexación en Google Search' },
+            { val: 'ignorar', label: 'Esperar a que ocurra un incidente confirmado' }
+          ],
+          feedback: 'Credenciales activas circulando en la Dark Web permiten acceso directo a VPN/correo; se requiere rotación inmediata, MFA y revisión de logs de autenticación.'
+        },
+        {
+          id: 'o3',
+          source: 'Google Dork · Directorio abierto',
+          query: 'site:muni-demo.cl intitle:"index of" inurl:/backup',
+          detail: 'El servidor web lista públicamente archivos de respaldo comprimidos (respaldo_contribuyentes.sql.gz).',
+          correctCrit: 'critica',
+          correctMit: 'deshabilitar',
+          mitOptions: [
+            { val: 'deshabilitar', label: 'Eliminar respaldos del webroot, deshabilitar directory listing y auditar descargas' },
+            { val: 'renombrar', label: 'Cambiar el nombre de la carpeta a /backup2' },
+            { val: 'capacitar', label: 'Solo enviar un boletín informativo a los usuarios' }
+          ],
+          feedback: 'Un respaldo SQL expuesto públicamente compromete masivamente la confidencialidad; debe retirarse de inmediato y revisar access.log por posibles descargas previas.'
+        },
+        {
+          id: 'o4',
+          source: 'Google Dork · Documentos públicos',
+          query: 'site:muni-demo.cl filetype:pdf intext:"@muni-demo.cl"',
+          detail: 'Planillas y decretos en PDF publican 22 correos nominales, cargos y teléfonos internos del personal.',
+          correctCrit: 'media',
+          correctMit: 'concientizar',
+          mitOptions: [
+            { val: 'concientizar', label: 'Sanitizar documentos públicos, usar casillas genéricas y reforzar capacitación anti-phishing' },
+            { val: 'apagar', label: 'Desconectar el sitio web institucional completo' },
+            { val: 'rootkit', label: 'Formatear todos los computadores de la municipalidad' }
+          ],
+          feedback: 'Los correos públicos facilitan campañas dirigidas de phishing/whaling; se mitiga usando correos de contacto genéricos y concientizando al personal.'
+        },
+        {
+          id: 'o5',
+          source: 'Redes Sociales · Metadatos',
+          query: 'Foto oficial en redes -> ExifTool revela modelo de equipo, geolocalización y credencial visible en escritorio',
+          detail: 'Fotografías publicadas muestran credenciales físicas y metadatos técnicos de la oficina de TI.',
+          correctCrit: 'media',
+          correctMit: 'politica',
+          mitOptions: [
+            { val: 'politica', label: 'Aplicar política de publicación segura, limpieza de metadatos EXIF y revisión previa' },
+            { val: 'tor', label: 'Migrar las redes sociales municipales a la Dark Web' },
+            { val: 'ignorar', label: 'No requiere ninguna acción preventiva' }
+          ],
+          feedback: 'Los metadatos y fotografías de oficinas entregan insumos valiosos para ingeniería social y reconocimiento físico/digital.'
+        },
+        {
+          id: 'o6',
+          source: 'Portal Principal · Verificación TLS',
+          query: 'www.muni-demo.cl -> HTTPS activo (TLS 1.3), sin directorios expuestos ni versiones vulnerables visibles',
+          detail: 'El portal institucional principal cumple cabeceras de seguridad básicas y solo expone información pública autorizada.',
+          correctCrit: 'baja',
+          correctMit: 'monitorear',
+          mitOptions: [
+            { val: 'monitorear', label: 'Mantener monitoreo continuo y revisiones OSINT periódicas' },
+            { val: 'apagar', label: 'Dar de baja el dominio principal de inmediato' },
+            { val: 'rotar', label: 'Bloquear el puerto 443 en el firewall perimetral' }
+          ],
+          feedback: 'No representa una brecha activa; se documenta como hallazgo informativo/bajo dentro de la línea base de evaluación de exposición.'
+        }
+      ];
+
+      var osintState = {}; // { id: { crit, mit, checked } }
+
+      function renderOsintSimulator() {
+        var container = document.getElementById('osint-cards-container');
+        container.innerHTML = '';
+
+        var solvedCount = 0;
+
+        for (var i = 0; i < OSINT_FINDINGS.length; i++) {
+          (function (item) {
+            var st = osintState[item.id] || { crit: '', mit: '', checked: false };
+            var isOk = st.checked && st.crit === item.correctCrit && st.mit === item.correctMit;
+            if (isOk) solvedCount++;
+
+            var card = document.createElement('div');
+            card.className = 'osint-card' + (st.checked ? (isOk ? ' is-ok' : ' is-err') : '');
+
+            var head = document.createElement('div');
+            head.innerHTML =
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">' +
+                '<span class="mini-pill cyan">' + item.source + '</span>' +
+                (isOk ? '<span class="mini-pill green">Resuelto</span>' : '') +
+              '</div>' +
+              '<div class="osint-query">' + item.query + '</div>' +
+              '<div style="font-size:0.83rem; color:var(--text-secondary); margin-top:6px;">' + item.detail + '</div>';
+            card.appendChild(head);
+
+            var selCrit = document.createElement('select');
+            selCrit.className = 'form-control';
+            selCrit.setAttribute('aria-label', 'Criticidad hallazgo ' + item.id);
+            var critOpts = [
+              { val: '', label: '1. Selecciona criticidad...' },
+              { val: 'critica', label: 'Criticidad: Crítica / Alta' },
+              { val: 'media', label: 'Criticidad: Media' },
+              { val: 'baja', label: 'Criticidad: Baja / Informativa' }
+            ];
+            for (var c = 0; c < critOpts.length; c++) {
+              var optC = document.createElement('option');
+              optC.value = critOpts[c].val;
+              optC.textContent = critOpts[c].label;
+              if (st.crit === critOpts[c].val) optC.selected = true;
+              selCrit.appendChild(optC);
+            }
+            selCrit.addEventListener('change', function () {
+              st.crit = this.value;
+              st.checked = false;
+              osintState[item.id] = st;
+              renderOsintSimulator();
+            });
+            card.appendChild(selCrit);
+
+            var selMit = document.createElement('select');
+            selMit.className = 'form-control';
+            selMit.setAttribute('aria-label', 'Mitigación hallazgo ' + item.id);
+            var defM = document.createElement('option');
+            defM.value = '';
+            defM.textContent = '2. Selecciona mitigación prioritaria...';
+            selMit.appendChild(defM);
+            for (var m = 0; m < item.mitOptions.length; m++) {
+              var optM = document.createElement('option');
+              optM.value = item.mitOptions[m].val;
+              optM.textContent = item.mitOptions[m].label;
+              if (st.mit === item.mitOptions[m].val) optM.selected = true;
+              selMit.appendChild(optM);
+            }
+            selMit.addEventListener('change', function () {
+              st.mit = this.value;
+              st.checked = false;
+              osintState[item.id] = st;
+              renderOsintSimulator();
+            });
+            card.appendChild(selMit);
+
+            var btnEval = document.createElement('button');
+            btnEval.type = 'button';
+            btnEval.className = 'btn btn-sm btn-primary';
+            btnEval.textContent = 'Evaluar hallazgo';
+            btnEval.disabled = !(st.crit && st.mit);
+            btnEval.addEventListener('click', function () {
+              st.checked = true;
+              osintState[item.id] = st;
+              renderOsintSimulator();
+            });
+            card.appendChild(btnEval);
+
+            var fb = document.createElement('div');
+            fb.className = 'feedback-inline' + (st.checked ? (' show ' + (isOk ? 'ok' : 'err')) : '');
+            if (st.checked) {
+              fb.innerHTML = (isOk ? '<strong>&#10004; Evaluación correcta:</strong> ' : '<strong>&#10006; Revisa criticidad o mitigación:</strong> ') + item.feedback;
+            }
+            card.appendChild(fb);
+
+            container.appendChild(card);
+          })(OSINT_FINDINGS[i]);
+        }
+
+        document.getElementById('osint-score-pill').innerHTML =
+          'Hallazgos resueltos: <strong>' + solvedCount + ' / ' + OSINT_FINDINGS.length + '</strong>';
+      }
+
+      document.getElementById('btn-reset-osint').addEventListener('click', function () {
+        osintState = {};
+        renderOsintSimulator();
+      });
+
+      /* ===========================================================
+       * 3. MÓDULO 3.2: CORRELACIONADOR Y CLASIFICADOR DE LOGS
+       * =========================================================== */
+      var LOG_ITEMS = [
+        {
+          id: 'l1',
+          tag: 'Windows Sysmon / PowerShell',
+          raw: '2024-11-04 03:14:22 WIN-SRV01 Sysmon[EventID=1] Parent=WINWORD.EXE Image=powershell.exe CommandLine="powershell -nop -w hidden -enc JABjAD0ATgBlAHcA..."',
+          source: 'host',
+          verdict: 'ataque',
+          reason: 'Es un log de Host (Sysmon) y un Ataque Real: Word generando un PowerShell oculto y codificado en Base64 es un patrón clásico de ejecución maliciosa.'
+        },
+        {
+          id: 'l2',
+          tag: 'Linux SSH / auth.log',
+          raw: 'Nov 04 03:20:09 muni-gw sshd[4821]: Failed password for invalid user admin from 185.220.101.47 port 54120 ssh2 (x48 attempts in 25s)',
+          source: 'red',
+          verdict: 'ataque',
+          reason: 'Corresponde a tráfico/autenticación de Red (SSH) y un Ataque Real de fuerza bruta desde una IP externa.'
+        },
+        {
+          id: 'l3',
+          tag: 'Suricata NIDS / eve.json',
+          raw: '{"timestamp":"2024-11-04T10:00:04Z","event_type":"alert","src_ip":"10.0.2.5","dest_ip":"10.0.2.20","alert":{"signature":"ET SCAN Nmap Scripting Engine"}} [Nota: 10.0.2.5 es el escáner autorizado de auditoría programada]',
+          source: 'red',
+          verdict: 'fp',
+          reason: 'Es un log de Red (NIDS Suricata) y un Falso Positivo: actividad anómala pero autorizada dentro de una auditoría programada; conviene sintonizar la regla.'
+        },
+        {
+          id: 'l4',
+          tag: 'Apache HTTP / access.log',
+          raw: '203.0.113.88 - - [04/Nov/2024:04:11:19 -0300] "POST /login.php HTTP/1.1" 200 4120 "-" "sqlmap/1.8.2" payload="user=admin\' OR 1=1--"',
+          source: 'red',
+          verdict: 'ataque',
+          reason: 'Es un log de Red (HTTP POST) y un Ataque Real de inyección SQL automatizada (evidente por el User-Agent sqlmap y el payload).'
+        },
+        {
+          id: 'l5',
+          tag: 'Windows Security EventLog',
+          raw: '2024-11-04 09:01:12 PC-CONTA04 Security[EventID=4624] Account=m.perez LogonType=2 (Interactive) Status=Success Workstation=PC-CONTA04',
+          source: 'host',
+          verdict: 'normal',
+          reason: 'Es un log de Host (Windows Event Log) y Actividad Normal: inicio de sesión interactivo exitoso en horario laboral en el equipo asignado.'
+        },
+        {
+          id: 'l6',
+          tag: 'Windows Registry / Osquery',
+          raw: '2024-11-04 03:15:01 WIN-SRV01 Osquery[registry_monitor] Key="HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SysUpd" Data="C:\\Users\\Public\\beacon.exe"',
+          source: 'host',
+          verdict: 'ataque',
+          reason: 'Es un log de Host (Osquery monitoreando el Registro) y un Ataque Real: creación de clave Run apuntando a un binario en carpeta pública para persistencia.'
+        },
+        {
+          id: 'l7',
+          tag: 'DNS Corporativo',
+          raw: '2024-11-04 11:15:40 dns-01 named[912]: client 10.0.2.34#51234: query: ntp.shoa.cl IN A + (200.54.149.19)',
+          source: 'red',
+          verdict: 'normal',
+          reason: 'Es un log de Red (DNS) y Actividad Normal: consulta legítima para sincronización horaria NTP contra el SHOA.'
+        },
+        {
+          id: 'l8',
+          tag: 'Wazuh FIM / Host',
+          raw: '2024-11-04 02:00:05 ubuntu-web wazuh-syscheckd: File "/etc/apt/sources.list" modified by root [Nota: ventana oficial de parches semanales aprobada en ticket CHG-402]',
+          source: 'host',
+          verdict: 'fp',
+          reason: 'Es un log de Host (integridad de archivos FIM) y un Falso Positivo operativo: el cambio corresponde a mantenimiento autorizado programado.'
+        }
+      ];
+
+      var logSourceFilter = 'all';
+      var logQuery = '';
+      var logState = {}; // { id: { src, verdict, checked } }
+
+      function renderLogsClassifier() {
+        var container = document.getElementById('log-stream-container');
+        container.innerHTML = '';
+
+        var solvedTotal = 0;
+        for (var s = 0; s < LOG_ITEMS.length; s++) {
+          var stAll = logState[LOG_ITEMS[s].id];
+          if (stAll && stAll.checked && stAll.src === LOG_ITEMS[s].source && stAll.verdict === LOG_ITEMS[s].verdict) {
+            solvedTotal++;
+          }
+        }
+        document.getElementById('logs-score-pill').innerHTML =
+          'Clasificados: <strong>' + solvedTotal + ' / ' + LOG_ITEMS.length + '</strong>';
+
+        var q = logQuery.toLowerCase().trim();
+        var visibleCount = 0;
+
+        for (var i = 0; i < LOG_ITEMS.length; i++) {
+          (function (item) {
+            var matchSrc = (logSourceFilter === 'all' || item.source === logSourceFilter);
+            var matchQ = (!q || (item.raw + ' ' + item.tag).toLowerCase().indexOf(q) !== -1);
+            if (!matchSrc || !matchQ) return;
+            visibleCount++;
+
+            var st = logState[item.id] || { src: '', verdict: '', checked: false };
+            var isOk = st.checked && st.src === item.source && st.verdict === item.verdict;
+
+            var card = document.createElement('div');
+            card.className = 'log-entry' + (st.checked ? (isOk ? ' is-ok' : ' is-err') : '');
+
+            var head = document.createElement('div');
+            head.innerHTML =
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">' +
+                '<span class="mini-pill cyan">' + item.tag + '</span>' +
+                (isOk ? '<span class="mini-pill green">&#10004; Validado</span>' : '') +
+              '</div>' +
+              '<div class="log-raw-line"></div>';
+            head.querySelector('.log-raw-line').textContent = item.raw;
+            card.appendChild(head);
+
+            var row = document.createElement('div');
+            row.className = 'log-controls-row';
+
+            var selSrc = document.createElement('select');
+            selSrc.className = 'form-control';
+            var srcOpts = [
+              { val: '', label: 'Fuente: Seleccionar...' },
+              { val: 'host', label: 'Centrada en el Host' },
+              { val: 'red', label: 'Centrada en la Red' }
+            ];
+            for (var a = 0; a < srcOpts.length; a++) {
+              var oa = document.createElement('option');
+              oa.value = srcOpts[a].val;
+              oa.textContent = srcOpts[a].label;
+              if (st.src === srcOpts[a].val) oa.selected = true;
+              selSrc.appendChild(oa);
+            }
+            selSrc.addEventListener('change', function () {
+              st.src = this.value;
+              st.checked = false;
+              logState[item.id] = st;
+              renderLogsClassifier();
+            });
+
+            var selVer = document.createElement('select');
+            selVer.className = 'form-control';
+            var verOpts = [
+              { val: '', label: 'Veredicto: Seleccionar...' },
+              { val: 'normal', label: 'Actividad Normal' },
+              { val: 'fp', label: 'Falso Positivo' },
+              { val: 'ataque', label: 'Ataque Real (Verdadero Positivo)' }
+            ];
+            for (var b = 0; b < verOpts.length; b++) {
+              var ob = document.createElement('option');
+              ob.value = verOpts[b].val;
+              ob.textContent = verOpts[b].label;
+              if (st.verdict === verOpts[b].val) ob.selected = true;
+              selVer.appendChild(ob);
+            }
+            selVer.addEventListener('change', function () {
+              st.verdict = this.value;
+              st.checked = false;
+              logState[item.id] = st;
+              renderLogsClassifier();
+            });
+
+            var btnVal = document.createElement('button');
+            btnVal.type = 'button';
+            btnVal.className = 'btn btn-sm btn-primary';
+            btnVal.textContent = 'Validar';
+            btnVal.disabled = !(st.src && st.verdict);
+            btnVal.addEventListener('click', function () {
+              st.checked = true;
+              logState[item.id] = st;
+              renderLogsClassifier();
+            });
+
+            row.appendChild(selSrc);
+            row.appendChild(selVer);
+            row.appendChild(btnVal);
+            card.appendChild(row);
+
+            var fb = document.createElement('div');
+            fb.className = 'feedback-inline' + (st.checked ? (' show ' + (isOk ? 'ok' : 'err')) : '');
+            if (st.checked) {
+              fb.innerHTML = (isOk ? '<strong>&#10004; Correcto:</strong> ' : '<strong>&#10006; Revisa tu análisis:</strong> ') + item.reason;
+            }
+            card.appendChild(fb);
+
+            container.appendChild(card);
+          })(LOG_ITEMS[i]);
+        }
+
+        if (visibleCount === 0) {
+          container.innerHTML = '<div class="callout amber" style="margin-top:0;">No se encontraron registros con el filtro actual.</div>';
+        }
+      }
+
+      document.getElementById('log-search-input').addEventListener('input', function () {
+        logQuery = this.value;
+        renderLogsClassifier();
+      });
+
+      var logSrcBtns = document.querySelectorAll('#log-source-filters button');
+      for (var ls = 0; ls < logSrcBtns.length; ls++) {
+        logSrcBtns[ls].addEventListener('click', function () {
+          logSourceFilter = this.getAttribute('data-src');
+          for (var k = 0; k < logSrcBtns.length; k++) {
+            logSrcBtns[k].classList.toggle('btn-active-filter', logSrcBtns[k] === this);
+          }
+          renderLogsClassifier();
+        });
+      }
+
+      document.getElementById('btn-reset-logs').addEventListener('click', function () {
+        logState = {};
+        logSourceFilter = 'all';
+        logQuery = '';
+        document.getElementById('log-search-input').value = '';
+        for (var k = 0; k < logSrcBtns.length; k++) {
+          logSrcBtns[k].classList.toggle('btn-active-filter', logSrcBtns[k].getAttribute('data-src') === 'all');
+        }
+        renderLogsClassifier();
+      });
+
+      /* ===========================================================
+       * 4. MÓDULO 3.3: EXPLORADOR SIEM Y MÓDULOS WAZUH
+       * =========================================================== */
+      var INGEST_METHODS = {
+        agent: {
+          steps: [
+            { tag: 'Paso 1 · Origen', title: 'Agente Wazuh (Endpoint)', desc: 'Liviano (~35 MB RAM) en Linux, Windows o macOS. Lee logs, FIM, inventario y Suricata.' },
+            { tag: 'Paso 2 · Transporte', title: 'Puerto 1514 (AES-256)', desc: 'Canal cifrado, autenticado por clave única y con control de flujo y compresión.' },
+            { tag: 'Paso 3 · Motor', title: 'Wazuh Server', desc: 'Decodifica, evalúa reglas, correlaciona MITRE ATT&CK y escribe archives.json / alerts.json.' },
+            { tag: 'Paso 4 · Visibilidad', title: 'Indexer + Dashboard', desc: 'Documentos JSON consultables en tiempo real con paneles de alertas y vulnerabilidades.' }
+          ],
+          note: '<strong>Ideal para endpoints y sondas:</strong> Permite administración remota, monitoreo de integridad (FIM), detección de rootkits y ejecución de respuesta activa.'
+        },
+        syslog: {
+          steps: [
+            { tag: 'Paso 1 · Origen', title: 'Firewalls / Routers / BD', desc: 'Dispositivos de red o servidores donde no se puede instalar un agente nativo.' },
+            { tag: 'Paso 2 · Transporte', title: 'Syslog UDP/TCP 514', desc: 'Envío continuo de mensajes estándar RFC hacia el colector remoto del SIEM.' },
+            { tag: 'Paso 3 · Motor', title: 'Normalización SIEM', desc: 'Parsing de cabeceras Syslog, extracción de IPs/puertos y evaluación contra reglas.' },
+            { tag: 'Paso 4 · Visibilidad', title: 'Alertas Centralizadas', desc: 'Correlación con eventos de host para obtener visibilidad completa de la red.' }
+          ],
+          note: '<strong>Ideal para infraestructura sin agente:</strong> Switches, firewalls perimetrales, proxies y appliances de red envían sus eventos en tiempo real.'
+        },
+        portfwd: {
+          steps: [
+            { tag: 'Paso 1 · Origen', title: 'Aplicación / Sensor', desc: 'Servicios personalizados o reenviadores configurados hacia un socket específico.' },
+            { tag: 'Paso 2 · Transporte', title: 'Puerto de Escucha SIEM', desc: 'El SIEM escucha en un puerto dedicado donde los endpoints reenvían tramas de log.' },
+            { tag: 'Paso 3 · Motor', title: 'Decodificador Dedicado', desc: 'Clasifica el flujo entrante según formato (JSON, clave-valor o texto) y dispara reglas.' },
+            { tag: 'Paso 4 · Visibilidad', title: 'Correlación 24/7', desc: 'Integra fuentes heterogéneas evitando puntos ciegos en la arquitectura SOC.' }
+          ],
+          note: '<strong>Flexibilidad de arquitectura:</strong> Útil cuando múltiples fuentes reenvían registros a un puerto colector dedicado del SIEM.'
+        },
+        manual: {
+          steps: [
+            { tag: 'Paso 1 · Origen', title: 'Archivo Offline', desc: 'Evidencia histórica o exportaciones (access.log, CSV, JSON) recopiladas en un incidente.' },
+            { tag: 'Paso 2 · Carga', title: 'Ingesta Bajo Demanda', desc: 'Carga directa en la consola (ej. Splunk / Elastic) sin flujo continuo de red.' },
+            { tag: 'Paso 3 · Motor', title: 'Parsing y Normalización', desc: 'Divide campos, ordena por timestamp y enriquece con geolocalización o CTI.' },
+            { tag: 'Paso 4 · Visibilidad', title: 'Investigación Post-Mortem', desc: 'Visualización gráfica y generación rápida de informes forenses.' }
+          ],
+          note: '<strong>Uso forense y auditoría:</strong> Ideal para analizar rápidamente archivos de log recuperados de equipos desconectados o incidentes pasados.'
+        }
+      };
+
+      var WAZUH_MODULES = [
+        {
+          id: 'syscollector',
+          name: 'Inventario del Sistema',
+          tech: 'SQLite local',
+          desc: 'Recopila versión SO, interfaces de red, procesos activos, paquetes instalados y puertos abiertos en SQLite consultable remotamente.',
+          simOk: '[syscollector] Base SQLite actualizada: detectado nuevo puerto abierto 4444/TCP y paquete vulnerable OpenSSL 3.0.2 (CVE detectado en Dashboard de Vulnerabilidades).',
+          simOff: '[syscollector DESACTIVADO] Punto ciego: el SIEM no registra el nuevo puerto abierto ni las vulnerabilidades de software instalado.'
+        },
+        {
+          id: 'rootcheck',
+          name: 'Detección de Malware / Rootkits',
+          tech: 'Sin firmas · Syscalls',
+          desc: 'Detecta anomalías y rootkits sin depender de firmas: busca procesos ocultos, archivos ocultos y puertos ocultos monitoreando llamadas al sistema.',
+          simOk: '[rootcheck] ¡ALERTA NIVEL 12! Anomalía sin firmas: detectado binario oculto "/dev/shm/.rk_hide" y proceso oculto manipulando syscalls (MITRE T1014 Rootkit).',
+          simOff: '[rootcheck DESACTIVADO] Punto ciego: el rootkit oculto evade firmas tradicionales y permanece sin generar alerta.'
+        },
+        {
+          id: 'active_response',
+          name: 'Respuesta Activa',
+          tech: 'Contención automática',
+          desc: 'Ejecuta acciones automáticas ante alertas críticas: bloquea IPs atacantes en firewall, detiene procesos maliciosos o elimina archivos.',
+          simOk: '[active-response] Acción automática ejecutada: firewall-drop bloqueó la IP atacante 185.220.101.47 por 600s y terminó el proceso malicioso PID 3412.',
+          simOff: '[active-response DESACTIVADO] Sin contención automática: la alerta queda esperando intervención manual del analista SOC.'
+        }
+      ];
+
+      var activeIngest = 'agent';
+      var wazuhModState = { syscollector: true, rootcheck: true, active_response: true };
+
+      function renderIngestExplorer() {
+        var data = INGEST_METHODS[activeIngest];
+        var diagram = document.getElementById('ingest-flow-diagram');
+        diagram.innerHTML = '';
+
+        for (var i = 0; i < data.steps.length; i++) {
+          var s = data.steps[i];
+          var node = document.createElement('div');
+          node.className = 'flow-node';
+          node.innerHTML =
+            '<div class="step-tag">' + s.tag + '</div>' +
+            '<div class="node-title">' + s.title + '</div>' +
+            '<div class="node-desc">' + s.desc + '</div>';
+          diagram.appendChild(node);
+        }
+
+        document.getElementById('ingest-detail-note').innerHTML = data.note;
+
+        var tabs = document.querySelectorAll('#ingest-method-tabs button');
+        for (var t = 0; t < tabs.length; t++) {
+          tabs[t].classList.toggle('btn-active-filter', tabs[t].getAttribute('data-ingest') === activeIngest);
+        }
+      }
+
+      function renderWazuhModules() {
+        var grid = document.getElementById('wazuh-modules-grid');
+        grid.innerHTML = '';
+        var activeCount = 0;
+
+        for (var i = 0; i < WAZUH_MODULES.length; i++) {
+          (function (mod) {
+            var on = !!wazuhModState[mod.id];
+            if (on) activeCount++;
+
+            var card = document.createElement('div');
+            card.className = 'module-toggle-card' + (on ? ' enabled' : '');
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('aria-pressed', on ? 'true' : 'false');
+            card.innerHTML =
+              '<div>' +
+                '<div class="module-toggle-top">' +
+                  '<strong style="font-size:0.89rem; color:#ffffff;">' + mod.name + '</strong>' +
+                  '<span class="mini-pill ' + (on ? 'green' : 'red') + '">' + (on ? 'ON' : 'OFF') + '</span>' +
+                '</div>' +
+                '<div style="font-size:0.75rem; font-family:var(--font-mono); color:var(--accent); margin:4px 0 6px;">' + mod.tech + '</div>' +
+                '<div style="font-size:0.81rem; color:var(--text-secondary);">' + mod.desc + '</div>' +
+              '</div>';
+
+            function toggle() {
+              wazuhModState[mod.id] = !wazuhModState[mod.id];
+              renderWazuhModules();
+            }
+
+            card.addEventListener('click', toggle);
+            card.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggle();
+              }
+            });
+
+            grid.appendChild(card);
+          })(WAZUH_MODULES[i]);
+        }
+
+        document.getElementById('wazuh-mod-pill').innerHTML =
+          'Módulos activos: <strong>' + activeCount + ' / ' + WAZUH_MODULES.length + '</strong>';
+      }
+
+      function runWazuhSimulation() {
+        var lines = [
+          '<span class="t-cyan">[EVENTO SIMULADO] Endpoint ubuntu-srv-01 (Agente ID: 001) recibe intento de intrusión desde 185.220.101.47 + instalación de binario oculto + apertura puerto 4444/TCP.</span>',
+          '<span class="t-muted">------------------------------------------------------------------------------------</span>'
+        ];
+
+        var detected = 0;
+        for (var i = 0; i < WAZUH_MODULES.length; i++) {
+          var mod = WAZUH_MODULES[i];
+          if (wazuhModState[mod.id]) {
+            detected++;
+            lines.push('<span class="t-green">✓ ' + mod.simOk + '</span>');
+          } else {
+            lines.push('<span class="t-red">✖ ' + mod.simOff + '</span>');
+          }
+        }
+
+        lines.push('<span class="t-muted">------------------------------------------------------------------------------------</span>');
+        if (detected === 3) {
+          lines.push('<span class="t-cyan">[RESULTADO SIEM] Visibilidad completa + contención automática exitosa. Evento almacenado en alerts.json e indexado en Wazuh Dashboard.</span>');
+        } else if (detected > 0) {
+          lines.push('<span class="t-amber">[RESULTADO SIEM] Cobertura parcial (' + detected + '/3 módulos). Existen puntos ciegos o falta contención automática.</span>');
+        } else {
+          lines.push('<span class="t-red">[RESULTADO SIEM] ALERTA CRÍTICA: Todos los módulos seleccionados están apagados; el compromiso pasa desapercibido (Falso Negativo).</span>');
+        }
+
+        document.getElementById('wazuh-sim-output').innerHTML = lines.join('\n');
+      }
+
+      var ingestBtns = document.querySelectorAll('#ingest-method-tabs button');
+      for (var ib = 0; ib < ingestBtns.length; ib++) {
+        ingestBtns[ib].addEventListener('click', function () {
+          activeIngest = this.getAttribute('data-ingest');
+          renderIngestExplorer();
+        });
+      }
+
+      document.getElementById('btn-sim-wazuh').addEventListener('click', runWazuhSimulation);
+
+      /* ===========================================================
+       * 5. MÓDULO 3.4: LABORATORIO INTEGRACIÓN SURICATA -> WAZUH
+       * =========================================================== */
+      var SURI_STEPS = [
+        { short: 'suricata.yaml', title: 'Paso 1: Instalar y configurar /etc/suricata/suricata.yaml' },
+        { short: 'Reglas ET', title: 'Paso 2: Habilitar y actualizar rulesets con suricata-update' },
+        { short: 'Pruebas IDS', title: 'Paso 3: Simular ataques (testmynids, Nmap, hping3)' },
+        { short: 'eve.json + jq', title: 'Paso 4: Inspeccionar alertas JSON con jq en eve.json' },
+        { short: 'ossec.conf', title: 'Paso 5: Integrar Suricata al agente Wazuh (/var/ossec/etc/ossec.conf)' }
+      ];
+
+      var currentSuriStep = 0;
+      var suriConfig = { homeNet: '10.0.2.0/24', iface: 'enp0s3' };
+      var suriRules = {
+        'et/open': true,
+        'oisf/trafficid': true,
+        'etnetera/aggressive': true,
+        'tgreen/hunting': true,
+        'maisilo/win-malware': true
+      };
+      var activeAttackSim = 'curl';
+      var jqFilterEnabled = true;
+      var ossecChoice = { format: 'json', location: '/var/log/suricata/eve.json' };
+      var ossecValidated = false;
+
+      function renderSuricataLab() {
+        var track = document.getElementById('suri-stepper-track');
+        track.innerHTML = '';
+        for (var i = 0; i < SURI_STEPS.length; i++) {
+          (function (idx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'step-node' + (idx === currentSuriStep ? ' active' : (idx < currentSuriStep ? ' completed' : ''));
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-selected', idx === currentSuriStep ? 'true' : 'false');
+            btn.innerHTML =
+              '<span class="step-num">' + (idx < currentSuriStep ? '&#10003;' : (idx + 1)) + '</span>' +
+              '<span class="step-label">' + SURI_STEPS[idx].short + '</span>';
+            btn.addEventListener('click', function () {
+              currentSuriStep = idx;
+              renderSuricataLab();
+            });
+            track.appendChild(btn);
+          })(i);
+        }
+
+        document.getElementById('suri-step-pill').innerHTML =
+          'Paso <strong>' + (currentSuriStep + 1) + ' / ' + SURI_STEPS.length + '</strong>';
+        document.getElementById('btn-suri-prev').disabled = currentSuriStep === 0;
+        document.getElementById('btn-suri-next').disabled = currentSuriStep === SURI_STEPS.length - 1;
+
+        var panel = document.getElementById('suri-stage-panel');
+
+        if (currentSuriStep === 0) {
+          panel.innerHTML =
+            '<h4 style="color:#ffffff; margin-bottom:6px;">' + SURI_STEPS[0].title + '</h4>' +
+            '<p style="margin-bottom:10px;">Instala dependencias (<code>apt update &amp;&amp; apt install suricata jq curl -y</code>) y ajusta la red local <code>HOME_NET</code> y la interfaz en modo promiscuo dentro de <code>/etc/suricata/suricata.yaml</code>:</p>' +
+            '<div class="grid-2" style="margin-bottom:10px;">' +
+              '<div>' +
+                '<label for="suri-homenet" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Red Local (HOME_NET)</label>' +
+                '<select id="suri-homenet" class="form-control mono">' +
+                  '<option value="10.0.2.0/24"' + (suriConfig.homeNet === '10.0.2.0/24' ? ' selected' : '') + '>[10.0.2.0/24] (Red NAT VirtualBox)</option>' +
+                  '<option value="192.168.100.0/24"' + (suriConfig.homeNet === '192.168.100.0/24' ? ' selected' : '') + '>[192.168.100.0/24] (Segmento DMZ)</option>' +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label for="suri-iface" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Interfaz en Modo Promiscuo (af-packet)</label>' +
+                '<select id="suri-iface" class="form-control mono">' +
+                  '<option value="enp0s3"' + (suriConfig.iface === 'enp0s3' ? ' selected' : '') + '>enp0s3 (Ubuntu Server)</option>' +
+                  '<option value="eth0"' + (suriConfig.iface === 'eth0' ? ' selected' : '') + '>eth0 (Kali Linux Sonda)</option>' +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+            '<pre class="terminal-output" style="background:#060a14; border:1px solid var(--border); border-radius:6px;">' +
+              '<span class="t-muted"># Fragmento validado de /etc/suricata/suricata.yaml</span>\n' +
+              'vars:\n' +
+              '  address-groups:\n' +
+              '    HOME_NET: "<span class="t-cyan">[' + suriConfig.homeNet + ']</span>"\n' +
+              '    EXTERNAL_NET: "!$HOME_NET"\n\n' +
+              'af-packet:\n' +
+              '  - interface: <span class="t-green">' + suriConfig.iface + '</span>\n\n' +
+              'default-rule-path: /var/lib/suricata/rules\n' +
+              'rule-files:\n' +
+              '  - suricata.rules' +
+            '</pre>';
+
+          document.getElementById('suri-homenet').addEventListener('change', function () {
+            suriConfig.homeNet = this.value;
+            renderSuricataLab();
+          });
+          document.getElementById('suri-iface').addEventListener('change', function () {
+            suriConfig.iface = this.value;
+            renderSuricataLab();
+          });
+        } else if (currentSuriStep === 1) {
+          var ruleKeys = ['et/open', 'oisf/trafficid', 'etnetera/aggressive', 'tgreen/hunting', 'maisilo/win-malware'];
+          var enabledList = [];
+          for (var r = 0; r < ruleKeys.length; r++) {
+            if (suriRules[ruleKeys[r]]) enabledList.push(ruleKeys[r]);
+          }
+          var cmds = ['suricata-update list-sources'];
+          for (var e = 0; e < enabledList.length; e++) {
+            cmds.push('suricata-update enable-source ' + enabledList[e]);
+          }
+          cmds.push('suricata-update   # Genera suricata.rules y valida automáticamente con -T');
+          cmds.push('systemctl restart suricata');
+
+          panel.innerHTML =
+            '<h4 style="color:#ffffff; margin-bottom:6px;">' + SURI_STEPS[1].title + '</h4>' +
+            '<p style="margin-bottom:10px;">Marca los repositorios de reglas de la Guía 3.4.2 para generar la secuencia de actualización de firmas:</p>' +
+            '<div class="grid-3" id="suri-rules-box" style="margin-bottom:10px;"></div>' +
+            '<pre class="terminal-output" style="background:#060a14; border:1px solid var(--border); border-radius:6px;">' +
+              '<span class="t-cyan">' + cmds.join('\n') + '</span>\n\n' +
+              '<span class="t-green">[OK] ' + (enabledList.length * 7420) + ' firmas cargadas en /var/lib/suricata/rules/suricata.rules. Test -T superado.</span>' +
+            '</pre>';
+
+          var rBox = document.getElementById('suri-rules-box');
+          for (var rk = 0; rk < ruleKeys.length; rk++) {
+            (function (key) {
+              var lbl = document.createElement('label');
+              lbl.className = 'checklist-row';
+              var cb = document.createElement('input');
+              cb.type = 'checkbox';
+              cb.checked = !!suriRules[key];
+              cb.addEventListener('change', function () {
+                suriRules[key] = this.checked;
+                renderSuricataLab();
+              });
+              var sp = document.createElement('span');
+              sp.style.fontFamily = 'var(--font-mono)';
+              sp.textContent = key;
+              lbl.appendChild(cb);
+              lbl.appendChild(sp);
+              rBox.appendChild(lbl);
+            })(ruleKeys[rk]);
+          }
+        } else if (currentSuriStep === 2) {
+          var attacks = {
+            curl: {
+              cmd: 'curl http://testmynids.org/uid/index.html',
+              out: 'uid=0(root) gid=0(root) groups=0(root)\n\n<span class="t-amber"># Salida en /var/log/suricata/fast.log:</span>\n<span class="t-red">11/04-14:22:10.412 [**] [1:2100498:7] GPL ATTACK_RESPONSE id check returned root [**] [Priority: 2] {TCP} 217.160.0.187:80 -> 10.0.2.15:49210</span>'
+            },
+            nmap: {
+              cmd: 'nmap -sS -T4 10.0.2.15',
+              out: 'Starting Nmap 7.94 ... Scanning 10.0.2.15 [1000 ports]\n\n<span class="t-amber"># Salida en /var/log/suricata/fast.log:</span>\n<span class="t-red">11/04-14:24:01.089 [**] [1:2009582:4] ET SCAN NMAP -sS window 1024 [**] [Priority: 2] {TCP} 10.0.2.8:55120 -> 10.0.2.15:22</span>'
+            },
+            hping: {
+              cmd: 'sudo hping3 -S --flood -p 80 10.0.2.15',
+              out: 'HPING 10.0.2.15 (eth0 10.0.2.15): S set, hping in flood mode...\n\n<span class="t-amber"># Salida en /var/log/suricata/fast.log:</span>\n<span class="t-red">11/04-14:26:45.771 [**] [1:2010937:3] ET DOS Possible TCP SYN Flood Inbound [**] [Priority: 1] {TCP} 10.0.2.8:3192 -> 10.0.2.15:80</span>'
+            }
+          };
+          var curAtk = attacks[activeAttackSim];
+
+          panel.innerHTML =
+            '<h4 style="color:#ffffff; margin-bottom:6px;">' + SURI_STEPS[2].title + '</h4>' +
+            '<p style="margin-bottom:10px;">Dispara una prueba controlada para verificar que Suricata detecta firmas conocidas en tiempo real (también admite análisis offline con <code>suricata -c /etc/suricata/suricata.yaml -k none -r captura.pcap</code>):</p>' +
+            '<div class="filter-row" id="suri-atk-btns" style="margin-bottom:10px;">' +
+              '<button type="button" class="btn btn-sm ' + (activeAttackSim === 'curl' ? 'btn-active-filter' : '') + '" data-atk="curl">1. testmynids.org (curl)</button>' +
+              '<button type="button" class="btn btn-sm ' + (activeAttackSim === 'nmap' ? 'btn-active-filter' : '') + '" data-atk="nmap">2. Escaneo Nmap (-sS)</button>' +
+              '<button type="button" class="btn btn-sm ' + (activeAttackSim === 'hping' ? 'btn-active-filter' : '') + '" data-atk="hping">3. SYN Flood (hping3)</button>' +
+            '</div>' +
+            '<pre class="terminal-output" style="background:#060a14; border:1px solid var(--border); border-radius:6px;">' +
+              '<span class="t-cyan">$ ' + curAtk.cmd + '</span>\n' +
+              curAtk.out +
+            '</pre>';
+
+          var atkBtns = panel.querySelectorAll('#suri-atk-btns button');
+          for (var ab = 0; ab < atkBtns.length; ab++) {
+            atkBtns[ab].addEventListener('click', function () {
+              activeAttackSim = this.getAttribute('data-atk');
+              renderSuricataLab();
+            });
+          }
+        } else if (currentSuriStep === 3) {
+          var jqCmd = jqFilterEnabled
+            ? "tail -f /var/log/suricata/eve.json | jq 'select(.event_type==\"alert\")'"
+            : 'tail -n 3 /var/log/suricata/eve.json  # Sin filtro jq (mezcla flow, dns, stats y alert)';
+
+          var jqOut = jqFilterEnabled
+            ? '{\n' +
+              '  "timestamp": "2024-11-04T14:22:10.412000-0300",\n' +
+              '  "event_type": "<span class="t-red">alert</span>",\n' +
+              '  "src_ip": "217.160.0.187",\n' +
+              '  "dest_ip": "10.0.2.15",\n' +
+              '  "proto": "TCP",\n' +
+              '  "alert": {\n' +
+              '    "signature_id": 2100498,\n' +
+              '    "signature": "<span class="t-amber">GPL ATTACK_RESPONSE id check returned root</span>",\n' +
+              '    "category": "Potentially Bad Traffic",\n' +
+              '    "severity": 2\n' +
+              '  }\n' +
+              '}'
+            : '{"timestamp":"...","event_type":"stats","stats":{"capture":{"kernel_packets":1942}}}\n' +
+              '{"timestamp":"...","event_type":"dns","dns":{"rrname":"testmynids.org"}}\n' +
+              '{"timestamp":"...","event_type":"alert","alert":{"signature":"GPL ATTACK_RESPONSE id check returned root"}}';
+
+          panel.innerHTML =
+            '<h4 style="color:#ffffff; margin-bottom:6px;">' + SURI_STEPS[3].title + '</h4>' +
+            '<p style="margin-bottom:10px;">El archivo <code>/var/log/suricata/eve.json</code> registra todo en formato JSON estructurado. Alterna el filtro <code>jq</code> para aislar únicamente los eventos de tipo alerta:</p>' +
+            '<div class="filter-row" style="margin-bottom:10px;">' +
+              '<button type="button" class="btn btn-sm ' + (jqFilterEnabled ? 'btn-active-filter' : '') + '" id="btn-jq-on">Con filtro jq (solo alerts)</button>' +
+              '<button type="button" class="btn btn-sm ' + (!jqFilterEnabled ? 'btn-active-filter' : '') + '" id="btn-jq-off">Log crudo eve.json (sin filtrar)</button>' +
+            '</div>' +
+            '<pre class="terminal-output" style="background:#060a14; border:1px solid var(--border); border-radius:6px;">' +
+              '<span class="t-cyan">$ ' + jqCmd + '</span>\n\n' +
+              jqOut +
+            '</pre>';
+
+          document.getElementById('btn-jq-on').addEventListener('click', function () {
+            jqFilterEnabled = true;
+            renderSuricataLab();
+          });
+          document.getElementById('btn-jq-off').addEventListener('click', function () {
+            jqFilterEnabled = false;
+            renderSuricataLab();
+          });
+        } else {
+          var xmlOk = ossecChoice.format === 'json' && ossecChoice.location === '/var/log/suricata/eve.json';
+          var xmlPreview =
+            '&lt;localfile&gt;\n' +
+            '  &lt;log_format&gt;<span class="' + (ossecChoice.format === 'json' ? 't-green' : 't-red') + '">' + ossecChoice.format + '</span>&lt;/log_format&gt;\n' +
+            '  &lt;location&gt;<span class="' + (ossecChoice.location === '/var/log/suricata/eve.json' ? 't-green' : 't-red') + '">' + ossecChoice.location + '</span>&lt;/location&gt;\n' +
+            '&lt;/localfile&gt;';
+
+          panel.innerHTML =
+            '<h4 style="color:#ffffff; margin-bottom:6px;">' + SURI_STEPS[4].title + '</h4>' +
+            '<p style="margin-bottom:10px;">En la sonda con el agente Wazuh registrado, configura el bloque <code>&lt;localfile&gt;</code> dentro de <code>/var/ossec/etc/ossec.conf</code> y valida la integración:</p>' +
+            '<div class="grid-2" style="margin-bottom:10px;">' +
+              '<div>' +
+                '<label for="ossec-fmt" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">&lt;log_format&gt;</label>' +
+                '<select id="ossec-fmt" class="form-control mono">' +
+                  '<option value="json"' + (ossecChoice.format === 'json' ? ' selected' : '') + '>json</option>' +
+                  '<option value="syslog"' + (ossecChoice.format === 'syslog' ? ' selected' : '') + '>syslog</option>' +
+                  '<option value="apache"' + (ossecChoice.format === 'apache' ? ' selected' : '') + '>apache</option>' +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label for="ossec-loc" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">&lt;location&gt;</label>' +
+                '<select id="ossec-loc" class="form-control mono">' +
+                  '<option value="/var/log/suricata/eve.json"' + (ossecChoice.location === '/var/log/suricata/eve.json' ? ' selected' : '') + '>/var/log/suricata/eve.json</option>' +
+                  '<option value="/var/log/suricata/fast.log"' + (ossecChoice.location === '/var/log/suricata/fast.log' ? ' selected' : '') + '>/var/log/suricata/fast.log</option>' +
+                  '<option value="/etc/suricata/suricata.yaml"' + (ossecChoice.location === '/etc/suricata/suricata.yaml' ? ' selected' : '') + '>/etc/suricata/suricata.yaml</option>' +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+            '<pre class="terminal-output" style="background:#060a14; border:1px solid var(--border); border-radius:6px;">' +
+              xmlPreview + '\n\n' +
+              '<span class="t-cyan">$ sudo systemctl restart wazuh-agent &amp;&amp; sudo systemctl restart suricata</span>' +
+            '</pre>' +
+            '<div style="margin-top:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-primary" id="btn-validate-ossec">&#10004; Validar integración hacia Wazuh Dashboard</button>' +
+              '<span id="ossec-val-msg" style="font-size:0.84rem; font-weight:600;"></span>' +
+            '</div>';
+
+          document.getElementById('ossec-fmt').addEventListener('change', function () {
+            ossecChoice.format = this.value;
+            ossecValidated = false;
+            renderSuricataLab();
+          });
+          document.getElementById('ossec-loc').addEventListener('change', function () {
+            ossecChoice.location = this.value;
+            ossecValidated = false;
+            renderSuricataLab();
+          });
+          document.getElementById('btn-validate-ossec').addEventListener('click', function () {
+            ossecValidated = true;
+            renderSuricataLab();
+          });
+
+          if (ossecValidated) {
+            var msgEl = document.getElementById('ossec-val-msg');
+            if (xmlOk) {
+              msgEl.style.color = '#4ade80';
+              msgEl.textContent = '✓ ¡Integración correcta! El agente Wazuh lee eve.json en formato json y envía las alertas de Suricata al SIEM Dashboard.';
+            } else {
+              msgEl.style.color = '#f87171';
+              msgEl.textContent = '✖ Configuración errónea: Wazuh debe leer /var/log/suricata/eve.json usando <log_format>json</log_format>.';
+            }
+          }
+        }
+      }
+
+      document.getElementById('btn-suri-prev').addEventListener('click', function () {
+        if (currentSuriStep > 0) {
+          currentSuriStep--;
+          renderSuricataLab();
+        }
+      });
+
+      document.getElementById('btn-suri-next').addEventListener('click', function () {
+        if (currentSuriStep < SURI_STEPS.length - 1) {
+          currentSuriStep++;
+          renderSuricataLab();
+        }
+      });
+
+      /* ===========================================================
+       * 6. MÓDULO 5: AUTOEVALUACIÓN EP3 (10 PREGUNTAS + COPIADO)
+       * =========================================================== */
+      var EP3_QUIZ = [
+        {
+          id: 1,
+          area: 'OSINT · EP3 Ítem 1',
+          topic: 'Google Dorks',
+          question: 'En la auditoría de FormatC Ltda. sobre una municipalidad, ¿qué consulta de Google Dorks permite enumerar pasivamente subdominios excluyendo el sitio principal "www"?',
+          options: [
+            'site:municipalidad.cl -site:www.municipalidad.cl',
+            'inurl:www.municipalidad.cl filetype:exe',
+            'intitle:"www" -filetype:pdf',
+            'ping -c 4 municipalidad.cl'
+          ],
+          correct: 0,
+          explanation: 'El operador site:dominio.cl combinado con -site:www.dominio.cl lista páginas indexadas pertenecientes a otros subdominios de la entidad.'
+        },
+        {
+          id: 2,
+          area: 'OSINT & Dark Web',
+          topic: 'Deep Web vs Dark Web',
+          question: '¿Cuál es la diferencia fundamental entre la Deep Web y la Dark Web?',
+          options: [
+            'Ambas son exactamente lo mismo y solo contienen mercados ilegales.',
+            'La Deep Web abarca páginas no indexadas por buscadores (como banca en línea o intranets), mientras la Dark Web requiere redes de anonimato como TOR y dominios .onion.',
+            'La Clear Web requiere navegador TOR y la Deep Web es totalmente pública en Google.',
+            'En la Dark Web es imposible recopilar inteligencia de amenazas (CTI) de forma defensiva.'
+          ],
+          correct: 1,
+          explanation: 'La Deep Web contiene páginas privadas no indexadas (no necesariamente ilícitas); la Dark Web funciona sobre redes superpuestas como TOR (.onion) y se monitorea para CTI.'
+        },
+        {
+          id: 3,
+          area: 'Análisis de Logs · EP3 Ítem 2',
+          topic: 'Sincronización y Retención',
+          question: '¿Por qué es obligatorio habilitar NTP en todos los sistemas y qué caracteriza al almacenamiento "Hot Storage" en una política de retención de logs?',
+          options: [
+            'NTP cifra los logs y Hot Storage guarda respaldos comprimidos de 5 años.',
+            'NTP sincroniza los relojes para correlacionar cronologías exactas; Hot Storage conserva los logs recientes (3 a 6 meses) con acceso casi en tiempo real.',
+            'NTP elimina los logs antiguos automáticamente y Hot Storage bloquea puertos TCP.',
+            'NTP solo sirve en Linux y Hot Storage es únicamente para archivos de video.'
+          ],
+          correct: 1,
+          explanation: 'Sin sincronización horaria NTP no es fiable correlacionar eventos entre dispositivos; Hot Storage mantiene los últimos 3 a 6 meses listos para consultas rápidas.'
+        },
+        {
+          id: 4,
+          area: 'Análisis de Logs · EP3 Ítem 2',
+          topic: 'Fuentes Host vs Red',
+          question: '¿Cuál de los siguientes conjuntos corresponde exclusivamente a fuentes de logs CENTRADAS EN EL HOST?',
+          options: [
+            'Tráfico VPN, conexiones FTP y consultas DNS perimetrales.',
+            'Windows Event Logs, Sysmon, Osquery, ejecución de PowerShell y modificaciones del Registro.',
+            'Alertas NIDS Suricata en puerto SPAN y sesiones HTTP en proxy.',
+            'Paquetes ICMP y solicitudes ARP en un switch.'
+          ],
+          correct: 1,
+          explanation: 'Windows Event Logs, Sysmon, Osquery, PowerShell y el Registro capturan eventos internos del endpoint (centrados en el host).'
+        },
+        {
+          id: 5,
+          area: 'Análisis de Logs · EP3 Ítem 2',
+          topic: 'CLI Linux · access.log',
+          question: 'En el Ítem 2 de la EP3 debes filtrar desde terminal Linux todas las solicitudes HTTP con método POST y listar las últimas 30 líneas de access.log. ¿Qué comandos cumplen estas tareas?',
+          options: [
+            'tail -n 30 access.log y grep "POST" access.log',
+            'mkdir -p access.log y rm -rf access.log',
+            'chmod 777 access.log y ping access.log',
+            'suricata-update access.log y apt install access.log'
+          ],
+          correct: 0,
+          explanation: 'Herramientas nativas de Linux como tail -n 30, grep, awk, sort y uniq permiten inspeccionar rápidamente archivos de registro durante un incidente.'
+        },
+        {
+          id: 6,
+          area: 'SIEM Wazuh · EP3 Ítem 3',
+          topic: 'Arquitectura y Archivos Wazuh',
+          question: '¿Cómo se comunica por defecto el agente Wazuh con el Wazuh Server y qué diferencia existe entre archives.json y alerts.json?',
+          options: [
+            'Usa puerto 80 sin cifrar; ambos archivos guardan únicamente errores de red.',
+            'Usa puerto 1514 (TCP/UDP) con cifrado AES-256; archives.json almacena todos los eventos recibidos y alerts.json solo los que activaron una regla sobre el umbral configurado.',
+            'Usa puerto 22 SSH; alerts.json se borra cada minuto automáticamente.',
+            'No utiliza agente ni cifrado porque Wazuh funciona solo mediante carga manual.'
+          ],
+          correct: 1,
+          explanation: 'El agente Wazuh transmite por el puerto 1514 cifrado con AES-256; archives.json guarda la totalidad de eventos y alerts.json únicamente las alertas disparadas.'
+        },
+        {
+          id: 7,
+          area: 'SIEM Wazuh · EP3 Ítem 3',
+          topic: 'Módulos del Agente Wazuh',
+          question: '¿Qué módulo del agente Wazuh recopila versión del SO, procesos, aplicaciones instaladas y puertos abiertos almacenándolos en una base de datos SQLite local consultable remotamente?',
+          options: [
+            'Inventario del sistema (Syscollector).',
+            'Respuesta activa (Active Response).',
+            'Protocolo Syslog UDP.',
+            'Google Dorks.'
+          ],
+          correct: 0,
+          explanation: 'El módulo Inventario del sistema almacena en SQLite local la información del sistema operativo, red, procesos, software y puertos abiertos para detección de vulnerabilidades.'
+        },
+        {
+          id: 8,
+          area: 'Suricata + SIEM · EP3 Ítem 4',
+          topic: 'Despliegue NIDS',
+          question: 'Para que un NIDS como Suricata pueda inspeccionar todo el tráfico que atraviesa un segmento de red conectado a un switch, ¿qué dos requisitos técnicos son necesarios?',
+          options: [
+            'Deshabilitar el cifrado del SIEM y apagar el firewall.',
+            'Configurar la interfaz del NIDS en modo promiscuo y habilitar port-mirroring (SPAN) en el switch.',
+            'Instalar el agente únicamente en los navegadores web.',
+            'Usar únicamente almacenamiento Cold Storage.'
+          ],
+          correct: 1,
+          explanation: 'Sin port-mirroring/SPAN en el switch y sin modo promiscuo en la interfaz de red, la sonda NIDS solo vería el tráfico dirigido a su propia MAC.'
+        },
+        {
+          id: 9,
+          area: 'Suricata + SIEM · EP3 Ítem 4',
+          topic: 'Falsos Positivos vs Falsos Negativos',
+          question: 'Un atacante ejecuta una inyección SQL real contra un servidor web y el IDS NO genera ninguna alerta porque el patrón no coincide con sus firmas. ¿Cómo se clasifica este fallo?',
+          options: [
+            'Verdadero Positivo.',
+            'Verdadero Negativo.',
+            'Falso Positivo.',
+            'Falso Negativo.'
+          ],
+          correct: 3,
+          explanation: 'Un Falso Negativo ocurre cuando una actividad realmente maliciosa pasa inadvertida sin alerta, creando una peligrosa falsa sensación de seguridad.'
+        },
+        {
+          id: 10,
+          area: 'Suricata + SIEM · EP3 Ítem 4',
+          topic: 'Integración ossec.conf y eve.json',
+          question: 'Para integrar las alertas de Suricata al SIEM Wazuh en la sonda Linux, ¿qué bloque XML se debe agregar en /var/ossec/etc/ossec.conf?',
+          options: [
+            '<localfile> con <log_format>json</log_format> y <location>/var/log/suricata/eve.json</location>',
+            '<localfile> con <log_format>pcap</log_format> y <location>/etc/passwd</location>',
+            '<firewall> con <location>/var/log/suricata/suricata.yaml</location>',
+            '<agent> con <port>80</port> y <format>xml</format>'
+          ],
+          correct: 0,
+          explanation: 'Wazuh ingesta las alertas estructuradas de Suricata declarando <localfile> con formato json apuntando a /var/log/suricata/eve.json y reiniciando wazuh-agent.'
+        }
+      ];
+
+      var ep3Answers = {};
+
+      function getDuocLevel(percent) {
+        if (Object.keys(ep3Answers).length === 0) return { label: 'Sin evaluar', color: 'var(--warning)' };
+        if (percent >= 90) return { label: 'Muy bueno (100%)', color: 'var(--success)' };
+        if (percent >= 80) return { label: 'Bueno (80%)', color: 'var(--accent)' };
+        if (percent >= 60) return { label: 'Aceptable (60%)', color: 'var(--warning)' };
+        if (percent >= 30) return { label: 'Incipiente (30%)', color: '#fb923c' };
+        return { label: 'No logrado (0%)', color: 'var(--danger)' };
+      }
+
+      function computeEp3Stats() {
+        var answered = 0;
+        var correct = 0;
+        var byBlock = {
+          '3.1 OSINT': { ok: 0, total: 0 },
+          '3.2 Logs': { ok: 0, total: 0 },
+          '3.3 SIEM Wazuh': { ok: 0, total: 0 },
+          '3.4 Suricata + SIEM': { ok: 0, total: 0 }
+        };
+
+        for (var i = 0; i < EP3_QUIZ.length; i++) {
+          var q = EP3_QUIZ[i];
+          var key = q.id <= 2 ? '3.1 OSINT' : (q.id <= 5 ? '3.2 Logs' : (q.id <= 7 ? '3.3 SIEM Wazuh' : '3.4 Suricata + SIEM'));
+          byBlock[key].total++;
+          if (typeof ep3Answers[q.id] === 'number') {
+            answered++;
+            if (ep3Answers[q.id] === q.correct) {
+              correct++;
+              byBlock[key].ok++;
+            }
+          }
+        }
+        return {
+          answered: answered,
+          correct: correct,
+          total: EP3_QUIZ.length,
+          percent: Math.round((correct / EP3_QUIZ.length) * 100),
+          byBlock: byBlock
+        };
+      }
+
+      function buildEp3Summary() {
+        var st = computeEp3Stats();
+        var lvl = getDuocLevel(st.percent);
+        return [
+          '=== RESUMEN AUTOEVALUACIÓN EP3 · OCY1105 ===',
+          'Institución: Duoc UC',
+          'Asignatura: OCY1105 Ciberseguridad Defensiva',
+          'Experiencia: EA3 - Monitoreo y Detección Proactiva de Amenazas',
+          '--------------------------------------------',
+          'Respondidas: ' + st.answered + ' / ' + st.total,
+          'Puntaje obtenido: ' + st.correct + ' / ' + st.total + ' (' + st.percent + '%)',
+          'Nivel de desempeño referencial: ' + lvl.label,
+          '--------------------------------------------',
+          'Desglose por área evaluada (EP3):',
+          '- 3.1 OSINT y Dark Web: ' + st.byBlock['3.1 OSINT'].ok + ' / ' + st.byBlock['3.1 OSINT'].total,
+          '- 3.2 Análisis de Logs (Host/Red): ' + st.byBlock['3.2 Logs'].ok + ' / ' + st.byBlock['3.2 Logs'].total,
+          '- 3.3 SIEM Wazuh y Agentes: ' + st.byBlock['3.3 SIEM Wazuh'].ok + ' / ' + st.byBlock['3.3 SIEM Wazuh'].total,
+          '- 3.4 NIDS Suricata + SIEM: ' + st.byBlock['3.4 Suricata + SIEM'].ok + ' / ' + st.byBlock['3.4 Suricata + SIEM'].total
+        ].join('\n');
+      }
+
+      function renderEp3Quiz() {
+        var container = document.getElementById('ep3-questions-container');
+        container.innerHTML = '';
+        var letters = ['A', 'B', 'C', 'D'];
+
+        for (var i = 0; i < EP3_QUIZ.length; i++) {
+          (function (q) {
+            var chosen = typeof ep3Answers[q.id] === 'number' ? ep3Answers[q.id] : null;
+            var isAnswered = chosen !== null;
+            var isCorrect = isAnswered && chosen === q.correct;
+
+            var card = document.createElement('article');
+            card.className = 'quiz-card' + (isAnswered ? (isCorrect ? ' answered-ok' : ' answered-err') : '');
+
+            var header = document.createElement('div');
+            header.className = 'quiz-q-header';
+            header.innerHTML =
+              '<span class="mini-pill cyan">Pregunta ' + q.id + ' de ' + EP3_QUIZ.length + '</span>' +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<span class="mini-pill">' + q.topic + '</span>' +
+                '<span class="mini-pill amber">' + q.area + '</span>' +
+              '</div>';
+            card.appendChild(header);
+
+            var title = document.createElement('div');
+            title.className = 'quiz-q-title';
+            title.textContent = q.question;
+            card.appendChild(title);
+
+            var optsWrap = document.createElement('div');
+            optsWrap.className = 'quiz-options';
+
+            for (var o = 0; o < q.options.length; o++) {
+              (function (optIdx, optText) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'quiz-opt-btn';
+                if (isAnswered) {
+                  btn.disabled = true;
+                  if (optIdx === q.correct) btn.classList.add('opt-correct');
+                  else if (optIdx === chosen && chosen !== q.correct) btn.classList.add('opt-wrong');
+                }
+                var ltr = document.createElement('span');
+                ltr.className = 'quiz-opt-letter';
+                ltr.textContent = letters[optIdx];
+                var txt = document.createElement('span');
+                txt.textContent = optText;
+                btn.appendChild(ltr);
+                btn.appendChild(txt);
+
+                btn.addEventListener('click', function () {
+                  if (typeof ep3Answers[q.id] !== 'number') {
+                    ep3Answers[q.id] = optIdx;
+                    renderEp3Quiz();
+                  }
+                });
+                optsWrap.appendChild(btn);
+              })(o, q.options[o]);
+            }
+            card.appendChild(optsWrap);
+
+            var fb = document.createElement('div');
+            fb.className = 'quiz-feedback' + (isAnswered ? (' show ' + (isCorrect ? 'ok' : 'err')) : '');
+            if (isAnswered) {
+              var strong = document.createElement('strong');
+              strong.textContent = isCorrect ? '✔ ¡Respuesta correcta! ' : '✖ Respuesta incorrecta. La alternativa correcta es ' + letters[q.correct] + '. ';
+              fb.appendChild(strong);
+              fb.appendChild(document.createTextNode(q.explanation));
+            }
+            card.appendChild(fb);
+
+            container.appendChild(card);
+          })(EP3_QUIZ[i]);
+        }
+
+        var st = computeEp3Stats();
+        var lvl = getDuocLevel(st.percent);
+        document.getElementById('qz3-progress').textContent = st.answered + ' / ' + st.total;
+        document.getElementById('qz3-score').textContent = String(st.correct);
+        document.getElementById('qz3-percent').textContent = st.percent + '%';
+        var lvlEl = document.getElementById('qz3-level');
+        lvlEl.textContent = lvl.label;
+        lvlEl.style.color = lvl.color;
+
+        var preview = document.getElementById('ep3-summary-preview');
+        if (st.answered > 0) {
+          preview.textContent = buildEp3Summary();
+          preview.classList.add('show');
+        } else {
+          preview.textContent = '';
+          preview.classList.remove('show');
+        }
+      }
+
+      document.getElementById('btn-copy-ep3').addEventListener('click', function () {
+        var text = buildEp3Summary();
+        var toast = document.getElementById('ep3-copy-toast');
+        var preview = document.getElementById('ep3-summary-preview');
+        preview.textContent = text;
+        preview.classList.add('show');
+
+        copyTextSafe(text, function (ok) {
+          toast.style.color = ok ? '#4ade80' : '#fbbf24';
+          toast.textContent = ok ? '✓ Resumen copiado al portapapeles.' : 'Resumen visible abajo para copiar manualmente.';
+          setTimeout(function () { toast.textContent = ''; }, 3500);
+        });
+      });
+
+      document.getElementById('btn-reset-ep3').addEventListener('click', function () {
+        ep3Answers = {};
+        document.getElementById('ep3-copy-toast').textContent = '';
+        renderEp3Quiz();
+      });
+
+      /* ===========================================================
+       * 7. INICIALIZACIÓN
+       * =========================================================== */
+      renderOsintSimulator();
+      renderLogsClassifier();
+      renderIngestExplorer();
+      renderWazuhModules();
+      runWazuhSimulation();
+      renderSuricataLab();
+      renderEp3Quiz();
+    })();
+  </script>
+</body>
+</html>

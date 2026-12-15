@@ -1,0 +1,3152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OCY1105 · EA1: Fundamentos de la Ciberseguridad Defensiva | Duoc UC</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --bg-elevated: #172033;
+      --bg-input: #0f172a;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.4);
+      --success: #22c55e;
+      --success-dim: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-dim: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-dim: rgba(239, 68, 68, 0.14);
+      --purple: #a78bfa;
+      --purple-dim: rgba(167, 139, 250, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(34, 197, 94, 0.05), transparent 36%);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+      width: 100%;
+    }
+
+    /* Header Institucional */
+    .soc-header {
+      background: linear-gradient(145deg, #111827 0%, #0f1a2e 100%);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .soc-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-duoc {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .badge-course {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .badge-ea {
+      background: var(--success-dim);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      flex-shrink: 0;
+    }
+
+    .soc-header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+      line-height: 1.25;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .soc-header p {
+      margin: 0 0 14px;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      max-width: 860px;
+    }
+
+    .il-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .il-chip {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .il-chip strong {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      margin-right: 4px;
+    }
+
+    /* Navegación de 5 pestañas */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+      margin-bottom: 18px;
+      position: sticky;
+      top: 8px;
+      z-index: 40;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+      min-width: 0;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .tab-btn:focus-visible,
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Secciones y Tarjetas */
+    .section-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 14px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+    }
+
+    .section-banner h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: #ffffff;
+    }
+
+    .section-banner .sub {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .tag-meta {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      min-width: 0;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h4 {
+      margin: 0 0 6px;
+      font-size: 0.94rem;
+      color: var(--accent);
+    }
+
+    .card p {
+      margin: 0 0 10px;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .subcard {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .subcard-accent { border-top: 3px solid var(--accent); }
+    .subcard-success { border-top: 3px solid var(--success); }
+    .subcard-warning { border-top: 3px solid var(--warning); }
+    .subcard-danger { border-top: 3px solid var(--danger); }
+    .subcard-purple { border-top: 3px solid var(--purple); }
+
+    .subcard h4 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subcard p, .subcard li {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    .clean-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .clean-list li {
+      margin-bottom: 5px;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .clean-list li strong {
+      color: var(--text-primary);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mini-pill {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .mini-pill.cyan { color: var(--accent); border-color: var(--accent-border); background: var(--accent-dim); }
+    .mini-pill.green { color: #4ade80; border-color: rgba(34, 197, 94, 0.4); background: var(--success-dim); }
+    .mini-pill.amber { color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); background: var(--warning-dim); }
+    .mini-pill.red { color: #f87171; border-color: rgba(239, 68, 68, 0.4); background: var(--danger-dim); }
+
+    /* Callouts */
+    .callout {
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .callout.cyan { border-left: 4px solid var(--accent); }
+    .callout.amber { border-left: 4px solid var(--warning); }
+    .callout.green { border-left: 4px solid var(--success); }
+    .callout.red { border-left: 4px solid var(--danger); }
+    .callout strong { color: var(--text-primary); }
+
+    /* Capas Defensa en Profundidad */
+    .layers-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .layer-item {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+    }
+
+    .layer-name {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .layer-desc {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    /* Botones generales */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.1s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: #ffffff;
+      background: #1e2c44;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #7dd3fc;
+      color: #082f49;
+      border-color: #7dd3fc;
+    }
+
+    .btn-success {
+      background: var(--success-dim);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: rgba(34, 197, 94, 0.25);
+      color: #86efac;
+      border-color: var(--success);
+    }
+
+    /* Componente Interactivo 1.1: Clasificador de Controles */
+    .interactive-box {
+      border: 1px solid var(--accent-border);
+      background: linear-gradient(180deg, #111827 0%, #0e1627 100%);
+    }
+
+    .interactive-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .score-pill {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .score-pill strong {
+      color: var(--accent);
+    }
+
+    .classifier-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .ctrl-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .ctrl-item.is-correct {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .ctrl-item.is-wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .ctrl-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #ffffff;
+    }
+
+    .ctrl-hint {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .ctrl-btn-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .ctrl-opt {
+      appearance: none;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 7px 6px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .ctrl-opt:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .ctrl-opt.selected-correct {
+      background: var(--success-dim);
+      border-color: var(--success);
+      color: #4ade80;
+    }
+
+    .ctrl-opt.selected-wrong {
+      background: var(--danger-dim);
+      border-color: var(--danger);
+      color: #f87171;
+    }
+
+    .ctrl-feedback {
+      font-size: 0.81rem;
+      padding: 8px 10px;
+      border-radius: 6px;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .ctrl-feedback.show {
+      display: block;
+    }
+
+    .ctrl-feedback.ok {
+      background: var(--success-dim);
+      color: #bbf7d0;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .ctrl-feedback.err {
+      background: var(--danger-dim);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    /* Componente Interactivo 1.2: Stepper SOC */
+    .stepper-track {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .step-node {
+      appearance: none;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+    }
+
+    .step-node:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .step-node.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3);
+    }
+
+    .step-node.completed {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .step-node.active .step-num {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    .step-node.completed .step-num {
+      background: var(--success);
+      color: #052e16;
+      border-color: var(--success);
+    }
+
+    .step-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .step-progress-bar {
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .step-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      width: 20%;
+      transition: width 0.25s ease;
+    }
+
+    .step-stage-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+    }
+
+    .step-stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .step-meta-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .step-meta-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .step-nav-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Tablas responsivas */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--bg-elevated);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      font-family: var(--font-mono);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Matriz de Riesgos 4x3 */
+    .matrix-grid {
+      width: 100%;
+      min-width: 460px;
+    }
+
+    .matrix-cell {
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+    }
+
+    .risk-low { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .risk-med { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .risk-high { background: rgba(249, 115, 22, 0.25); color: #fdba74; }
+    .risk-crit { background: rgba(239, 68, 68, 0.28); color: #fecaca; }
+
+    /* Componente Interactivo 1.3: Calculadora SLE/ARO/ALE */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    .form-group label span.hint {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: #ffffff;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+
+    select.form-control {
+      font-family: var(--font-sans);
+      cursor: pointer;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .range-row input[type="number"] {
+      width: 90px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .kpi-card.highlight {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.12), rgba(15, 23, 42, 0.95));
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .kpi-card.highlight .kpi-value {
+      color: var(--accent);
+    }
+
+    .formula-box {
+      background: var(--bg-input);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .formula-box strong {
+      color: var(--text-primary);
+    }
+
+    .asset-row-clickable {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .asset-row-clickable:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .asset-row-clickable.active-row {
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .bar-track {
+      width: 100%;
+      min-width: 80px;
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--danger));
+      border-radius: 999px;
+    }
+
+    /* Componente Interactivo 1.4: Acordeón Playbook Ransomware */
+    .accordion {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .acc-item {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      overflow: hidden;
+      transition: border-color 0.18s ease;
+    }
+
+    .acc-item.open {
+      border-color: var(--accent);
+    }
+
+    .acc-trigger {
+      width: 100%;
+      appearance: none;
+      background: transparent;
+      border: none;
+      padding: 14px 16px;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .acc-trigger:hover {
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .acc-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .acc-phase-num {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      flex-shrink: 0;
+    }
+
+    .acc-chevron {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--accent);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .acc-item.open .acc-chevron {
+      transform: rotate(180deg);
+    }
+
+    .acc-body {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-input);
+    }
+
+    .acc-item.open .acc-body {
+      display: block;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .checklist-item input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checklist-item.checked {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.08);
+      color: #d1fae5;
+    }
+
+    /* Autoevaluación EP1 */
+    .quiz-dashboard {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-stat {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .quiz-stat .lbl {
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .quiz-stat .val {
+      font-size: 1.2rem;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-card.answered-ok { border-color: rgba(34, 197, 94, 0.55); }
+    .quiz-card.answered-err { border-color: rgba(239, 68, 68, 0.55); }
+
+    .quiz-q-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .quiz-q-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 12px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt-btn {
+      width: 100%;
+      appearance: none;
+      text-align: left;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    .quiz-opt-btn:disabled {
+      cursor: default;
+    }
+
+    .quiz-opt-letter {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.8rem;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .quiz-opt-btn.opt-correct {
+      background: var(--success-dim);
+      border-color: var(--success);
+      color: #dcfce7;
+    }
+
+    .quiz-opt-btn.opt-correct .quiz-opt-letter {
+      background: var(--success);
+      color: #052e16;
+      border-color: var(--success);
+    }
+
+    .quiz-opt-btn.opt-wrong {
+      background: var(--danger-dim);
+      border-color: var(--danger);
+      color: #fee2e2;
+    }
+
+    .quiz-opt-btn.opt-wrong .quiz-opt-letter {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.ok {
+      background: var(--success-dim);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #dcfce7;
+    }
+
+    .quiz-feedback.err {
+      background: var(--danger-dim);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fee2e2;
+    }
+
+    .summary-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
+    }
+
+    .summary-box.show {
+      display: block;
+    }
+
+    .copy-toast {
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      color: #4ade80;
+      margin-left: 8px;
+    }
+
+    .soc-footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive para Google Sites (escritorio, tablet, móvil y bloques estrechos) */
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .calc-grid { grid-template-columns: 1fr; }
+      .step-detail-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .tab-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        position: static;
+      }
+      .tab-nav .tab-btn:last-child {
+        grid-column: 1 / -1;
+      }
+      .grid-2, .grid-3, .grid-4, .classifier-list {
+        grid-template-columns: 1fr;
+      }
+      .stepper-track {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .stepper-track .step-node:last-child {
+        grid-column: 1 / -1;
+      }
+      .quiz-dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .layer-item {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .app-shell { padding: 10px 8px 28px; }
+      .soc-header { padding: 15px 14px; }
+      .card { padding: 14px; }
+      .ctrl-btn-group { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ENCABEZADO INSTITUCIONAL -->
+    <header class="soc-header">
+      <div class="soc-header-top">
+        <div class="badge-row">
+          <span class="badge badge-duoc">&#9733; Duoc UC</span>
+          <span class="badge badge-course">OCY1105 · Ciberseguridad Defensiva</span>
+          <span class="badge badge-ea">EA1 · Fundamentos Blue Team</span>
+        </div>
+        <div class="status-pill" aria-label="Estado de consola educativa">
+          <span class="pulse-dot"></span>
+          <span>CONSOLA SOC EDUCATIVA · RA1 ACTIVO</span>
+        </div>
+      </div>
+      <h1>EA1: Fundamentos de la Ciberseguridad Defensiva</h1>
+      <p>
+        Recurso interactivo de aprendizaje para <strong>RA1</strong>: aplica los principios y conceptos fundamentales de la ciberseguridad defensiva, la operación de un SOC, la evaluación cuantitativa y cualitativa de riesgos, y el diseño de políticas y playbooks para proteger los activos críticos contra ciberamenazas.
+      </p>
+      <div class="il-strip">
+        <div class="il-chip"><strong>IL1.1</strong> Componentes de operaciones de ciberseguridad (personas, procesos y tecnologías) · 40%</div>
+        <div class="il-chip"><strong>IL1.2</strong> Evaluaciones de riesgos, priorización de amenazas y cálculo ALE · 30%</div>
+        <div class="il-chip"><strong>IL1.3</strong> Políticas, procedimientos (ISO 27001, NIST, CIS) y playbooks · 30%</div>
+      </div>
+    </header>
+
+    <!-- NAVEGACIÓN PRINCIPAL DE 5 PESTAÑAS -->
+    <nav class="tab-nav" role="tablist" aria-label="Módulos de EA1">
+      <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-11" id="tab-11" data-tab="panel-11">
+        <span>&#128737;</span><span>1.1 Principios</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-12" id="tab-12" data-tab="panel-12">
+        <span>&#128225;</span><span>1.2 Fundamentos SOC</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-13" id="tab-13" data-tab="panel-13">
+        <span>&#9888;</span><span>1.3 Gestión de Riesgos</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-14" id="tab-14" data-tab="panel-14">
+        <span>&#128220;</span><span>1.4 Políticas y Playbooks</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-ep1" id="tab-ep1" data-tab="panel-ep1">
+        <span>&#9989;</span><span>Autoevaluación EP1</span>
+      </button>
+    </nav>
+
+    <main>
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 1: 1.1 PRINCIPIOS                                 -->
+      <!-- ========================================================= -->
+      <section class="tab-panel active" id="panel-11" role="tabpanel" aria-labelledby="tab-11">
+        <div class="section-banner">
+          <div>
+            <h2>1.1 Principios y Componentes de la Ciberseguridad Defensiva</h2>
+            <p class="sub">Act 1.1.1 y Act 1.1.2 · Tríada CIA, estrategias defensivas, panorama de amenazas y clasificación de controles.</p>
+          </div>
+          <span class="tag-meta">Indicador: IL1.1</span>
+        </div>
+
+        <!-- Importancia y Tríada CIA -->
+        <div class="card">
+          <h3>&#128274; ¿Por qué es crítica la Ciberseguridad Defensiva?</h3>
+          <p>
+            La ciberseguridad defensiva (<em>Blue Team</em>) se enfoca en prevenir, detectar, analizar y responder a ataques para resguardar cuatro pilares del negocio: <strong>protección de datos sensibles</strong>, <strong>continuidad del negocio</strong>, <strong>cumplimiento normativo</strong> y <strong>confianza del cliente</strong>.
+          </p>
+          <div class="grid-3" style="margin-top: 14px;">
+            <div class="subcard subcard-accent">
+              <h4>&#128065; Confidencialidad (C)</h4>
+              <p>Garantiza que la información sensible solo sea accedida por personas o sistemas autorizados.</p>
+              <div class="pill-row">
+                <span class="mini-pill cyan">Cifrado</span>
+                <span class="mini-pill cyan">MFA</span>
+                <span class="mini-pill cyan">Control de acceso</span>
+              </div>
+            </div>
+            <div class="subcard subcard-success">
+              <h4>&#9989; Integridad (I)</h4>
+              <p>Asegura la exactitud, completitud y autenticidad de los datos, evitando alteraciones o manipulaciones no autorizadas.</p>
+              <div class="pill-row">
+                <span class="mini-pill green">Hashing</span>
+                <span class="mini-pill green">Firmas digitales</span>
+                <span class="mini-pill green">Auditoría</span>
+              </div>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>&#9889; Disponibilidad (A)</h4>
+              <p>Garantiza que los sistemas, redes y datos estén operativos y accesibles cuando los usuarios legítimos los necesitan.</p>
+              <div class="pill-row">
+                <span class="mini-pill amber">Redundancia</span>
+                <span class="mini-pill amber">Backups</span>
+                <span class="mini-pill amber">Anti-DDoS</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 12px;">
+            <div class="callout amber" style="margin-top:0;">
+              <strong>Caso Act 1.1.2 · Tech Solutions SPA (Ataque DDoS):</strong> Tráfico masivo desde múltiples IPs dejó inaccesibles servidores web y almacenamiento en la nube durante horas. Atributo principal afectado: <strong>Disponibilidad</strong>.
+            </div>
+            <div class="callout red" style="margin-top:0;">
+              <strong>Caso Act 1.1.2 · InnovateTech Inc. (Ransomware):</strong> Cifrado de archivos críticos y nota de rescate en sistemas con datos médicos y financieros. Afecta directamente <strong>Disponibilidad</strong> e <strong>Integridad</strong> (y amenaza la <strong>Confidencialidad</strong> si hay exfiltración).
+            </div>
+          </div>
+        </div>
+
+        <!-- Estrategias Fundamentales -->
+        <div class="card">
+          <h3>&#128737; Estrategias y Principios Defensivos Fundamentales</h3>
+          <div class="grid-3">
+            <div class="subcard subcard-accent">
+              <h4>Defensa en Profundidad</h4>
+              <p><em>Defense in Depth</em> implementa múltiples capas independientes de seguridad. Si un control falla, las capas internas continúan protegiendo el activo, aumentando la complejidad para el atacante y sumando puntos de detección.</p>
+            </div>
+            <div class="subcard subcard-purple">
+              <h4>Principio del Mínimo Privilegio</h4>
+              <p>Restringe los derechos de acceso y privilegios de usuarios y sistemas estrictamente al mínimo indispensable para cumplir sus funciones, reduciendo la superficie de ataque y el impacto de una brecha.</p>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>Seguridad Basada en el Riesgo</h4>
+              <p>Prioriza las inversiones y controles según los riesgos más significativos: identifica <strong>activos críticos</strong>, evalúa <strong>amenazas y vulnerabilidades</strong> e implementa controles proporcionados.</p>
+            </div>
+          </div>
+
+          <h4 style="margin-top: 16px;">Capas de Defensa en Profundidad</h4>
+          <div class="layers-stack">
+            <div class="layer-item">
+              <div class="layer-name">1. Perímetro</div>
+              <div class="layer-desc">Firewalls de borde, filtrado anti-DDoS, VPN y DMZ para controlar la entrada y salida de tráfico externo.</div>
+            </div>
+            <div class="layer-item">
+              <div class="layer-name">2. Red</div>
+              <div class="layer-desc">Segmentación VLAN, sistemas IDS/IPS, monitoreo de tráfico de red y prevención de movimiento lateral.</div>
+            </div>
+            <div class="layer-item">
+              <div class="layer-name">3. Endpoints</div>
+              <div class="layer-desc">Soluciones EDR, antimalware actualizado, endurecimiento (hardening) y gestión oportuna de parches.</div>
+            </div>
+            <div class="layer-item">
+              <div class="layer-name">4. Aplicaciones</div>
+              <div class="layer-desc">Desarrollo seguro, pruebas de código estático/dinámico (SAST/DAST), WAF y mitigación OWASP (ej. SQLi).</div>
+            </div>
+            <div class="layer-item">
+              <div class="layer-name">5. Datos</div>
+              <div class="layer-desc">Cifrado en tránsito y en reposo, control de acceso basado en roles (RBAC), DLP y copias de seguridad aisladas.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Amenazas Comunes -->
+        <div class="card">
+          <h3>&#9760; Panorama de Amenazas Comunes en el Entorno Cibernético</h3>
+          <div class="grid-4">
+            <div class="subcard subcard-danger">
+              <h4>Familia de Malware</h4>
+              <p>Software malicioso diseñado para dañar o comprometer sistemas:</p>
+              <ul class="clean-list">
+                <li><strong>Virus:</strong> se adhiere a archivos y se propaga.</li>
+                <li><strong>Troyanos / RAT:</strong> se camuflan como legítimos para acceso remoto.</li>
+                <li><strong>Spyware:</strong> recolecta información sin consentimiento.</li>
+                <li><strong>Ransomware:</strong> cifra archivos y exige rescate.</li>
+              </ul>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>Ingeniería Social y Phishing</h4>
+              <p>Engaño a usuarios para robar credenciales o instalar malware:</p>
+              <ul class="clean-list">
+                <li><strong>Phishing:</strong> correo electrónico fraudulento.</li>
+                <li><strong>Smishing:</strong> mensajes SMS maliciosos.</li>
+                <li><strong>Vishing:</strong> suplantación por llamada de voz.</li>
+                <li><strong>Whaling:</strong> dirigido a altos ejecutivos.</li>
+              </ul>
+            </div>
+            <div class="subcard subcard-accent">
+              <h4>Ataques DDoS</h4>
+              <p>Denegación de servicio distribuida para saturar servicios en línea:</p>
+              <ul class="clean-list">
+                <li><strong>Volumétricos:</strong> saturan el ancho de banda.</li>
+                <li><strong>De protocolo:</strong> agotan recursos de red/estado.</li>
+                <li><strong>Botnets:</strong> redes de equipos zombis coordinados.</li>
+              </ul>
+            </div>
+            <div class="subcard subcard-purple">
+              <h4>Explotación de Vulnerabilidades</h4>
+              <p>Abuso de fallos técnicos para ganar acceso no autorizado:</p>
+              <ul class="clean-list">
+                <li><strong>Zero-Day:</strong> vulnerabilidad desconocida sin parche oficial.</li>
+                <li><strong>Inyección SQL:</strong> manipulación de consultas a bases de datos.</li>
+                <li><strong>Mapeo:</strong> marco <em>MITRE ATT&amp;CK</em> y <em>Threat Intelligence</em>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tipos de Controles + Clasificador Interactivo Obligatorio -->
+        <div class="card interactive-box">
+          <div class="interactive-head">
+            <div>
+              <h3 style="margin-bottom:4px;">&#9881; Laboratorio Interactivo 1.1: Clasificador de Controles de Seguridad</h3>
+              <p style="margin:0; font-size:0.86rem;">
+                Clasifica cada mecanismo según su función principal: <strong>Preventivo</strong> (evita que ocurra), <strong>Detectivo</strong> (identifica la amenaza o evento) o <strong>Respuesta / Recuperación</strong> (contiene el daño y restaura la operación).
+              </p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="score-pill" id="ctrl-score-pill">Aciertos: <strong>0 / 9</strong></div>
+              <button type="button" class="btn" id="btn-reset-controls">&#8635; Reiniciar</button>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom: 14px;">
+            <div class="subcard" style="padding:10px 12px;">
+              <span class="mini-pill cyan">Preventivos</span>
+              <p style="margin-top:6px; font-size:0.82rem;">Reducen la probabilidad de éxito de un ataque antes de que ocurra (firewalls, MFA, cifrado, contraseñas).</p>
+            </div>
+            <div class="subcard" style="padding:10px 12px;">
+              <span class="mini-pill amber">Detectivos</span>
+              <p style="margin-top:6px; font-size:0.82rem;">Identifican y alertan actividades sospechosas o intrusiones en curso (IDS, SIEM, monitoreo continuo, UEBA).</p>
+            </div>
+            <div class="subcard" style="padding:10px 12px;">
+              <span class="mini-pill green">Respuesta / Recuperación</span>
+              <p style="margin-top:6px; font-size:0.82rem;">Contienen incidentes, eliminan amenazas y restauran el negocio (planes IR, backups, BCP/DRP).</p>
+            </div>
+          </div>
+
+          <div class="classifier-list" id="controls-classifier-container"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 2: 1.2 FUNDAMENTOS SOC                            -->
+      <!-- ========================================================= -->
+      <section class="tab-panel" id="panel-12" role="tabpanel" aria-labelledby="tab-12">
+        <div class="section-banner">
+          <div>
+            <h2>1.2 Fundamentos de un Centro de Operaciones de Seguridad (SOC)</h2>
+            <p class="sub">Act 1.2.1 y Act 1.2.2 · Personas, procesos y tecnologías para monitoreo continuo, triaje y respuesta.</p>
+          </div>
+          <span class="tag-meta">Indicador: IL1.1</span>
+        </div>
+
+        <!-- Definición y Conceptos Clave -->
+        <div class="card">
+          <h3>&#128225; ¿Qué es un SOC y qué conceptos gobiernan su operación?</h3>
+          <p>
+            Un <strong>Centro de Operaciones de Seguridad (SOC)</strong> es una unidad centralizada que integra <strong>personas, procesos y tecnologías</strong> como el "nervio central" defensivo de la organización. Permite visibilidad centralizada, reduce el tiempo medio de detección (<strong>MTTD</strong>) y de respuesta (<strong>MTTR</strong>), y mejora continuamente la postura de seguridad.
+          </p>
+          <div class="grid-4" style="margin-top:12px;">
+            <div class="subcard subcard-accent">
+              <h4>Activos</h4>
+              <p>Todo recurso valioso que la organización debe proteger: datos, servidores, redes, software, propiedad intelectual y reputación.</p>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>Alerta</h4>
+              <p>Notificación generada por herramientas (SIEM, EDR, IDS) o usuarios ante una actividad sospechosa, evento anómalo o IoC.</p>
+            </div>
+            <div class="subcard subcard-purple">
+              <h4>Triaje (Triage)</h4>
+              <p>Proceso de clasificar y priorizar alertas según severidad, alcance y riesgo para descartar falsos positivos y asignar recursos.</p>
+            </div>
+            <div class="subcard subcard-danger">
+              <h4>Incidente</h4>
+              <p>Evento adverso o actividad no autorizada confirmada que compromete la confidencialidad, integridad o disponibilidad de un activo.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Roles del SOC y CSIRT -->
+        <div class="card">
+          <h3>&#128101; Estructura de Roles del SOC y Respuesta a Incidentes</h3>
+          <div class="grid-3">
+            <div class="subcard subcard-accent">
+              <h4>Analista SOC Nivel 1 (N1)</h4>
+              <p><strong>Foco:</strong> Primera línea de monitoreo y triaje.</p>
+              <ul class="clean-list">
+                <li>Monitoreo continuo de alertas en SIEM y EDR.</li>
+                <li>Registro de tickets con ID único y descarte de falsos positivos.</li>
+                <li>Clasificación, priorización y escalamiento a N2 cuando excede su alcance.</li>
+              </ul>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>Analista SOC Nivel 2 (N2)</h4>
+              <p><strong>Foco:</strong> Investigación profunda y contención.</p>
+              <ul class="clean-list">
+                <li>Análisis detallado de incidentes escalados y correlación de logs.</li>
+                <li>Análisis forense inicial y determinación de causa raíz.</li>
+                <li>Ejecución de medidas de contención y mitigación (aislar endpoints, bloquear IPs/hashes).</li>
+              </ul>
+            </div>
+            <div class="subcard subcard-danger">
+              <h4>Analista SOC Nivel 3 (N3)</h4>
+              <p><strong>Foco:</strong> Amenazas avanzadas y caza proactiva.</p>
+              <ul class="clean-list">
+                <li><em>Threat Hunting</em> (caza proactiva de amenazas ocultas).</li>
+                <li>Ingeniería inversa y análisis avanzado de malware.</li>
+                <li>Creación/mejora de playbooks, reglas SIEM y liderazgo técnico.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top: 12px;">
+            <div class="subcard subcard-purple">
+              <h4>Gerente de SOC</h4>
+              <p>Supervisa la operación integral del equipo, define la estrategia y KPIs (MTTD/MTTR), coordina la respuesta ante incidentes mayores y gestiona la comunicación con alta dirección, clientes y reguladores.</p>
+            </div>
+            <div class="subcard subcard-success">
+              <h4>Equipo CSIRT (Computer Security Incident Response Team)</h4>
+              <p>Equipo especializado encargado de coordinar y ejecutar respuestas ante incidentes críticos o complejos, liderar investigaciones forenses, desarrollar estrategias de mitigación y gestionar crisis de continuidad del negocio.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tecnologías Clave del SOC -->
+        <div class="card">
+          <h3>&#128421; Stack Tecnológico Esencial del SOC</h3>
+          <div class="grid-2">
+            <div class="subcard subcard-accent">
+              <h4>SIEM (Security Information &amp; Event Management)</h4>
+              <p>Recopila, centraliza, normaliza y correlaciona logs y eventos de múltiples fuentes (correlación temporal y contextual) para generar alertas en tiempo real e informes de cumplimiento.</p>
+              <div class="pill-row">
+                <span class="mini-pill cyan">Wazuh</span>
+                <span class="mini-pill cyan">Splunk</span>
+                <span class="mini-pill cyan">IBM QRadar</span>
+                <span class="mini-pill cyan">Elastic Security</span>
+                <span class="mini-pill cyan">Security Onion</span>
+                <span class="mini-pill cyan">OSSIM</span>
+              </div>
+            </div>
+            <div class="subcard subcard-success">
+              <h4>EDR (Endpoint Detection &amp; Response)</h4>
+              <p>Proporciona visibilidad profunda en estaciones de trabajo y servidores, detectando procesos maliciosos, cifrado anómalo o persistencia, y permitiendo aislar el equipo en segundos.</p>
+              <div class="pill-row">
+                <span class="mini-pill green">CrowdStrike Falcon</span>
+                <span class="mini-pill green">SentinelOne</span>
+                <span class="mini-pill green">Carbon Black</span>
+              </div>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>NIDS / HIDS e IPS (Detección y Prevención de Intrusiones)</h4>
+              <p><strong>NIDS</strong> (como <em>Suricata</em> o <em>Snort</em>) inspecciona el tráfico de red en busca de firmas o anomalías. <strong>HIDS</strong> (como agentes <em>Wazuh</em>) vigila registros, procesos e integridad de archivos dentro del host.</p>
+              <div class="pill-row">
+                <span class="mini-pill amber">Suricata (NIDS)</span>
+                <span class="mini-pill amber">Snort (NIDS)</span>
+                <span class="mini-pill amber">Wazuh Agent (HIDS)</span>
+                <span class="mini-pill amber">Firmas / Heurística</span>
+              </div>
+            </div>
+            <div class="subcard subcard-purple">
+              <h4>UEBA y Herramientas de Análisis / Reputación</h4>
+              <p><strong>UEBA</strong> aplica aprendizaje automático para detectar comportamientos anómalos de usuarios y entidades. Se complementa con sandboxes, verificadores de reputación y utilidades forenses.</p>
+              <div class="pill-row">
+                <span class="mini-pill">UEBA (ML)</span>
+                <span class="mini-pill">VirusTotal</span>
+                <span class="mini-pill">Cisco Talos</span>
+                <span class="mini-pill">AnyRun</span>
+                <span class="mini-pill">Process Hacker</span>
+                <span class="mini-pill">Volatility / FTK</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stepper Interactivo Obligatorio 1.2 -->
+        <div class="card interactive-box">
+          <div class="interactive-head">
+            <div>
+              <h3 style="margin-bottom:4px;">&#9654; Flujo Operativo Interactivo del SOC (5 Etapas)</h3>
+              <p style="margin:0; font-size:0.86rem;">
+                Recorre paso a paso el caso práctico de <strong>Act 1.2.2</strong>: actividad inusual detectada en un servidor crítico de la organización. Selecciona una etapa o usa los botones para avanzar.
+              </p>
+            </div>
+            <span class="score-pill" id="soc-step-indicator">Etapa <strong>1 / 5</strong></span>
+          </div>
+
+          <div class="step-progress-bar" aria-hidden="true">
+            <div class="step-progress-fill" id="soc-progress-fill"></div>
+          </div>
+
+          <div class="stepper-track" id="soc-stepper-track" role="tablist" aria-label="Etapas del flujo SOC"></div>
+
+          <div class="step-stage-card" id="soc-stage-card"></div>
+
+          <div class="step-nav-controls">
+            <button type="button" class="btn" id="btn-soc-prev">&larr; Etapa anterior</button>
+            <button type="button" class="btn btn-primary" id="btn-soc-next">Siguiente etapa &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 3: 1.3 GESTIÓN DE RIESGOS                         -->
+      <!-- ========================================================= -->
+      <section class="tab-panel" id="panel-13" role="tabpanel" aria-labelledby="tab-13">
+        <div class="section-banner">
+          <div>
+            <h2>1.3 Gestión de Riesgos de Seguridad y Valoración Cuantitativa</h2>
+            <p class="sub">Act 1.3.1 y Act 1.3.2 · Anomalía vs Incidente, tratamiento de riesgos, matriz P×I y cálculo SLE/ARO/ALE (Caso NetChile).</p>
+          </div>
+          <span class="tag-meta">Indicador: IL1.2</span>
+        </div>
+
+        <!-- Anomalía vs Incidente + Ciclo de vida -->
+        <div class="card">
+          <h3>&#128269; Anomalía vs. Incidente de Seguridad</h3>
+          <p>
+            La gestión de riesgos sigue un ciclo continuo: <strong>Identificación &rarr; Evaluación &rarr; Tratamiento &rarr; Monitoreo y Revisión</strong>. Distinguir entre una señal anómala y un incidente confirmado evita saturar la respuesta y permite priorizar amenazas reales.
+          </p>
+          <div class="grid-2" style="margin-top: 12px;">
+            <div class="subcard subcard-warning">
+              <h4>&#9888; Anomalía de Seguridad</h4>
+              <p>Comportamiento o evento inusual que se desvía de la línea base normal y representa un <strong>indicio o señal</strong> de riesgo potencial.</p>
+              <ul class="clean-list">
+                <li><strong>Naturaleza:</strong> Requiere verificación/triaje (puede ser un falso positivo).</li>
+                <li><strong>Ejemplos:</strong> Transferencia de datos fuera de horario, pico inusual de tráfico, intento fallido repetido de acceso.</li>
+              </ul>
+            </div>
+            <div class="subcard subcard-danger">
+              <h4>&#128680; Incidente de Seguridad</h4>
+              <p>Evento adverso <strong>confirmado</strong> que compromete efectivamente la Confidencialidad, Integridad o Disponibilidad (CIA) de un activo.</p>
+              <ul class="clean-list">
+                <li><strong>Naturaleza:</strong> Exige respuesta inmediata y activación de playbook.</li>
+                <li><strong>Ejemplos:</strong> Ejecución de ransomware, robo confirmado de base de datos, intrusión activa con RAT.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Estrategias de Tratamiento del Riesgo -->
+        <div class="card">
+          <h3>&#127919; Las 4 Estrategias de Tratamiento del Riesgo</h3>
+          <div class="grid-4">
+            <div class="subcard subcard-accent">
+              <h4>1. Mitigar</h4>
+              <p>Implementar controles técnicos, administrativos o físicos para <strong>reducir la probabilidad o el impacto</strong> del riesgo a un nivel aceptable (ej. parches, MFA, EDR).</p>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>2. Aceptar</h4>
+              <p>Decidir formalmente <strong>no aplicar controles adicionales</strong> y asumir las posibles consecuencias cuando el costo de mitigar supera la pérdida esperada.</p>
+            </div>
+            <div class="subcard subcard-purple">
+              <h4>3. Transferir</h4>
+              <p>Desplazar el impacto financiero u operativo del riesgo hacia un <strong>tercero</strong>, por ejemplo contratando un ciberseguro o tercerizando infraestructura bajo SLA.</p>
+            </div>
+            <div class="subcard subcard-danger">
+              <h4>4. Evitar</h4>
+              <p>Modificar planes, procesos o retirar un servicio/tecnología para <strong>eliminar la exposición al riesgo por completo</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Matriz de Impacto y Probabilidad -->
+        <div class="card">
+          <h3>&#128202; Matriz de Impacto y Probabilidad</h3>
+          <p>
+            El impacto se analiza en cinco dimensiones: <strong>Financiero</strong>, <strong>Reputacional</strong>, <strong>Operacional</strong>, <strong>Legal/Cumplimiento</strong> y <strong>Seguridad de la Información</strong>. En la Evaluación Parcial N° 1 se utiliza también la escala numérica <code>Nulo=0, Bajo=1, Medio=2, Alto=3, Muy Alto=4, Crítico=5</code> con <code>Nivel de Riesgo = P × I</code>.
+          </p>
+          <div class="table-wrap" style="margin-top: 12px;">
+            <table class="matrix-grid" aria-label="Matriz cualitativa de impacto y probabilidad">
+              <thead>
+                <tr>
+                  <th>Impacto \ Probabilidad</th>
+                  <th style="text-align:center;">Baja (ej. 1 vez / 10 años)</th>
+                  <th style="text-align:center;">Media (anual / ocasional)</th>
+                  <th style="text-align:center;">Alta (varias veces al año)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Catastrófico</strong> <span style="color:var(--text-muted);">(Amenaza continuidad)</span></td>
+                  <td class="matrix-cell risk-high">ALTO</td>
+                  <td class="matrix-cell risk-crit">CRÍTICO</td>
+                  <td class="matrix-cell risk-crit">CRÍTICO (Ej. Plataforma NetChile)</td>
+                </tr>
+                <tr>
+                  <td><strong>Alto</strong> <span style="color:var(--text-muted);">(Operación crítica afectada)</span></td>
+                  <td class="matrix-cell risk-med">MEDIO</td>
+                  <td class="matrix-cell risk-high">ALTO (Ej. Ransomware)</td>
+                  <td class="matrix-cell risk-crit">CRÍTICO</td>
+                </tr>
+                <tr>
+                  <td><strong>Medio</strong> <span style="color:var(--text-muted);">(Manejable internamente)</span></td>
+                  <td class="matrix-cell risk-med">MEDIO (Ej. DDoS)</td>
+                  <td class="matrix-cell risk-med">MEDIO</td>
+                  <td class="matrix-cell risk-high">ALTO (Ej. Phishing)</td>
+                </tr>
+                <tr>
+                  <td><strong>Bajo</strong> <span style="color:var(--text-muted);">(Operación no crítica)</span></td>
+                  <td class="matrix-cell risk-low">BAJO</td>
+                  <td class="matrix-cell risk-low">BAJO</td>
+                  <td class="matrix-cell risk-med">MEDIO</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Caso NetChile + Calculadora Interactiva SLE/ARO/ALE -->
+        <div class="card interactive-box">
+          <div class="interactive-head">
+            <div>
+              <h3 style="margin-bottom:4px;">&#129518; Calculadora Interactiva SLE, ARO y ALE · Caso NetChile (EP1)</h3>
+              <p style="margin:0; font-size:0.86rem;">
+                En marzo de 2024, el ISP <strong>NetChile</strong> sufrió un ataque de <strong>BlackShadow</strong> (Phishing &rarr; RAT &rarr; 2 semanas de movimiento lateral &rarr; ransomware <strong>BlackCrypt</strong>; rescate de 5 BTC / ~$300M CLP y +50.000 clientes sin servicio). Selecciona un activo crítico o edita los parámetros para simular el riesgo financiero anual.
+              </p>
+            </div>
+            <button type="button" class="btn" id="btn-reset-calc">&#8635; Restaurar caso NetChile</button>
+          </div>
+
+          <div class="calc-grid">
+            <!-- Panel Izquierdo: Controles -->
+            <div class="subcard">
+              <div class="form-group">
+                <label for="calc-asset-select">Activo Crítico Precargado (NetChile) <span class="hint">EP1 Ítem 3</span></label>
+                <select id="calc-asset-select" class="form-control"></select>
+              </div>
+              <div class="callout cyan" id="calc-asset-info" style="margin-top:0; margin-bottom:12px;"></div>
+
+              <div class="form-group">
+                <label for="calc-av">Valor del Activo (AV - USD) <span class="hint">Asset Value</span></label>
+                <input type="number" id="calc-av" class="form-control" min="0" step="50000" value="1000000">
+              </div>
+
+              <div class="form-group">
+                <label for="calc-ef">Factor de Exposición (EF %) <span class="hint" id="calc-ef-label">50% (0.50)</span></label>
+                <div class="range-row">
+                  <input type="range" id="calc-ef-range" min="0" max="100" step="1" value="50" aria-label="Slider Factor de Exposición">
+                  <input type="number" id="calc-ef" class="form-control" min="0" max="100" step="1" value="50">
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="calc-aro">Tasa de Ocurrencia Anual (ARO) <span class="hint" id="calc-aro-hint">1 cada 2 años</span></label>
+                <input type="number" id="calc-aro" class="form-control" min="0" step="0.01" value="0.5">
+              </div>
+            </div>
+
+            <!-- Panel Derecho: Resultados KPI y Fórmula -->
+            <div>
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <div class="kpi-label">SLE (Por evento)</div>
+                  <div class="kpi-value" id="out-sle">$500,000</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label">ARO (Anual)</div>
+                  <div class="kpi-value" id="out-aro">0.50</div>
+                </div>
+                <div class="kpi-card highlight">
+                  <div class="kpi-label">ALE (Pérdida anual)</div>
+                  <div class="kpi-value" id="out-ale">$250,000</div>
+                </div>
+              </div>
+
+              <div class="formula-box" id="out-formula"></div>
+
+              <div class="callout amber" id="out-priority-note" style="margin-top:12px;"></div>
+            </div>
+          </div>
+
+          <!-- Tabla Comparativa de los 5 Activos de NetChile -->
+          <h4 style="margin-top:18px; margin-bottom:8px; color:#ffffff;">Tabla Comparativa de Activos Críticos · NetChile (haz clic en una fila para cargarla)</h4>
+          <div class="table-wrap">
+            <table aria-label="Tabla comparativa SLE, ARO y ALE de NetChile">
+              <thead>
+                <tr>
+                  <th>Activo Crítico</th>
+                  <th class="num">Valor (AV)</th>
+                  <th class="num">Exposición (EF)</th>
+                  <th class="num">SLE (USD)</th>
+                  <th class="num">ARO</th>
+                  <th class="num">ALE (USD)</th>
+                  <th>Peso del Riesgo</th>
+                </tr>
+              </thead>
+              <tbody id="netchile-table-body"></tbody>
+              <tfoot id="netchile-table-foot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 4: 1.4 POLÍTICAS Y PLAYBOOKS                      -->
+      <!-- ========================================================= -->
+      <section class="tab-panel" id="panel-14" role="tabpanel" aria-labelledby="tab-14">
+        <div class="section-banner">
+          <div>
+            <h2>1.4 Políticas, Procedimientos y Playbooks de Seguridad</h2>
+            <p class="sub">Act 1.4.1 y Act 1.4.2 · Marcos ISO 27001, NIST CSF/SP 800-61, CIS Controls v8, anatomía de políticas y Playbook Ransomware.</p>
+          </div>
+          <span class="tag-meta">Indicador: IL1.3</span>
+        </div>
+
+        <!-- Marcos y Estándares -->
+        <div class="card">
+          <h3>&#128218; Marcos Normativos y Estándares de Referencia</h3>
+          <div class="grid-3">
+            <div class="subcard subcard-accent">
+              <h4>ISO/IEC 27001</h4>
+              <p>Norma internacional certificable para gestionar la seguridad de la información mediante un <strong>SGSI</strong> (Sistema de Gestión de Seguridad de la Información), basado en evaluación continua de riesgos y controles específicos.</p>
+              <div class="pill-row">
+                <span class="mini-pill cyan">SGSI</span>
+                <span class="mini-pill cyan">Auditoría</span>
+                <span class="mini-pill cyan">Cumplimiento</span>
+              </div>
+            </div>
+            <div class="subcard subcard-success">
+              <h4>NIST CSF &amp; NIST SP 800-61</h4>
+              <p><strong>NIST CSF</strong> estructura la ciberseguridad en <em>Identificar, Proteger, Detectar, Responder y Recuperar</em> (complementado por SP 800-53). <strong>NIST SP 800-61</strong> es la guía referente para la gestión del ciclo de vida de incidentes.</p>
+              <div class="pill-row">
+                <span class="mini-pill green">NIST CSF</span>
+                <span class="mini-pill green">SP 800-61 (IR)</span>
+                <span class="mini-pill green">SP 800-53</span>
+              </div>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>CIS Controls v8</h4>
+              <p>Conjunto priorizado de controles técnicos críticos basados en las mejores prácticas de la industria (SANS / Center for Internet Security) para defender sistemas contra las amenazas más frecuentes.</p>
+              <div class="pill-row">
+                <span class="mini-pill amber">Controles Críticos</span>
+                <span class="mini-pill amber">Priorización</span>
+                <span class="mini-pill amber">Defensa práctica</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Política vs Procedimiento vs Playbook vs Runbook -->
+        <div class="card">
+          <h3>&#128221; Arquitectura Documental: Política, Procedimiento, Playbook y Runbook</h3>
+          <div class="grid-2">
+            <div class="subcard subcard-accent">
+              <h4>Política de Seguridad (El QUÉ y POR QUÉ)</h4>
+              <p>Documento formal que establece principios, reglas y directrices de cumplimiento obligatorio para empleados y recursos TI.</p>
+              <ul class="clean-list">
+                <li><strong>Estructura esencial:</strong> Propósito / Objetivo, Alcance, Responsabilidades, La Política (directrices), Excepciones y Cumplimiento / Sanciones.</li>
+                <li><strong>Principios clave:</strong> Alineación al negocio, participación de partes interesadas, claridad/simplicidad, comunicación, capacitación y revisión periódica.</li>
+              </ul>
+            </div>
+            <div class="subcard subcard-purple">
+              <h4>Procedimiento, Playbook y Runbook (El CÓMO)</h4>
+              <ul class="clean-list" style="margin-top:0;">
+                <li><strong>Procedimiento:</strong> Instrucciones detalladas para implementar y cumplir una política (objetivo, alcance, pasos, herramientas y revisión).</li>
+                <li><strong>Playbook:</strong> Guía estructurada de respuesta ante un tipo específico de incidente (phishing, ransomware, violación de datos, DDoS).</li>
+                <li><strong>Runbook:</strong> Lista técnica paso a paso que ejecuta una tarea concreta dentro de un playbook (ej. bloquear dominio y purgar correos maliciosos).</li>
+              </ul>
+            </div>
+          </div>
+          <div class="callout cyan">
+            <strong>Referencia Act 1.4.2 (Soluciones Tecnológicas SPA):</strong> Toda política de defensa contra malware debe definir claramente <em>Objetivo</em>, <em>Responsabilidad</em>, <em>Excepciones</em> y <em>La Política</em>, respaldada por un playbook estructurado para incidentes de ransomware.
+          </div>
+        </div>
+
+        <!-- Visor Interactivo Obligatorio 1.4: 5 Fases del Playbook de Ransomware -->
+        <div class="card interactive-box">
+          <div class="interactive-head">
+            <div>
+              <h3 style="margin-bottom:4px;">&#128736; Visor Interactivo: Playbook de Respuesta a Ransomware (5 Fases)</h3>
+              <p style="margin:0; font-size:0.86rem;">
+                Basado en la plantilla de la Evaluación Parcial N° 1 (caso <em>NetChile</em>) y Semana 4. Despliega cada fase para revisar sus acciones clave y marca los ítems verificados durante un simulacro.
+              </p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="score-pill" id="pb-progress-pill">Verificados: <strong>0 / 20</strong></span>
+              <button type="button" class="btn" id="btn-pb-expand">Expandir todo</button>
+              <button type="button" class="btn" id="btn-pb-collapse">Contraer todo</button>
+              <button type="button" class="btn" id="btn-pb-reset">&#8635; Limpiar marcas</button>
+            </div>
+          </div>
+
+          <div class="accordion" id="playbook-accordion"></div>
+
+          <div class="callout green" style="margin-top:14px;">
+            <strong>Clave para el Ítem 4 de la EP1:</strong> Además del diagrama completo con todas las fases del playbook, la rúbrica exige incluir una <strong>reflexión orientada a medidas de control dirigidas a las personas</strong> (concientización anti-phishing, simulacros, cultura de reporte oportuno y mínimo privilegio) y una <strong>conclusión</strong> sobre el valor de contar con un plan estructurado que reduzca improvisación, tiempo de inactividad e impacto financiero.
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 5: AUTOEVALUACIÓN EP1                             -->
+      <!-- ========================================================= -->
+      <section class="tab-panel" id="panel-ep1" role="tabpanel" aria-labelledby="tab-ep1">
+        <div class="section-banner">
+          <div>
+            <h2>Autoevaluación Tipo Evaluación Parcial N° 1 (EP1)</h2>
+            <p class="sub">10 preguntas integradoras sobre IL1.1, IL1.2 e IL1.3 con retroalimentación instantánea y reporte copiable.</p>
+          </div>
+          <span class="tag-meta">Ponderación EP1: 30%</span>
+        </div>
+
+        <div class="card interactive-box">
+          <div class="quiz-dashboard">
+            <div class="quiz-stat">
+              <div class="lbl">Progreso</div>
+              <div class="val" id="qz-progress">0 / 10</div>
+            </div>
+            <div class="quiz-stat">
+              <div class="lbl">Aciertos</div>
+              <div class="val" id="qz-score" style="color:var(--success);">0</div>
+            </div>
+            <div class="quiz-stat">
+              <div class="lbl">% Logro</div>
+              <div class="val" id="qz-percent" style="color:var(--accent);">0%</div>
+            </div>
+            <div class="quiz-stat">
+              <div class="lbl">Nivel Duoc UC</div>
+              <div class="val" id="qz-level" style="font-size:0.92rem; color:var(--warning);">Sin evaluar</div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <button type="button" class="btn btn-primary" id="btn-copy-results">&#128203; Copiar resumen de resultados</button>
+              <button type="button" class="btn" id="btn-reset-quiz">&#8635; Reiniciar autoevaluación</button>
+              <span class="copy-toast" id="copy-toast" role="status" aria-live="polite"></span>
+            </div>
+            <span style="font-size:0.8rem; color:var(--text-secondary);">Escala EP1: 100% Muy bueno · 80% Bueno · 60% Aceptable · 30% Incipiente</span>
+          </div>
+
+          <pre class="summary-box" id="quiz-summary-preview"></pre>
+        </div>
+
+        <div id="quiz-questions-container"></div>
+      </section>
+    </main>
+
+    <footer class="soc-footer">
+      <span><strong>Duoc UC</strong> · Asignatura OCY1105 Ciberseguridad Defensiva · EA1 (IL1.1, IL1.2, IL1.3)</span>
+      <span>Recurso HTML5 autocontenido · Estado en memoria · Compatible con Google Sites</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===========================================================
+       * 1. NAVEGACIÓN DE PESTAÑAS (Estado en memoria)
+       * =========================================================== */
+      var tabButtons = document.querySelectorAll('.tab-btn');
+      var tabPanels = document.querySelectorAll('.tab-panel');
+
+      function activateTab(panelId) {
+        for (var i = 0; i < tabButtons.length; i++) {
+          var btn = tabButtons[i];
+          var isMatch = btn.getAttribute('data-tab') === panelId;
+          btn.classList.toggle('active', isMatch);
+          btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        }
+        for (var j = 0; j < tabPanels.length; j++) {
+          var panel = tabPanels[j];
+          panel.classList.toggle('active', panel.id === panelId);
+        }
+      }
+
+      for (var t = 0; t < tabButtons.length; t++) {
+        tabButtons[t].addEventListener('click', function () {
+          activateTab(this.getAttribute('data-tab'));
+        });
+      }
+
+      /* ===========================================================
+       * 2. MÓDULO 1.1: CLASIFICADOR INTERACTIVO DE CONTROLES
+       * =========================================================== */
+      var CONTROLS_DATA = [
+        {
+          id: 'c1',
+          name: 'Autenticación Multifactor (MFA)',
+          desc: 'Exige un segundo factor de verificación además de la contraseña.',
+          answer: 'preventivo',
+          explanation: 'Es Preventivo porque bloquea accesos no autorizados antes de que un atacante logre comprometer la cuenta.'
+        },
+        {
+          id: 'c2',
+          name: 'Reglas y Alertas en SIEM (ej. Wazuh / Splunk)',
+          desc: 'Correlaciona logs en tiempo real para advertir patrones de ataque.',
+          answer: 'detectivo',
+          explanation: 'Es Detectivo porque identifica y notifica eventos sospechosos o indicadores de compromiso mientras ocurren.'
+        },
+        {
+          id: 'c3',
+          name: 'Copias de Seguridad (Backups) y Restauración',
+          desc: 'Respaldos verificados y aislados para recuperar archivos cifrados.',
+          answer: 'respuesta',
+          explanation: 'Es de Respuesta y Recuperación porque permite restaurar los sistemas y datos a su operación normal tras un incidente.'
+        },
+        {
+          id: 'c4',
+          name: 'Firewall Perimetral y Cifrado de Datos',
+          desc: 'Filtra tráfico no autorizado y protege la confidencialidad de la información.',
+          answer: 'preventivo',
+          explanation: 'Es Preventivo porque restringe la superficie de ataque e impide la exposición directa de servicios y datos.'
+        },
+        {
+          id: 'c5',
+          name: 'Sistema de Detección de Intrusiones (NIDS Suricata)',
+          desc: 'Inspecciona paquetes de red comparándolos con firmas y anomalías.',
+          answer: 'detectivo',
+          explanation: 'Es Detectivo porque observa el tráfico de red y genera alertas cuando detecta actividad maliciosa.'
+        },
+        {
+          id: 'c6',
+          name: 'Plan de Respuesta a Incidentes y Playbooks',
+          desc: 'Guías estructuradas para aislar sistemas y erradicar amenazas.',
+          answer: 'respuesta',
+          explanation: 'Es de Respuesta y Recuperación porque estandariza la contención, erradicación y retorno a la normalidad.'
+        },
+        {
+          id: 'c7',
+          name: 'Política de Contraseñas Robustas y Mínimo Privilegio',
+          desc: 'Define complejidad mínima y limita permisos al rol del usuario.',
+          answer: 'preventivo',
+          explanation: 'Es Preventivo porque dificulta ataques de fuerza bruta y evita abusos de privilegios desde el diseño.'
+        },
+        {
+          id: 'c8',
+          name: 'Monitoreo Continuo UEBA',
+          desc: 'Aplica aprendizaje automático para detectar desviaciones de usuarios.',
+          answer: 'detectivo',
+          explanation: 'Es Detectivo porque descubre comportamientos anómalos que podrían señalar credenciales comprometidas.'
+        },
+        {
+          id: 'c9',
+          name: 'Plan de Continuidad del Negocio (BCP)',
+          desc: 'Asegura que los procesos críticos sigan operando ante una crisis.',
+          answer: 'respuesta',
+          explanation: 'Es de Respuesta y Recuperación porque minimiza el impacto operacional y garantiza la resiliencia ante desastres o ciberataques.'
+        }
+      ];
+
+      var controlState = {}; // { id: selectedValue }
+
+      function renderControlsClassifier() {
+        var container = document.getElementById('controls-classifier-container');
+        container.innerHTML = '';
+
+        var correctCount = 0;
+
+        for (var i = 0; i < CONTROLS_DATA.length; i++) {
+          (function (item) {
+            var chosen = controlState[item.id] || null;
+            var isCorrect = chosen === item.answer;
+            if (isCorrect) correctCount++;
+
+            var card = document.createElement('div');
+            card.className = 'ctrl-item' + (chosen ? (isCorrect ? ' is-correct' : ' is-wrong') : '');
+
+            var head = document.createElement('div');
+            head.innerHTML =
+              '<div class="ctrl-title">' + item.name + '</div>' +
+              '<div class="ctrl-hint">' + item.desc + '</div>';
+            card.appendChild(head);
+
+            var btnGroup = document.createElement('div');
+            btnGroup.className = 'ctrl-btn-group';
+
+            var options = [
+              { key: 'preventivo', label: 'Preventivo' },
+              { key: 'detectivo', label: 'Detectivo' },
+              { key: 'respuesta', label: 'Resp. / Recup.' }
+            ];
+
+            for (var o = 0; o < options.length; o++) {
+              (function (opt) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ctrl-opt';
+                btn.textContent = opt.label;
+                if (chosen === opt.key) {
+                  btn.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+                }
+                btn.addEventListener('click', function () {
+                  controlState[item.id] = opt.key;
+                  renderControlsClassifier();
+                });
+                btnGroup.appendChild(btn);
+              })(options[o]);
+            }
+            card.appendChild(btnGroup);
+
+            var fb = document.createElement('div');
+            fb.className = 'ctrl-feedback' + (chosen ? (' show ' + (isCorrect ? 'ok' : 'err')) : '');
+            if (chosen) {
+              fb.innerHTML = (isCorrect ? '<strong>&#10004; Correcto:</strong> ' : '<strong>&#10006; Revisa tu clasificación:</strong> ') + item.explanation;
+            }
+            card.appendChild(fb);
+
+            container.appendChild(card);
+          })(CONTROLS_DATA[i]);
+        }
+
+        document.getElementById('ctrl-score-pill').innerHTML =
+          'Aciertos: <strong>' + correctCount + ' / ' + CONTROLS_DATA.length + '</strong>';
+      }
+
+      document.getElementById('btn-reset-controls').addEventListener('click', function () {
+        controlState = {};
+        renderControlsClassifier();
+      });
+
+      /* ===========================================================
+       * 3. MÓDULO 1.2: STEPPER INTERACTIVO DE 5 ETAPAS DEL SOC
+       * =========================================================== */
+      var SOC_STEPS = [
+        {
+          shortTitle: 'Recepción',
+          fullTitle: 'Etapa 1: Recepción de Alerta y Registro del Incidente',
+          badge: 'Detección Inicial',
+          action: 'El SIEM genera una alerta por actividad anómala en un servidor crítico (ej. intentos de movimiento lateral o ejecución sospechosa). El analista recibe la alerta en consola y abre un ticket con número identificador único para asegurar trazabilidad.',
+          role: 'Analista SOC Nivel 1 (N1)',
+          tech: 'SIEM (Wazuh, Splunk, QRadar), EDR (CrowdStrike, SentinelOne), NIDS/HIDS (Suricata, Agente Wazuh) y Sistema de Tickets.',
+          decision: 'Si se verifica de inmediato que es un evento benigno / no incidente, se documenta como falso positivo, se cierra el ticket y se notifica. Si hay indicios reales, avanza a Triaje N1.'
+        },
+        {
+          shortTitle: 'Triaje N1',
+          fullTitle: 'Etapa 2: Primer Triaje, Clasificación y Priorización (N1)',
+          badge: 'Evaluación Preliminar',
+          action: 'El analista N1 evalúa la gravedad, naturaleza y alcance inicial de la alerta, verifica reputación de IPs/hashes/URLs, descarta falsos positivos y asigna prioridad según impacto en activos críticos.',
+          role: 'Analista SOC Nivel 1 (N1)',
+          tech: 'Consola SIEM, EDR, VirusTotal, Cisco Talos, UEBA y Sistema de Gestión de Tickets.',
+          decision: 'Si el incidente es conocido y de baja complejidad, el N1 aplica el runbook y cierra el ticket. Si requiere análisis profundo o supera las atribuciones de N1, escala el ticket a Nivel 2.'
+        },
+        {
+          shortTitle: 'Investigación N2',
+          fullTitle: 'Etapa 3: Investigación Profunda y Contención Inicial (N2)',
+          badge: 'Análisis de Causa Raíz',
+          action: 'El analista N2 realiza correlación temporal y contextual de logs, analiza el endpoint comprometido, identifica el vector de entrada y la causa raíz, y ejecuta acciones inmediatas de contención (aislar host, bloquear IP/hash, deshabilitar cuenta).',
+          role: 'Analista SOC Nivel 2 (N2)',
+          tech: 'SIEM, EDR (aislamiento de endpoint), Herramientas Forenses (Process Hacker, FullEventLogView, FTK, Volatility) y Firewalls/IPS.',
+          decision: 'Si el N2 contiene, erradica y resuelve el incidente, avanza a recuperación y cierre. Si detecta malware sofisticado, persistencia avanzada o afectación masiva, escala a Nivel 3 / CSIRT.'
+        },
+        {
+          shortTitle: 'Escalamiento N3',
+          fullTitle: 'Etapa 4: Respuesta Avanzada, Análisis de Malware y Coordinación (N3 / CSIRT)',
+          badge: 'Incidentes Críticos',
+          action: 'El especialista N3 ejecuta análisis de malware, ingeniería inversa y threat hunting para detectar posibles compromisos ocultos en la red. El CSIRT y el Gerente SOC coordinan la erradicación total, continuidad del negocio y comunicación a partes interesadas.',
+          role: 'Analista SOC Nivel 3 (N3), Equipo CSIRT y Gerente SOC',
+          tech: 'Sandboxes (AnyRun, Hybrid-Analysis), Ingeniería Inversa, Forense Avanzado (EnCase/Volatility), Feeds de Threat Intelligence y Gestión de Crisis.',
+          decision: 'Una vez erradicada la amenaza por completo y parcheada la vulnerabilidad explotada, se autoriza la fase de recuperación y cierre formal.'
+        },
+        {
+          shortTitle: 'Cierre y Mejora',
+          fullTitle: 'Etapa 5: Recuperación, Cierre y Lecciones Aprendidas',
+          badge: 'Post-Incidencia',
+          action: 'Se validan los sistemas restaurados, se cierra el ticket notificando al cliente/áreas afectadas y todo el equipo documenta cronología, acciones tomadas, métricas (MTTD/MTTR) y mejoras a reglas SIEM, controles y playbooks.',
+          role: 'Analistas N1, N2, N3 y Gerente SOC',
+          tech: 'Sistema de Gestión de Tickets, Repositorio de Documentación, Playbooks/Runbooks y Reglas de Correlación SIEM.',
+          decision: 'Ciclo completado: los hallazgos retroalimentan la fase de Preparación y fortalecen la detección futura.'
+        }
+      ];
+
+      var currentSocStep = 0;
+
+      function renderSocStepper() {
+        var track = document.getElementById('soc-stepper-track');
+        var stageCard = document.getElementById('soc-stage-card');
+        var fill = document.getElementById('soc-progress-fill');
+        var indicator = document.getElementById('soc-step-indicator');
+
+        track.innerHTML = '';
+        for (var i = 0; i < SOC_STEPS.length; i++) {
+          (function (idx) {
+            var st = SOC_STEPS[idx];
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'step-node' + (idx === currentSocStep ? ' active' : (idx < currentSocStep ? ' completed' : ''));
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-selected', idx === currentSocStep ? 'true' : 'false');
+            btn.innerHTML =
+              '<span class="step-num">' + (idx < currentSocStep ? '&#10003;' : (idx + 1)) + '</span>' +
+              '<span class="step-label">' + st.shortTitle + '</span>';
+            btn.addEventListener('click', function () {
+              currentSocStep = idx;
+              renderSocStepper();
+            });
+            track.appendChild(btn);
+          })(i);
+        }
+
+        var active = SOC_STEPS[currentSocStep];
+        fill.style.width = (((currentSocStep + 1) / SOC_STEPS.length) * 100) + '%';
+        indicator.innerHTML = 'Etapa <strong>' + (currentSocStep + 1) + ' / ' + SOC_STEPS.length + '</strong>';
+
+        stageCard.innerHTML =
+          '<div class="step-stage-header">' +
+            '<h4 style="margin:0; font-size:1.03rem; color:#ffffff;">' + active.fullTitle + '</h4>' +
+            '<span class="mini-pill cyan">' + active.badge + '</span>' +
+          '</div>' +
+          '<div class="step-detail-grid">' +
+            '<div class="step-meta-box">' +
+              '<div class="step-meta-label">&#9889; Acción Operativa</div>' +
+              '<div style="font-size:0.86rem; color:var(--text-secondary);">' + active.action + '</div>' +
+            '</div>' +
+            '<div class="step-meta-box">' +
+              '<div class="step-meta-label">&#128100; Rol Responsable</div>' +
+              '<div style="font-size:0.86rem; color:#ffffff; font-weight:600;">' + active.role + '</div>' +
+            '</div>' +
+            '<div class="step-meta-box">' +
+              '<div class="step-meta-label">&#128421; Tecnologías Clave</div>' +
+              '<div style="font-size:0.86rem; color:var(--text-secondary);">' + active.tech + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="callout green" style="margin-top:0;">' +
+            '<strong>Criterio de decisión / transición:</strong> ' + active.decision +
+          '</div>';
+
+        document.getElementById('btn-soc-prev').disabled = currentSocStep === 0;
+        document.getElementById('btn-soc-next').disabled = currentSocStep === SOC_STEPS.length - 1;
+      }
+
+      document.getElementById('btn-soc-prev').addEventListener('click', function () {
+        if (currentSocStep > 0) {
+          currentSocStep--;
+          renderSocStepper();
+        }
+      });
+
+      document.getElementById('btn-soc-next').addEventListener('click', function () {
+        if (currentSocStep < SOC_STEPS.length - 1) {
+          currentSocStep++;
+          renderSocStepper();
+        }
+      });
+
+      /* ===========================================================
+       * 4. MÓDULO 1.3: CALCULADORA INTERACTIVA SLE, ARO Y ALE
+       * =========================================================== */
+      var NETCHILE_ASSETS = [
+        {
+          id: 'clientes',
+          name: 'Servidores de Clientes',
+          av: 1000000,
+          ef: 50,
+          aro: 0.5,
+          aroExact: 1 / 2,
+          aroLabel: '1 cada 2 años (0.50)',
+          desc: 'Almacenan datos personales y financieros de los clientes. Impacto: compromiso de confidencialidad y disponibilidad.'
+        },
+        {
+          id: 'facturacion',
+          name: 'Sistema de Facturación',
+          av: 2500000,
+          ef: 100,
+          aro: 0.5,
+          aroExact: 1 / 2,
+          aroLabel: '1 cada 2 años (0.50)',
+          desc: 'Gestiona todas las transacciones y facturas de clientes. Impacto: pérdidas financieras y problemas de cumplimiento.'
+        },
+        {
+          id: 'correo',
+          name: 'Servidores de Correo Electrónico',
+          av: 4000000,
+          ef: 75,
+          aro: 0.3333,
+          aroExact: 1 / 3,
+          aroLabel: '1 cada 3 años (1/3 ≈ 0.33)',
+          desc: 'Facilitan las comunicaciones internas y externas. Impacto: afectación a disponibilidad y confidencialidad de comunicaciones.'
+        },
+        {
+          id: 'red',
+          name: 'Infraestructura de Red',
+          av: 10000000,
+          ef: 10,
+          aro: 2,
+          aroExact: 2,
+          aroLabel: '2 cada año (2.00)',
+          desc: 'Incluye routers, switches y firewalls que mantienen la conectividad. Impacto: interrupción directa del servicio.'
+        },
+        {
+          id: 'internet',
+          name: 'Plataforma de Servicios de Internet',
+          av: 9000000,
+          ef: 100,
+          aro: 6,
+          aroExact: 6,
+          aroLabel: '6 cada año (6.00)',
+          desc: 'Proporciona servicios de internet a más de 50.000 clientes. Impacto: interrupción masiva, daño reputacional y pérdidas críticas.'
+        }
+      ];
+
+      var selectedAssetId = 'clientes';
+      var usingExactPresetAro = true;
+
+      function formatUSD(amount) {
+        var rounded = Math.round(amount);
+        return '$' + rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      }
+
+      function populateAssetSelect() {
+        var select = document.getElementById('calc-asset-select');
+        select.innerHTML = '';
+        for (var i = 0; i < NETCHILE_ASSETS.length; i++) {
+          var opt = document.createElement('option');
+          opt.value = NETCHILE_ASSETS[i].id;
+          opt.textContent = (i + 1) + '. ' + NETCHILE_ASSETS[i].name;
+          select.appendChild(opt);
+        }
+        var customOpt = document.createElement('option');
+        customOpt.value = 'custom';
+        customOpt.textContent = 'Escenario personalizado (valores libres)';
+        select.appendChild(customOpt);
+      }
+
+      function findAssetById(id) {
+        for (var i = 0; i < NETCHILE_ASSETS.length; i++) {
+          if (NETCHILE_ASSETS[i].id === id) return NETCHILE_ASSETS[i];
+        }
+        return null;
+      }
+
+      function loadAssetIntoCalculator(id) {
+        selectedAssetId = id;
+        var select = document.getElementById('calc-asset-select');
+        select.value = id;
+
+        var asset = findAssetById(id);
+        var infoBox = document.getElementById('calc-asset-info');
+        var aroHint = document.getElementById('calc-aro-hint');
+
+        if (asset) {
+          usingExactPresetAro = true;
+          document.getElementById('calc-av').value = asset.av;
+          document.getElementById('calc-ef').value = asset.ef;
+          document.getElementById('calc-ef-range').value = asset.ef;
+          document.getElementById('calc-aro').value = asset.id === 'correo' ? '0.3333' : String(asset.aro);
+          infoBox.innerHTML = '<strong>' + asset.name + ':</strong> ' + asset.desc;
+          aroHint.textContent = asset.aroLabel;
+        } else {
+          usingExactPresetAro = false;
+          infoBox.innerHTML = '<strong>Modo personalizado:</strong> Modifica libremente el Valor del Activo (AV), Factor de Exposición (EF %) y ARO para analizar cualquier escenario organizacional.';
+          aroHint.textContent = 'Ocurrencias por año';
+        }
+
+        recalculateRisk();
+        renderNetChileTable();
+      }
+
+      function recalculateRisk() {
+        var av = parseFloat(document.getElementById('calc-av').value);
+        var efPct = parseFloat(document.getElementById('calc-ef').value);
+        var aroInput = parseFloat(document.getElementById('calc-aro').value);
+
+        if (isNaN(av) || av < 0) av = 0;
+        if (isNaN(efPct) || efPct < 0) efPct = 0;
+        if (efPct > 100) efPct = 100;
+        if (isNaN(aroInput) || aroInput < 0) aroInput = 0;
+
+        var efDec = efPct / 100;
+        var aroEffective = aroInput;
+        var asset = findAssetById(selectedAssetId);
+        if (asset && usingExactPresetAro && asset.id === 'correo') {
+          aroEffective = asset.aroExact; // 1/3 exacto para $3,000,000 * 1/3 = $1,000,000
+        }
+
+        var sle = av * efDec;
+        var ale = sle * aroEffective;
+
+        document.getElementById('calc-ef-label').textContent = efPct + '% (' + efDec.toFixed(2) + ')';
+        document.getElementById('out-sle').textContent = formatUSD(sle);
+        document.getElementById('out-aro').textContent = (asset && usingExactPresetAro && asset.id === 'correo')
+          ? '0.33 (1/3)'
+          : aroEffective.toFixed(2);
+        document.getElementById('out-ale').textContent = formatUSD(ale);
+
+        var aroFormulaText = (asset && usingExactPresetAro && asset.id === 'correo')
+          ? '(1 / 3)'
+          : aroEffective.toFixed(2);
+
+        document.getElementById('out-formula').innerHTML =
+          '<div><strong>1) SLE</strong> = AV &times; EF = ' + formatUSD(av) + ' &times; ' + efDec.toFixed(2) + ' = <strong>' + formatUSD(sle) + '</strong></div>' +
+          '<div><strong>2) ALE</strong> = SLE &times; ARO = ' + formatUSD(sle) + ' &times; ' + aroFormulaText + ' = <strong>' + formatUSD(ale) + '</strong> / año</div>';
+
+        var priorityNote = document.getElementById('out-priority-note');
+        if (ale >= 5000000) {
+          priorityNote.className = 'callout red';
+          priorityNote.innerHTML = '<strong>Prioridad Crítica:</strong> La pérdida anual esperada supera los $5M USD. Requiere inversión inmediata en controles preventivos, detectivos y redundancia (justifica un presupuesto alto de mitigación en análisis costo-beneficio).';
+        } else if (ale >= 1000000) {
+          priorityNote.className = 'callout amber';
+          priorityNote.innerHTML = '<strong>Prioridad Alta:</strong> Exposición anual significativa ($1M – $5M USD). Se recomienda mitigar activamente mediante segmentación, monitoreo SIEM/EDR, parches y backups probados.';
+        } else {
+          priorityNote.className = 'callout green';
+          priorityNote.innerHTML = '<strong>Prioridad Media / Controlable:</strong> Exposición menor a $1M USD anuales. Evaluar controles proporcionales al costo de implementación y revisar periódicamente el ARO.';
+        }
+      }
+
+      function renderNetChileTable() {
+        var tbody = document.getElementById('netchile-table-body');
+        var tfoot = document.getElementById('netchile-table-foot');
+        tbody.innerHTML = '';
+
+        var totalAv = 0;
+        var totalAle = 0;
+        var rowsData = [];
+
+        for (var i = 0; i < NETCHILE_ASSETS.length; i++) {
+          var a = NETCHILE_ASSETS[i];
+          var sle = a.av * (a.ef / 100);
+          var ale = sle * a.aroExact;
+          totalAv += a.av;
+          totalAle += ale;
+          rowsData.push({ asset: a, sle: sle, ale: ale });
+        }
+
+        for (var r = 0; r < rowsData.length; r++) {
+          (function (row) {
+            var pct = totalAle > 0 ? (row.ale / totalAle) * 100 : 0;
+            var tr = document.createElement('tr');
+            tr.className = 'asset-row-clickable' + (row.asset.id === selectedAssetId ? ' active-row' : '');
+            tr.innerHTML =
+              '<td><strong>' + row.asset.name + '</strong></td>' +
+              '<td class="num">' + formatUSD(row.asset.av) + '</td>' +
+              '<td class="num">' + row.asset.ef + '%</td>' +
+              '<td class="num">' + formatUSD(row.sle) + '</td>' +
+              '<td class="num">' + (row.asset.id === 'correo' ? '0.33 (1/3)' : row.asset.aro.toFixed(2)) + '</td>' +
+              '<td class="num" style="color:var(--accent); font-weight:700;">' + formatUSD(row.ale) + '</td>' +
+              '<td>' +
+                '<div style="display:flex; align-items:center; gap:8px;">' +
+                  '<div class="bar-track"><div class="bar-fill" style="width:' + Math.max(pct, 2).toFixed(1) + '%;"></div></div>' +
+                  '<span style="font-family:var(--font-mono); font-size:0.76rem; color:var(--text-secondary); min-width:46px; text-align:right;">' + pct.toFixed(1) + '%</span>' +
+                '</div>' +
+              '</td>';
+            tr.addEventListener('click', function () {
+              loadAssetIntoCalculator(row.asset.id);
+            });
+            tbody.appendChild(tr);
+          })(rowsData[r]);
+        }
+
+        tfoot.innerHTML =
+          '<tr style="background:var(--bg-elevated); font-weight:700;">' +
+            '<td>TOTAL CONSOLIDADO NETCHILE (5 ACTIVOS)</td>' +
+            '<td class="num">' + formatUSD(totalAv) + '</td>' +
+            '<td class="num">—</td>' +
+            '<td class="num">—</td>' +
+            '<td class="num">—</td>' +
+            '<td class="num" style="color:#4ade80;">' + formatUSD(totalAle) + '</td>' +
+            '<td style="font-family:var(--font-mono); font-size:0.78rem; color:#4ade80;">100.0%</td>' +
+          '</tr>';
+      }
+
+      document.getElementById('calc-asset-select').addEventListener('change', function () {
+        loadAssetIntoCalculator(this.value);
+      });
+
+      document.getElementById('calc-av').addEventListener('input', function () {
+        usingExactPresetAro = false;
+        recalculateRisk();
+      });
+
+      document.getElementById('calc-ef-range').addEventListener('input', function () {
+        document.getElementById('calc-ef').value = this.value;
+        recalculateRisk();
+      });
+
+      document.getElementById('calc-ef').addEventListener('input', function () {
+        var v = parseFloat(this.value);
+        if (!isNaN(v)) {
+          document.getElementById('calc-ef-range').value = Math.max(0, Math.min(100, v));
+        }
+        recalculateRisk();
+      });
+
+      document.getElementById('calc-aro').addEventListener('input', function () {
+        usingExactPresetAro = false;
+        document.getElementById('calc-aro-hint').textContent = 'Valor ajustado manualmente';
+        recalculateRisk();
+      });
+
+      document.getElementById('btn-reset-calc').addEventListener('click', function () {
+        loadAssetIntoCalculator('clientes');
+      });
+
+      /* ===========================================================
+       * 5. MÓDULO 1.4: VISOR DESPLEGABLE PLAYBOOK RANSOMWARE (5 FASES)
+       * =========================================================== */
+      var PLAYBOOK_PHASES = [
+        {
+          id: 'pb1',
+          code: 'FASE 01',
+          title: 'Preparación',
+          objective: 'Asegurar capacidades preventivas, equipo entrenado, respaldos íntegros y canales definidos antes de que ocurra el ataque.',
+          owner: 'Gerente SOC · Equipo ERT / CSIRT · TI',
+          tasks: [
+            'Establecer el Equipo de Respuesta a Incidentes (ERT) con roles y responsabilidades claras y capacitación continua en ransomware.',
+            'Mantener copias de seguridad (backups) actualizadas, verificadas y almacenadas de forma segura/aislada (regla 3-2-1).',
+            'Implementar antivirus/antimalware y EDR actualizados, políticas de control de acceso (mínimo privilegio) y parcheo regular.',
+            'Desarrollar la política de defensa contra malware y procedimientos claros de comunicación interna y externa ante crisis.'
+          ]
+        },
+        {
+          id: 'pb2',
+          code: 'FASE 02',
+          title: 'Identificación',
+          objective: 'Detectar tempranamente la actividad anómala, confirmar la presencia de ransomware y dimensionar sistemas afectados.',
+          owner: 'Analista SOC N1 y N2',
+          tasks: [
+            'Monitorear y revisar alertas en SIEM, EDR y sistemas IDS/IPS para detectar cifrado masivo o tráfico anómalo.',
+            'Confirmar la presencia de ransomware analizando síntomas: archivos cifrados, extensiones alteradas y notas de rescate.',
+            'Identificar y listar todos los servidores, endpoints, cuentas y bases de datos afectados (alcance del incidente).',
+            'Preservar evidencia inicial (logs SIEM, memoria, muestras) y determinar punto de entrada y variante (ej. phishing + RAT + BlackCrypt).'
+          ]
+        },
+        {
+          id: 'pb3',
+          code: 'FASE 03',
+          title: 'Contención y Erradicación',
+          objective: 'Detener de inmediato la propagación lateral, bloquear vectores de ataque y eliminar por completo el malware del entorno.',
+          owner: 'Analista SOC N2 y N3 · CSIRT · Redes',
+          tasks: [
+            'Aislar inmediatamente de la red los equipos y servidores comprometidos (sin apagar sin preservar evidencia crítica) y deshabilitar cuentas comprometidas.',
+            'Bloquear vectores de ataque mediante reglas de firewall (IPs/dominios C2) y actualizar firmas de antivirus, EDR e IPS.',
+            'Eliminar el ransomware y artefactos de persistencia usando herramientas especializadas y análisis exhaustivo en todos los hosts.',
+            'Parchear las vulnerabilidades explotadas y actualizar sistemas operativos y aplicaciones antes de reconectar.'
+          ]
+        },
+        {
+          id: 'pb4',
+          code: 'FASE 04',
+          title: 'Recuperación',
+          objective: 'Restaurar sistemas y datos críticos desde respaldos limpios, validando integridad y vigilando actividad residual.',
+          owner: 'TI / Infraestructura · SOC N2 · Dueños de Activos',
+          tasks: [
+            'Restaurar archivos, servidores y bases de datos desde copias de seguridad previamente verificadas y libres de malware.',
+            'Validar la integridad, completitud y operatividad de los datos y aplicaciones restauradas.',
+            'Reanudar operaciones críticas de manera escalonada y controlada (evitando re-infección).',
+            'Mantener monitoreo intensivo en SIEM/EDR sobre los sistemas restaurados para detectar cualquier actividad residual.'
+          ]
+        },
+        {
+          id: 'pb5',
+          code: 'FASE 05',
+          title: 'Comunicación y Lecciones Aprendidas',
+          objective: 'Informar oportunamente a las partes interesadas, documentar hallazgos y fortalecer políticas, controles técnicos y formación humana.',
+          owner: 'Gerente SOC · Alta Dirección · Legal · Todo el equipo',
+          tasks: [
+            'Notificar a la alta dirección, informar a los empleados afectados y comunicar a clientes o autoridades/reguladores cuando corresponda.',
+            'Realizar una reunión formal de revisión post-incidente para evaluar la efectividad de la detección y respuesta.',
+            'Documentar cronología, causa raíz, pérdidas evitadas/sufridas y recomendaciones técnicas y organizacionales.',
+            'Actualizar políticas, backups, reglas SIEM y el playbook; reforzar capacitación anti-phishing dirigida a las personas.'
+          ]
+        }
+      ];
+
+      var pbOpenState = { pb1: true, pb2: false, pb3: false, pb4: false, pb5: false };
+      var pbChecksState = {}; // { 'pb1-0': true }
+
+      function renderPlaybookAccordion() {
+        var container = document.getElementById('playbook-accordion');
+        container.innerHTML = '';
+
+        var totalTasks = 0;
+        var checkedTasks = 0;
+
+        for (var i = 0; i < PLAYBOOK_PHASES.length; i++) {
+          (function (phase) {
+            var isOpen = !!pbOpenState[phase.id];
+            var phaseDoneCount = 0;
+
+            for (var k = 0; k < phase.tasks.length; k++) {
+              totalTasks++;
+              if (pbChecksState[phase.id + '-' + k]) {
+                checkedTasks++;
+                phaseDoneCount++;
+              }
+            }
+
+            var item = document.createElement('div');
+            item.className = 'acc-item' + (isOpen ? ' open' : '');
+
+            var trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'acc-trigger';
+            trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            trigger.innerHTML =
+              '<span class="acc-left">' +
+                '<span class="acc-phase-num">' + phase.code + '</span>' +
+                '<span>' + phase.title + '</span>' +
+                '<span class="mini-pill ' + (phaseDoneCount === phase.tasks.length ? 'green' : '') + '">' + phaseDoneCount + '/' + phase.tasks.length + '</span>' +
+              '</span>' +
+              '<span class="acc-chevron">&#9660;</span>';
+
+            trigger.addEventListener('click', function () {
+              pbOpenState[phase.id] = !pbOpenState[phase.id];
+              renderPlaybookAccordion();
+            });
+            item.appendChild(trigger);
+
+            var body = document.createElement('div');
+            body.className = 'acc-body';
+            body.innerHTML =
+              '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding-top:12px; margin-bottom:8px;">' +
+                '<div style="font-size:0.86rem; color:var(--text-primary);"><strong>Objetivo:</strong> ' + phase.objective + '</div>' +
+                '<span class="mini-pill cyan">' + phase.owner + '</span>' +
+              '</div>';
+
+            for (var t = 0; t < phase.tasks.length; t++) {
+              (function (taskIdx, taskText) {
+                var key = phase.id + '-' + taskIdx;
+                var isChecked = !!pbChecksState[key];
+
+                var label = document.createElement('label');
+                label.className = 'checklist-item' + (isChecked ? ' checked' : '');
+
+                var checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = isChecked;
+                checkbox.addEventListener('change', function () {
+                  pbChecksState[key] = this.checked;
+                  renderPlaybookAccordion();
+                });
+
+                var span = document.createElement('span');
+                span.textContent = taskText;
+
+                label.appendChild(checkbox);
+                label.appendChild(span);
+                body.appendChild(label);
+              })(t, phase.tasks[t]);
+            }
+
+            item.appendChild(body);
+            container.appendChild(item);
+          })(PLAYBOOK_PHASES[i]);
+        }
+
+        document.getElementById('pb-progress-pill').innerHTML =
+          'Verificados: <strong>' + checkedTasks + ' / ' + totalTasks + '</strong>';
+      }
+
+      document.getElementById('btn-pb-expand').addEventListener('click', function () {
+        for (var i = 0; i < PLAYBOOK_PHASES.length; i++) {
+          pbOpenState[PLAYBOOK_PHASES[i].id] = true;
+        }
+        renderPlaybookAccordion();
+      });
+
+      document.getElementById('btn-pb-collapse').addEventListener('click', function () {
+        for (var i = 0; i < PLAYBOOK_PHASES.length; i++) {
+          pbOpenState[PLAYBOOK_PHASES[i].id] = false;
+        }
+        renderPlaybookAccordion();
+      });
+
+      document.getElementById('btn-pb-reset').addEventListener('click', function () {
+        pbChecksState = {};
+        renderPlaybookAccordion();
+      });
+
+      /* ===========================================================
+       * 6. MÓDULO 5: AUTOEVALUACIÓN EP1 (10 PREGUNTAS + COPIADO)
+       * =========================================================== */
+      var QUIZ_DATA = [
+        {
+          id: 1,
+          il: 'IL1.1',
+          topic: 'Tríada CIA · Act 1.1.2',
+          question: 'En el caso Tech Solutions SPA, un ataque DDoS saturó los servidores web dejando inaccesibles las aplicaciones y archivos en la nube durante varias horas. ¿Qué atributo principal de la Tríada CIA fue directamente afectado?',
+          options: [
+            'Confidencialidad, porque los atacantes leyeron los datos almacenados.',
+            'Disponibilidad, porque los servicios y archivos quedaron inaccesibles para los usuarios legítimos.',
+            'Integridad, porque el tráfico DDoS modificó el código fuente de las aplicaciones.',
+            'No repudio, porque no existían firmas digitales en los servidores.'
+          ],
+          correct: 1,
+          explanation: 'Los ataques DDoS buscan saturar recursos de red o servidores para impedir el acceso legítimo, afectando directamente la Disponibilidad.'
+        },
+        {
+          id: 2,
+          il: 'IL1.1',
+          topic: 'Principios Defensivos',
+          question: '¿Cuál es el propósito central del Principio del Mínimo Privilegio dentro de una arquitectura defensiva?',
+          options: [
+            'Eliminar todos los controles perimetrales para priorizar el rendimiento de la red.',
+            'Otorgar permisos administrativos temporales a todos los empleados para agilizar soporte.',
+            'Restringir los derechos de acceso de usuarios y sistemas al mínimo indispensable para cumplir sus funciones.',
+            'Cifrar únicamente los correos electrónicos enviados fuera de la empresa.'
+          ],
+          correct: 2,
+          explanation: 'El Mínimo Privilegio reduce la superficie de ataque y limita el movimiento lateral o impacto en caso de que una cuenta sea comprometida.'
+        },
+        {
+          id: 3,
+          il: 'IL1.1',
+          topic: 'Controles de Seguridad',
+          question: '¿Cuál de los siguientes grupos corresponde exclusivamente a controles de tipo DETECTIVO?',
+          options: [
+            'Firewalls perimetrales, cifrado de discos y autenticación multifactor (MFA).',
+            'Copias de seguridad offline, planes de continuidad de negocio (BCP) y restauración de servidores.',
+            'Alertas de SIEM, sistemas IDS (como Suricata) y análisis de comportamiento UEBA.',
+            'Políticas de contraseñas, endurecimiento de servidores y capacitación inicial.'
+          ],
+          correct: 2,
+          explanation: 'SIEM, IDS y UEBA monitorean eventos, tráfico y comportamientos para identificar y alertar amenazas; los otros grupos corresponden a controles preventivos o de respuesta/recuperación.'
+        },
+        {
+          id: 4,
+          il: 'IL1.1',
+          topic: 'Roles del SOC · Act 1.2.2',
+          question: 'Un analista del SOC recibe una alerta de SIEM, registra el ticket, descarta falsos positivos mediante triaje inicial y, al notar que requiere análisis forense profundo, la escala. ¿Qué rol cumple esta función?',
+          options: [
+            'Analista SOC Nivel 1 (N1).',
+            'Analista SOC Nivel 3 (N3).',
+            'Gerente de SOC.',
+            'Auditor externo ISO 27001.'
+          ],
+          correct: 0,
+          explanation: 'El Analista N1 realiza el monitoreo continuo, registro de tickets, primer triaje y escalamiento a N2 cuando el incidente excede su alcance.'
+        },
+        {
+          id: 5,
+          il: 'IL1.1',
+          topic: 'Tecnologías del SOC',
+          question: 'En el stack tecnológico de un SOC, ¿qué diferencia clave existe entre un SIEM y un EDR?',
+          options: [
+            'El SIEM solo funciona en firewalls y el EDR únicamente en bases de datos.',
+            'El SIEM centraliza y correlaciona logs de múltiples fuentes, mientras el EDR ofrece visibilidad profunda y respuesta directa en los endpoints.',
+            'El EDR reemplaza completamente las copias de seguridad y el SIEM reemplaza al CSIRT.',
+            'No existe diferencia; ambos son términos sinónimos para sistemas antivirus tradicionales.'
+          ],
+          correct: 1,
+          explanation: 'El SIEM (ej. Wazuh, Splunk) recopila y correlaciona eventos de toda la infraestructura; el EDR (ej. CrowdStrike, SentinelOne) monitorea y permite contener amenazas directamente en endpoints.'
+        },
+        {
+          id: 6,
+          il: 'IL1.2',
+          topic: 'Anomalía vs Incidente',
+          question: '¿Cuál enunciado expresa correctamente la diferencia entre una anomalía y un incidente de seguridad?',
+          options: [
+            'Una anomalía siempre implica robo de datos, mientras un incidente es solo una advertencia menor.',
+            'Una anomalía es una señal o comportamiento inusual que indica un riesgo potencial; un incidente es un evento confirmado que compromete la tríada CIA.',
+            'Las anomalías solo las gestiona el Gerente SOC y los incidentes solo se resuelven aceptando el riesgo.',
+            'No hay diferencia operativa: toda anomalía activa automáticamente la comunicación a clientes.'
+          ],
+          correct: 1,
+          explanation: 'Una anomalía requiere verificación porque podría ser un falso positivo o un indicio temprano; un incidente confirmado exige respuesta inmediata.'
+        },
+        {
+          id: 7,
+          il: 'IL1.2',
+          topic: 'Tratamiento del Riesgo',
+          question: 'Una organización decide contratar una póliza de ciberseguro para cubrir parte del impacto económico en caso de una brecha de datos masiva. ¿Qué estrategia de tratamiento del riesgo está aplicando?',
+          options: [
+            'Evitar el riesgo.',
+            'Aceptar el riesgo.',
+            'Transferir el riesgo.',
+            'Mitigar el riesgo.'
+          ],
+          correct: 2,
+          explanation: 'Transferir el riesgo consiste en desplazar total o parcialmente su impacto hacia un tercero, por ejemplo mediante seguros o contratos con proveedores.'
+        },
+        {
+          id: 8,
+          il: 'IL1.2',
+          topic: 'Cálculo SLE / ARO / ALE · NetChile',
+          question: 'En el caso NetChile (EP1), el Sistema de Facturación tiene un valor (AV) de $2,500,000 USD, un factor de exposición (EF) del 100% y una frecuencia estimada de 1 ataque cada 2 años (ARO = 0.5). ¿Cuál es su Expectativa de Pérdida Anualizada (ALE)?',
+          options: [
+            '$2,500,000 USD',
+            '$1,250,000 USD',
+            '$500,000 USD',
+            '$5,000,000 USD'
+          ],
+          correct: 1,
+          explanation: 'Primero SLE = $2,500,000 × 1.00 = $2,500,000. Luego ALE = SLE × ARO = $2,500,000 × 0.5 = $1,250,000 USD anuales.'
+        },
+        {
+          id: 9,
+          il: 'IL1.3',
+          topic: 'Marcos Normativos y Políticas',
+          question: '¿Qué estándar internacional se enfoca específicamente en implementar un Sistema de Gestión de Seguridad de la Información (SGSI) basado en evaluación de riesgos y controles auditables?',
+          options: [
+            'ISO/IEC 27001.',
+            'NIST SP 800-61 exclusivamente para firewalls.',
+            'Un runbook de aislamiento de correo.',
+            'El marco MITRE ATT&CK.'
+          ],
+          correct: 0,
+          explanation: 'ISO/IEC 27001 establece los requisitos para implementar, mantener y mejorar continuamente un SGSI; NIST SP 800-61 guía la gestión de incidentes y CIS Controls v8 prioriza controles técnicos.'
+        },
+        {
+          id: 10,
+          il: 'IL1.3',
+          topic: 'Playbook de Ransomware · EP1',
+          question: 'Durante la respuesta a un ataque de ransomware como el sufrido por NetChile (BlackCrypt), ¿cuál es la acción prioritaria e inmediata en la fase de Contención?',
+          options: [
+            'Pagar el rescate en criptomonedas antes de analizar qué servidores fueron afectados.',
+            'Aislar de la red los sistemas comprometidos, deshabilitar cuentas afectadas y bloquear vectores maliciosos para frenar la propagación.',
+            'Restaurar backups inmediatamente sobre los equipos infectados sin eliminar el malware ni parchear vulnerabilidades.',
+            'Publicar las lecciones aprendidas antes de identificar el alcance del ataque.'
+          ],
+          correct: 1,
+          explanation: 'La Contención busca detener la propagación aislando hosts comprometidos, deshabilitando cuentas y bloqueando IPs/tráfico malicioso; solo tras erradicar y parchear se procede a la Recuperación.'
+        }
+      ];
+
+      var quizAnswers = {}; // { qId: selectedIndex }
+
+      function getDuocLevel(percent) {
+        if (Object.keys(quizAnswers).length === 0) return { label: 'Sin evaluar', color: 'var(--warning)' };
+        if (percent >= 90) return { label: 'Muy bueno (100%)', color: 'var(--success)' };
+        if (percent >= 80) return { label: 'Bueno (80%)', color: 'var(--accent)' };
+        if (percent >= 60) return { label: 'Aceptable (60%)', color: 'var(--warning)' };
+        if (percent >= 30) return { label: 'Incipiente (30%)', color: '#fb923c' };
+        return { label: 'No logrado (0%)', color: 'var(--danger)' };
+      }
+
+      function computeQuizStats() {
+        var answered = 0;
+        var correct = 0;
+        var byIL = {
+          'IL1.1': { ok: 0, total: 0 },
+          'IL1.2': { ok: 0, total: 0 },
+          'IL1.3': { ok: 0, total: 0 }
+        };
+
+        for (var i = 0; i < QUIZ_DATA.length; i++) {
+          var q = QUIZ_DATA[i];
+          byIL[q.il].total++;
+          if (typeof quizAnswers[q.id] === 'number') {
+            answered++;
+            if (quizAnswers[q.id] === q.correct) {
+              correct++;
+              byIL[q.il].ok++;
+            }
+          }
+        }
+
+        var pct = Math.round((correct / QUIZ_DATA.length) * 100);
+        return { answered: answered, correct: correct, total: QUIZ_DATA.length, percent: pct, byIL: byIL };
+      }
+
+      function buildSummaryText() {
+        var st = computeQuizStats();
+        var level = getDuocLevel(st.percent);
+        var lines = [
+          '=== RESUMEN AUTOEVALUACIÓN EP1 · OCY1105 ===',
+          'Institución: Duoc UC',
+          'Asignatura: OCY1105 Ciberseguridad Defensiva',
+          'Experiencia: EA1 - Fundamentos de la Ciberseguridad Defensiva',
+          '--------------------------------------------',
+          'Respondidas: ' + st.answered + ' / ' + st.total,
+          'Puntaje obtenido: ' + st.correct + ' / ' + st.total + ' (' + st.percent + '%)',
+          'Nivel de desempeño referencial: ' + level.label,
+          '--------------------------------------------',
+          'Desglose por Indicador de Logro:',
+          '- IL1.1 (Principios y SOC): ' + st.byIL['IL1.1'].ok + ' / ' + st.byIL['IL1.1'].total,
+          '- IL1.2 (Gestión de Riesgos y ALE): ' + st.byIL['IL1.2'].ok + ' / ' + st.byIL['IL1.2'].total,
+          '- IL1.3 (Políticas y Playbooks): ' + st.byIL['IL1.3'].ok + ' / ' + st.byIL['IL1.3'].total
+        ];
+        return lines.join('\n');
+      }
+
+      function renderQuiz() {
+        var container = document.getElementById('quiz-questions-container');
+        container.innerHTML = '';
+
+        var letters = ['A', 'B', 'C', 'D'];
+
+        for (var i = 0; i < QUIZ_DATA.length; i++) {
+          (function (q) {
+            var chosen = typeof quizAnswers[q.id] === 'number' ? quizAnswers[q.id] : null;
+            var isAnswered = chosen !== null;
+            var isCorrect = isAnswered && chosen === q.correct;
+
+            var card = document.createElement('article');
+            card.className = 'quiz-card' + (isAnswered ? (isCorrect ? ' answered-ok' : ' answered-err') : '');
+
+            var header = document.createElement('div');
+            header.className = 'quiz-q-header';
+            header.innerHTML =
+              '<span class="mini-pill cyan">Pregunta ' + q.id + ' de ' + QUIZ_DATA.length + '</span>' +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<span class="mini-pill">' + q.topic + '</span>' +
+                '<span class="mini-pill amber">' + q.il + '</span>' +
+              '</div>';
+            card.appendChild(header);
+
+            var title = document.createElement('div');
+            title.className = 'quiz-q-title';
+            title.textContent = q.question;
+            card.appendChild(title);
+
+            var optsWrap = document.createElement('div');
+            optsWrap.className = 'quiz-options';
+
+            for (var o = 0; o < q.options.length; o++) {
+              (function (optIdx, optText) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'quiz-opt-btn';
+                if (isAnswered) {
+                  btn.disabled = true;
+                  if (optIdx === q.correct) {
+                    btn.classList.add('opt-correct');
+                  } else if (optIdx === chosen && chosen !== q.correct) {
+                    btn.classList.add('opt-wrong');
+                  }
+                }
+                btn.innerHTML =
+                  '<span class="quiz-opt-letter">' + letters[optIdx] + '</span>' +
+                  '<span>' + optText + '</span>';
+
+                btn.addEventListener('click', function () {
+                  if (typeof quizAnswers[q.id] !== 'number') {
+                    quizAnswers[q.id] = optIdx;
+                    renderQuiz();
+                  }
+                });
+
+                optsWrap.appendChild(btn);
+              })(o, q.options[o]);
+            }
+            card.appendChild(optsWrap);
+
+            var fb = document.createElement('div');
+            fb.className = 'quiz-feedback' + (isAnswered ? (' show ' + (isCorrect ? 'ok' : 'err')) : '');
+            if (isAnswered) {
+              fb.innerHTML = (isCorrect ? '<strong>&#10004; ¡Respuesta correcta!</strong> ' : '<strong>&#10006; Respuesta incorrecta.</strong> La alternativa correcta es <strong>' + letters[q.correct] + '</strong>. ') + q.explanation;
+            }
+            card.appendChild(fb);
+
+            container.appendChild(card);
+          })(QUIZ_DATA[i]);
+        }
+
+        var st = computeQuizStats();
+        var level = getDuocLevel(st.percent);
+        document.getElementById('qz-progress').textContent = st.answered + ' / ' + st.total;
+        document.getElementById('qz-score').textContent = String(st.correct);
+        document.getElementById('qz-percent').textContent = st.percent + '%';
+
+        var lvlEl = document.getElementById('qz-level');
+        lvlEl.textContent = level.label;
+        lvlEl.style.color = level.color;
+
+        var preview = document.getElementById('quiz-summary-preview');
+        if (st.answered > 0) {
+          preview.textContent = buildSummaryText();
+          preview.classList.add('show');
+        } else {
+          preview.textContent = '';
+          preview.classList.remove('show');
+        }
+      }
+
+      function copySummaryToClipboard() {
+        var text = buildSummaryText();
+        var toast = document.getElementById('copy-toast');
+        var preview = document.getElementById('quiz-summary-preview');
+        preview.textContent = text;
+        preview.classList.add('show');
+
+        function showFeedback(msg, isOk) {
+          toast.textContent = msg;
+          toast.style.color = isOk ? '#4ade80' : '#fbbf24';
+          setTimeout(function () {
+            toast.textContent = '';
+          }, 3500);
+        }
+
+        function fallbackCopy() {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (ok) {
+              showFeedback('✓ Resumen copiado al portapapeles.', true);
+            } else {
+              showFeedback('Resumen visible abajo para copiar manualmente.', false);
+            }
+          } catch (e) {
+            showFeedback('Resumen visible abajo para copiar manualmente.', false);
+          }
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            showFeedback('✓ Resumen copiado al portapapeles.', true);
+          }, function () {
+            fallbackCopy();
+          });
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      document.getElementById('btn-copy-results').addEventListener('click', copySummaryToClipboard);
+
+      document.getElementById('btn-reset-quiz').addEventListener('click', function () {
+        quizAnswers = {};
+        document.getElementById('copy-toast').textContent = '';
+        renderQuiz();
+      });
+
+      /* ===========================================================
+       * 7. INICIALIZACIÓN
+       * =========================================================== */
+      renderControlsClassifier();
+      renderSocStepper();
+      populateAssetSelect();
+      loadAssetIntoCalculator('clientes');
+      renderPlaybookAccordion();
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>

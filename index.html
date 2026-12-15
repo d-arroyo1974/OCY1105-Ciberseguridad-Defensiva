@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OCY1105 · Ciberseguridad Defensiva · Portal Interactivo | Duoc UC</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --bg-elevated: #172033;
+      --bg-input: #0f172a;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.4);
+      --success: #22c55e;
+      --success-dim: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-dim: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-dim: rgba(239, 68, 68, 0.14);
+      --purple: #a78bfa;
+      --purple-dim: rgba(167, 139, 250, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(34, 197, 94, 0.05), transparent 36%);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+      width: 100%;
+    }
+
+    /* Header Institucional */
+    .soc-header {
+      background: linear-gradient(145deg, #111827 0%, #0f1a2e 100%);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .soc-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-duoc {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .badge-course {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .badge-ea {
+      background: var(--success-dim);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      flex-shrink: 0;
+    }
+
+    .soc-header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.38rem, 2.7vw, 2rem);
+      line-height: 1.25;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .soc-header p {
+      margin: 0 0 16px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      max-width: 900px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-box {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .kpi-box .lbl {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-box .val {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    /* Tarjetas y Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      min-width: 0;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2 { font-size: 1.15rem; }
+    .card h3 { font-size: 1.04rem; }
+
+    .card p {
+      margin: 0 0 10px;
+      color: var(--text-secondary);
+      font-size: 0.91rem;
+    }
+
+    .card p:last-child { margin-bottom: 0; }
+
+    .interactive-box {
+      border: 1px solid var(--accent-border);
+      background: linear-gradient(180deg, #111827 0%, #0e1627 100%);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .ea-card {
+      background: linear-gradient(180deg, var(--bg-elevated) 0%, #121a2b 100%);
+      border: 1px solid var(--border-strong);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .ea-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.36);
+    }
+
+    .ea-card.ea2 { border-top-color: var(--warning); }
+    .ea-card.ea3 { border-top-color: var(--success); }
+
+    .ea-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ea-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.06rem;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .ea-card p {
+      margin: 0 0 10px;
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    .clean-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .clean-list li {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .clean-list li strong { color: var(--text-primary); }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .mini-pill {
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .mini-pill.cyan { color: var(--accent); border-color: var(--accent-border); background: var(--accent-dim); }
+    .mini-pill.green { color: #4ade80; border-color: rgba(34, 197, 94, 0.4); background: var(--success-dim); }
+    .mini-pill.amber { color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); background: var(--warning-dim); }
+    .mini-pill.purple { color: #c4b5fd; border-color: rgba(167, 139, 250, 0.45); background: var(--purple-dim); }
+
+    /* Botones y Links */
+    .btn {
+      appearance: none;
+      text-decoration: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: #ffffff;
+      background: #1e2c44;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: #7dd3fc;
+      color: #082f49;
+      border-color: #7dd3fc;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    .btn-active-filter {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Buscador rápido */
+    .search-bar-row {
+      display: grid;
+      grid-template-columns: 1.4fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: #ffffff;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .score-pill {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .score-pill strong { color: var(--accent); }
+
+    .topic-results {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .topic-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .topic-item:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .topic-meta {
+      min-width: 0;
+    }
+
+    .topic-title {
+      font-weight: 700;
+      font-size: 0.89rem;
+      color: #ffffff;
+      margin: 4px 0 2px;
+    }
+
+    .topic-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .topic-arrow {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .callout {
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      background: var(--bg-input);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .callout strong { color: var(--text-primary); }
+
+    .soc-footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .search-bar-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .topic-results { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .app-shell { padding: 10px 8px 28px; }
+      .soc-header { padding: 16px 14px; }
+      .card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ENCABEZADO INSTITUCIONAL -->
+    <header class="soc-header">
+      <div class="soc-header-top">
+        <div class="badge-row">
+          <span class="badge badge-duoc">&#9733; Duoc UC</span>
+          <span class="badge badge-course">OCY1105 · Ciberseguridad Defensiva</span>
+          <span class="badge badge-ea">Portal Unificado · Blue Team</span>
+        </div>
+        <div class="status-pill" aria-label="Estado del portal educativo">
+          <span class="pulse-dot"></span>
+          <span>CONSOLA DE APRENDIZAJE · EA1 + EA2 + EA3</span>
+        </div>
+      </div>
+      <h1>OCY1105: Ciberseguridad Defensiva</h1>
+      <p>
+        Portal interactivo unificado de la asignatura. Explora las tres Experiencias de Aprendizaje (<strong>EA1</strong>, <strong>EA2</strong> y <strong>EA3</strong>), practica con simuladores estilo consola SOC/DFIR/SIEM y prepárate para las Evaluaciones Parciales N° 1, 2 y 3.
+      </p>
+      <div class="kpi-strip">
+        <div class="kpi-box">
+          <div class="lbl">Experiencias</div>
+          <div class="val">3 Módulos (EA1–EA3)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="lbl">Laboratorios</div>
+          <div class="val">12 Interactivos JS</div>
+        </div>
+        <div class="kpi-box">
+          <div class="lbl">Autoevaluaciones</div>
+          <div class="val">30 Preguntas EP1–EP3</div>
+        </div>
+        <div class="kpi-box">
+          <div class="lbl">Despliegue</div>
+          <div class="val">Web &amp; Google Sites</div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- TARJETAS PRINCIPALES DE ACCESO A EA1, EA2 Y EA3 -->
+      <section class="card">
+        <h2>&#128737; Experiencias de Aprendizaje (Acceso Directo)</h2>
+        <p>Selecciona un módulo para abrir la consola interactiva correspondiente con contenidos teóricos, laboratorios prácticos y autoevaluación.</p>
+        <div class="grid-3" style="margin-top:14px;">
+          <!-- EA1 -->
+          <article class="ea-card">
+            <div>
+              <div class="ea-card-head">
+                <span class="mini-pill cyan">EA1 · Semanas 1–4</span>
+                <span class="mini-pill">EP1: 30%</span>
+              </div>
+              <h3>Fundamentos de la Ciberseguridad Defensiva</h3>
+              <p>Principios Blue Team, arquitectura y operación de un SOC, evaluación cuantitativa de riesgos y diseño de políticas y playbooks.</p>
+              <ul class="clean-list">
+                <li><strong>1.1:</strong> Tríada CIA, Defensa en Profundidad y Clasificador de Controles.</li>
+                <li><strong>1.2:</strong> Roles SOC (N1–N3, CSIRT), SIEM/EDR/UEBA y Stepper de 5 etapas.</li>
+                <li><strong>1.3:</strong> Matriz P×I y Calculadora SLE/ARO/ALE (caso <em>NetChile</em>).</li>
+                <li><strong>1.4:</strong> ISO 27001, NIST, CIS v8 y Playbook de Ransomware.</li>
+              </ul>
+              <div class="pill-row">
+                <span class="mini-pill cyan">IL1.1</span>
+                <span class="mini-pill cyan">IL1.2</span>
+                <span class="mini-pill cyan">IL1.3</span>
+              </div>
+            </div>
+            <a class="btn btn-primary" href="ea1_ocy1105.html" target="_top">Abrir EA1: Fundamentos &rarr;</a>
+          </article>
+
+          <!-- EA2 -->
+          <article class="ea-card ea2">
+            <div>
+              <div class="ea-card-head">
+                <span class="mini-pill amber">EA2 · Semanas 6–9</span>
+                <span class="mini-pill">EP2: 30%</span>
+              </div>
+              <h3>Forense Digital y Respuesta a Incidentes</h3>
+              <p>Recolección forense con cadena de custodia, análisis de tráfico PCAP, laboratorio aislado de malware y respuesta en Windows y Linux.</p>
+              <ul class="clean-list">
+                <li><strong>2.1:</strong> Simulador de Orden de Volatilidad, Cadena de Custodia y Kali.</li>
+                <li><strong>2.2:</strong> Consola simulada <code>tshark</code> / <code>tcpdump</code> (C2, ICMP, HTTP).</li>
+                <li><strong>2.3:</strong> Auditoría VM aislada, formato PE (<code>MZ</code>) y reporte CTI/Sandbox.</li>
+                <li><strong>2.4:</strong> Buscador DFIR Windows (<code>4624/4697/4608</code>) y Linux (<code>/etc/passwd</code>).</li>
+              </ul>
+              <div class="pill-row">
+                <span class="mini-pill amber">IL2.1</span>
+                <span class="mini-pill amber">IL2.2</span>
+                <span class="mini-pill amber">IL2.3</span>
+              </div>
+            </div>
+            <a class="btn btn-primary" href="ea2_ocy1105.html" target="_top">Abrir EA2: Forense y DFIR &rarr;</a>
+          </article>
+
+          <!-- EA3 -->
+          <article class="ea-card ea3">
+            <div>
+              <div class="ea-card-head">
+                <span class="mini-pill green">EA3 · Semanas 11–14</span>
+                <span class="mini-pill">EP3: 35%</span>
+              </div>
+              <h3>Monitoreo y Detección Proactiva de Amenazas</h3>
+              <p>Inteligencia OSINT y Dark Web, correlación de logs de host y red, implementación del SIEM Wazuh e integración del NIDS Suricata.</p>
+              <ul class="clean-list">
+                <li><strong>3.1:</strong> Simulador OSINT (<em>FormatC Ltda.</em>), Google Dorks y Dark Web.</li>
+                <li><strong>3.2:</strong> Correlacionador y clasificador de logs (Host vs. Red · CLI).</li>
+                <li><strong>3.3:</strong> Explorador SIEM Wazuh y simulador de módulos del agente.</li>
+                <li><strong>3.4:</strong> Laboratorio Suricata &rarr; Wazuh (<code>eve.json</code>, <code>jq</code>, <code>ossec.conf</code>).</li>
+              </ul>
+              <div class="pill-row">
+                <span class="mini-pill green">OSINT</span>
+                <span class="mini-pill green">Wazuh</span>
+                <span class="mini-pill green">Suricata</span>
+              </div>
+            </div>
+            <a class="btn btn-primary" href="ea3_ocy1105.html" target="_top">Abrir EA3: SIEM y NIDS &rarr;</a>
+          </article>
+        </div>
+      </section>
+
+      <!-- BUSCADOR RÁPIDO DE TEMAS Y HERRAMIENTAS -->
+      <section class="card interactive-box">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+          <div>
+            <h2 style="margin-bottom:2px;">&#128269; Buscador Rápido de Temas, Herramientas y Casos</h2>
+            <p style="margin:0; font-size:0.86rem;">Encuentra al instante cualquier concepto, comando o laboratorio del curso y salta directo a su experiencia de aprendizaje.</p>
+          </div>
+          <span class="score-pill" id="search-count-pill">Temas visibles: <strong>15 / 15</strong></span>
+        </div>
+
+        <div class="search-bar-row">
+          <input type="text" id="portal-search-input" class="search-input" placeholder="Buscar tema, comando o caso (ej. NetChile, SLE, Suricata, Wazuh, tshark, 4697, OSINT, ransomware, PE)...">
+          <div class="filter-row" id="portal-ea-filters">
+            <button type="button" class="btn btn-sm btn-active-filter" data-ea="all">Todos</button>
+            <button type="button" class="btn btn-sm" data-ea="ea1">EA1</button>
+            <button type="button" class="btn btn-sm" data-ea="ea2">EA2</button>
+            <button type="button" class="btn btn-sm" data-ea="ea3">EA3</button>
+          </div>
+        </div>
+
+        <div class="topic-results" id="portal-topic-results"></div>
+      </section>
+
+      <div class="callout">
+        <strong>Nota de navegación:</strong> Todos los enlaces del portal utilizan <code>target="_top"</code> para abrir cada módulo limpio a pantalla completa tanto en GitHub Pages como desde bloques embebidos en Google Sites, sin depender de <code>localStorage</code> ni librerías externas.
+      </div>
+    </main>
+
+    <footer class="soc-footer">
+      <span><strong>Duoc UC</strong> · Asignatura OCY1105 Ciberseguridad Defensiva · Portal Unificado EA1, EA2 y EA3</span>
+      <span>HTML5 / CSS3 / JS Vanilla · Autocontenido · Compatible con Google Sites</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var TOPICS = [
+        {
+          ea: 'ea1', badge: 'EA1 · 1.1', color: 'cyan', href: 'ea1_ocy1105.html',
+          title: 'Tríada CIA, Defensa en Profundidad y Controles',
+          desc: 'Confidencialidad, Integridad, Disponibilidad, Mínimo Privilegio, Tech Solutions SPA, InnovateTech y clasificador de controles.'
+        },
+        {
+          ea: 'ea1', badge: 'EA1 · 1.2', color: 'cyan', href: 'ea1_ocy1105.html',
+          title: 'Fundamentos SOC: Roles N1–N3, CSIRT y Triaje',
+          desc: 'SIEM, EDR, NIDS/HIDS, UEBA, MTTD/MTTR y stepper operativo de 5 etapas desde recepción hasta lecciones aprendidas.'
+        },
+        {
+          ea: 'ea1', badge: 'EA1 · 1.3', color: 'cyan', href: 'ea1_ocy1105.html',
+          title: 'Gestión de Riesgos y Calculadora SLE / ARO / ALE (NetChile)',
+          desc: 'Anomalía vs incidente, Mitigar/Aceptar/Transferir/Evitar, matriz P×I y los 5 activos críticos de NetChile (BlackShadow/BlackCrypt).'
+        },
+        {
+          ea: 'ea1', badge: 'EA1 · 1.4', color: 'cyan', href: 'ea1_ocy1105.html',
+          title: 'Políticas, Marcos Normativos y Playbook de Ransomware',
+          desc: 'ISO/IEC 27001 (SGSI), NIST CSF / SP 800-61, CIS Controls v8, Soluciones Tecnológicas SPA y visor de 5 fases.'
+        },
+        {
+          ea: 'ea1', badge: 'EA1 · EP1', color: 'cyan', href: 'ea1_ocy1105.html',
+          title: 'Autoevaluación Tipo Evaluación Parcial N° 1',
+          desc: '10 preguntas con retroalimentación instantánea, puntaje Duoc UC y resumen copiable (IL1.1, IL1.2, IL1.3).'
+        },
+        {
+          ea: 'ea2', badge: 'EA2 · 2.1', color: 'amber', href: 'ea2_ocy1105.html',
+          title: 'Forense Digital, Volatilidad y Cadena de Custodia',
+          desc: 'DFIR, Regla de la Mejor Evidencia, simulador Volátil vs No Volátil, orden de adquisición y Kali (exiftool, steghide, binwalk).'
+        },
+        {
+          ea: 'ea2', badge: 'EA2 · 2.2', color: 'amber', href: 'ea2_ocy1105.html',
+          title: 'Evidencias de Red y Consola Simulada PCAP (tshark / tcpdump)',
+          desc: 'Wireshark, NetworkMiner, DNS, ICMP exfiltración, HTTP objetos, DHCP DORA, TCP handshake y caso TiburonsINC SPA.'
+        },
+        {
+          ea: 'ea2', badge: 'EA2 · 2.3', color: 'amber', href: 'ea2_ocy1105.html',
+          title: 'Análisis de Malware, Laboratorio VM y Formato PE (MZ)',
+          desc: 'Auditoría VM aislada (Host-Only, snapshots), análisis estático/dinámico, secciones .text/.rdata/.data/.rsrc, VirusTotal, Any.Run y Tria.ge.'
+        },
+        {
+          ea: 'ea2', badge: 'EA2 · 2.4', color: 'amber', href: 'ea2_ocy1105.html',
+          title: 'Respuesta a Incidentes en Windows y Linux (Buscador DFIR)',
+          desc: 'Event IDs 4624/4697/4608, PowerShell, Sysinternals (Autoruns, Process Explorer, TCPView), /etc/passwd, estados de procesos y /etc/hosts.'
+        },
+        {
+          ea: 'ea2', badge: 'EA2 · EP2', color: 'amber', href: 'ea2_ocy1105.html',
+          title: 'Autoevaluación Tipo Evaluación Parcial N° 2',
+          desc: '10 preguntas integradoras sobre Forense Digital, PCAP, Malware y Respuesta Win/Linux (IL2.1, IL2.2, IL2.3).'
+        },
+        {
+          ea: 'ea3', badge: 'EA3 · 3.1', color: 'green', href: 'ea3_ocy1105.html',
+          title: 'OSINT, Google Dorks y Dark Web (Caso FormatC Ltda.)',
+          desc: 'Ciclo de Inteligencia, evaluación de exposición municipal, Recon-ng, Clear/Deep/Dark Web (.onion, TOR) y simulador OSINT.'
+        },
+        {
+          ea: 'ea3', badge: 'EA3 · 3.2', color: 'green', href: 'ea3_ocy1105.html',
+          title: 'Análisis Profundo de Logs (Host vs. Red y Retención)',
+          desc: 'NTP, Hot/Warm/Cold storage, Sysmon, Osquery, SSH, HTTP POST, access.log en CLI Linux y clasificador normal/falso positivo/ataque.'
+        },
+        {
+          ea: 'ea3', badge: 'EA3 · 3.3', color: 'green', href: 'ea3_ocy1105.html',
+          title: 'SIEM Opensource Wazuh y Módulos del Agente',
+          desc: 'Ingesta (Agente puerto 1514 AES-256, Syslog, Port Forwarding), archives.json/alerts.json, Inventario SQLite, Rootkits y Respuesta Activa.'
+        },
+        {
+          ea: 'ea3', badge: 'EA3 · 3.4', color: 'green', href: 'ea3_ocy1105.html',
+          title: 'Integración NIDS Suricata al SIEM Wazuh',
+          desc: 'NIDS modo promiscuo/SPAN vs HIDS, suricata.yaml, et/open, testmynids.org, Nmap, hping3, eve.json con jq y ossec.conf.'
+        },
+        {
+          ea: 'ea3', badge: 'EA3 · EP3', color: 'green', href: 'ea3_ocy1105.html',
+          title: 'Autoevaluación Tipo Evaluación Parcial N° 3',
+          desc: '10 preguntas sobre OSINT, logs de sistemas/red, SIEM Wazuh e integración con Suricata.'
+        }
+      ];
+
+      var activeEa = 'all';
+      var queryText = '';
+
+      function renderTopics() {
+        var container = document.getElementById('portal-topic-results');
+        container.innerHTML = '';
+
+        var q = queryText.toLowerCase().trim();
+        var visible = 0;
+
+        for (var i = 0; i < TOPICS.length; i++) {
+          var t = TOPICS[i];
+          var matchEa = (activeEa === 'all' || t.ea === activeEa);
+          var hay = (t.badge + ' ' + t.title + ' ' + t.desc).toLowerCase();
+          var matchQ = (!q || hay.indexOf(q) !== -1);
+          if (!matchEa || !matchQ) continue;
+          visible++;
+
+          var a = document.createElement('a');
+          a.className = 'topic-item';
+          a.href = t.href;
+          a.target = '_top';
+          a.innerHTML =
+            '<div class="topic-meta">' +
+              '<span class="mini-pill ' + t.color + '">' + t.badge + '</span>' +
+              '<div class="topic-title">' + t.title + '</div>' +
+              '<div class="topic-desc">' + t.desc + '</div>' +
+            '</div>' +
+            '<span class="topic-arrow">&rarr;</span>';
+          container.appendChild(a);
+        }
+
+        document.getElementById('search-count-pill').innerHTML =
+          'Temas visibles: <strong>' + visible + ' / ' + TOPICS.length + '</strong>';
+
+        if (visible === 0) {
+          container.innerHTML = '<div class="callout" style="grid-column:1 / -1;">No se encontraron temas con ese criterio. Prueba términos como <strong>NetChile</strong>, <strong>PCAP</strong>, <strong>PE</strong>, <strong>4697</strong>, <strong>Wazuh</strong> o <strong>Suricata</strong>.</div>';
+        }
+      }
+
+      document.getElementById('portal-search-input').addEventListener('input', function () {
+        queryText = this.value;
+        renderTopics();
+      });
+
+      var filterBtns = document.querySelectorAll('#portal-ea-filters button');
+      for (var b = 0; b < filterBtns.length; b++) {
+        filterBtns[b].addEventListener('click', function () {
+          activeEa = this.getAttribute('data-ea');
+          for (var k = 0; k < filterBtns.length; k++) {
+            filterBtns[k].classList.toggle('btn-active-filter', filterBtns[k] === this);
+          }
+          renderTopics();
+        });
+      }
+
+      renderTopics();
+    })();
+  </script>
+</body>
+</html>

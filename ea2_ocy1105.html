@@ -1,0 +1,3022 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OCY1105 · EA2: Forense Digital y Respuesta a Incidentes | Duoc UC</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --bg-elevated: #172033;
+      --bg-input: #0f172a;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.4);
+      --success: #22c55e;
+      --success-dim: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-dim: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-dim: rgba(239, 68, 68, 0.14);
+      --purple: #a78bfa;
+      --purple-dim: rgba(167, 139, 250, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(34, 197, 94, 0.05), transparent 36%);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+      width: 100%;
+    }
+
+    /* Header Institucional */
+    .soc-header {
+      background: linear-gradient(145deg, #111827 0%, #0f1a2e 100%);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .soc-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-duoc {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .badge-course {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .badge-ea {
+      background: var(--success-dim);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      flex-shrink: 0;
+    }
+
+    .soc-header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+      line-height: 1.25;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .soc-header p {
+      margin: 0 0 14px;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      max-width: 880px;
+    }
+
+    .il-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .il-chip {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .il-chip strong {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      margin-right: 4px;
+    }
+
+    /* Navegación de 5 pestañas */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+      margin-bottom: 18px;
+      position: sticky;
+      top: 8px;
+      z-index: 40;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+      min-width: 0;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .tab-btn:focus-visible,
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Secciones y Tarjetas */
+    .section-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 14px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+    }
+
+    .section-banner h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: #ffffff;
+    }
+
+    .section-banner .sub {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .tag-meta {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      min-width: 0;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h4 {
+      margin: 0 0 6px;
+      font-size: 0.94rem;
+      color: var(--accent);
+    }
+
+    .card p {
+      margin: 0 0 10px;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--bg-input);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .subcard {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .subcard-accent { border-top: 3px solid var(--accent); }
+    .subcard-success { border-top: 3px solid var(--success); }
+    .subcard-warning { border-top: 3px solid var(--warning); }
+    .subcard-danger { border-top: 3px solid var(--danger); }
+    .subcard-purple { border-top: 3px solid var(--purple); }
+
+    .subcard h4 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subcard p, .subcard li {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    .clean-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .clean-list li {
+      margin-bottom: 5px;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .clean-list li strong {
+      color: var(--text-primary);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mini-pill {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .mini-pill.cyan { color: var(--accent); border-color: var(--accent-border); background: var(--accent-dim); }
+    .mini-pill.green { color: #4ade80; border-color: rgba(34, 197, 94, 0.4); background: var(--success-dim); }
+    .mini-pill.amber { color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); background: var(--warning-dim); }
+    .mini-pill.red { color: #f87171; border-color: rgba(239, 68, 68, 0.4); background: var(--danger-dim); }
+    .mini-pill.purple { color: #c4b5fd; border-color: rgba(167, 139, 250, 0.45); background: var(--purple-dim); }
+
+    /* Callouts */
+    .callout {
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .callout.cyan { border-left: 4px solid var(--accent); }
+    .callout.amber { border-left: 4px solid var(--warning); }
+    .callout.green { border-left: 4px solid var(--success); }
+    .callout.red { border-left: 4px solid var(--danger); }
+    .callout strong { color: var(--text-primary); }
+
+    /* Botones generales */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.1s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: #ffffff;
+      background: #1e2c44;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #7dd3fc;
+      color: #082f49;
+      border-color: #7dd3fc;
+    }
+
+    .btn-active-filter {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Caja Interactiva Base */
+    .interactive-box {
+      border: 1px solid var(--accent-border);
+      background: linear-gradient(180deg, #111827 0%, #0e1627 100%);
+    }
+
+    .interactive-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .score-pill {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .score-pill strong {
+      color: var(--accent);
+    }
+
+    /* Tablas responsivas */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--bg-elevated);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Formularios */
+    .form-control {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: #ffffff;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+    }
+
+    .form-control.mono {
+      font-family: var(--font-mono);
+    }
+
+    /* =======================================================
+     * MÓDULO 2.1: VOLATILIDAD Y CADENA DE CUSTODIA
+     * ======================================================= */
+    .classifier-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .ctrl-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .ctrl-item.is-correct {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .ctrl-item.is-wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .ctrl-title {
+      font-weight: 700;
+      font-size: 0.91rem;
+      color: #ffffff;
+    }
+
+    .ctrl-hint {
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .ctrl-btn-group-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .ctrl-opt {
+      appearance: none;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 7px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .ctrl-opt:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .ctrl-opt.selected-correct {
+      background: var(--success-dim);
+      border-color: var(--success);
+      color: #4ade80;
+    }
+
+    .ctrl-opt.selected-wrong {
+      background: var(--danger-dim);
+      border-color: var(--danger);
+      color: #f87171;
+    }
+
+    .ctrl-feedback {
+      font-size: 0.81rem;
+      padding: 8px 10px;
+      border-radius: 6px;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .ctrl-feedback.show { display: block; }
+    .ctrl-feedback.ok { background: var(--success-dim); color: #bbf7d0; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .ctrl-feedback.err { background: var(--danger-dim); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .order-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .order-row.pos-ok {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .order-row.pos-err {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .order-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .order-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .order-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* =======================================================
+     * MÓDULO 2.2: CONSOLA SIMULADA PCAP (tshark / tcpdump)
+     * ======================================================= */
+    .terminal-shell {
+      background: #060a14;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .terminal-bar {
+      background: #131c2e;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .term-dots {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .term-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .terminal-output {
+      padding: 14px;
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+      overflow-x: auto;
+      max-height: 360px;
+      overflow-y: auto;
+      white-space: pre;
+    }
+
+    .term-cmd-line { color: #38bdf8; font-weight: 700; }
+    .term-alert { color: #f87171; font-weight: 700; }
+    .term-ok { color: #4ade80; font-weight: 700; }
+    .term-warn { color: #fbbf24; font-weight: 700; }
+    .term-muted { color: #64748b; }
+
+    .cmd-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cmd-chip-btn {
+      appearance: none;
+      text-align: left;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cmd-chip-btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    .cmd-chip-btn.active-cmd {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .cmd-chip-btn .cmd-code {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--accent);
+      word-break: break-word;
+    }
+
+    .cmd-chip-btn .cmd-desc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* =======================================================
+     * MÓDULO 2.3: LABORATORIO DE MALWARE Y VISOR PE/SANDBOX
+     * ======================================================= */
+    .vm-check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .vm-rule-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vm-rule-card.safe {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.07);
+    }
+
+    .vm-rule-card.unsafe {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.07);
+    }
+
+    .subtab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pe-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pe-sec {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .pe-sec.warn { border-top-color: var(--warning); }
+    .pe-sec.danger { border-top-color: var(--danger); }
+
+    /* =======================================================
+     * MÓDULO 2.4: BUSCADOR / CONSTRUCTOR DFIR WIN & LINUX
+     * ======================================================= */
+    .dfir-toolbar {
+      display: grid;
+      grid-template-columns: 1.2fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .dfir-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dfir-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .dfir-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 490px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .dfir-card-item {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .dfir-card-item:hover {
+      border-color: var(--accent);
+    }
+
+    .dfir-card-item.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .dfir-detail-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .copy-cmd-block {
+      background: #060a14;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 10px 0;
+      word-break: break-all;
+    }
+
+    /* =======================================================
+     * AUTOEVALUACIÓN EP2 (Misma estructura CSS de EA1)
+     * ======================================================= */
+    .quiz-dashboard {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-stat {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .quiz-stat .lbl {
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .quiz-stat .val {
+      font-size: 1.2rem;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-card.answered-ok { border-color: rgba(34, 197, 94, 0.55); }
+    .quiz-card.answered-err { border-color: rgba(239, 68, 68, 0.55); }
+
+    .quiz-q-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .quiz-q-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 12px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt-btn {
+      width: 100%;
+      appearance: none;
+      text-align: left;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    .quiz-opt-btn:disabled {
+      cursor: default;
+    }
+
+    .quiz-opt-letter {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.8rem;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .quiz-opt-btn.opt-correct {
+      background: var(--success-dim);
+      border-color: var(--success);
+      color: #dcfce7;
+    }
+
+    .quiz-opt-btn.opt-correct .quiz-opt-letter {
+      background: var(--success);
+      color: #052e16;
+      border-color: var(--success);
+    }
+
+    .quiz-opt-btn.opt-wrong {
+      background: var(--danger-dim);
+      border-color: var(--danger);
+      color: #fee2e2;
+    }
+
+    .quiz-opt-btn.opt-wrong .quiz-opt-letter {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--success-dim); border: 1px solid rgba(34, 197, 94, 0.4); color: #dcfce7; }
+    .quiz-feedback.err { background: var(--danger-dim); border: 1px solid rgba(239, 68, 68, 0.4); color: #fee2e2; }
+
+    .summary-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
+    }
+
+    .summary-box.show { display: block; }
+
+    .copy-toast {
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      color: #4ade80;
+      margin-left: 8px;
+    }
+
+    .soc-footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive para Google Sites */
+    @media (max-width: 960px) {
+      .grid-4, .pe-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dfir-grid, .dfir-toolbar { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .tab-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        position: static;
+      }
+      .tab-nav .tab-btn:last-child {
+        grid-column: 1 / -1;
+      }
+      .grid-2, .grid-3, .grid-4, .classifier-list, .cmd-btn-grid, .vm-check-grid, .pe-bar {
+        grid-template-columns: 1fr;
+      }
+      .quiz-dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .order-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .order-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .app-shell { padding: 10px 8px 28px; }
+      .soc-header { padding: 15px 14px; }
+      .card { padding: 14px; }
+      .ctrl-btn-group-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ENCABEZADO INSTITUCIONAL -->
+    <header class="soc-header">
+      <div class="soc-header-top">
+        <div class="badge-row">
+          <span class="badge badge-duoc">&#9733; Duoc UC</span>
+          <span class="badge badge-course">OCY1105 · Ciberseguridad Defensiva</span>
+          <span class="badge badge-ea">EA2 · Forense Digital y Respuesta a Incidentes</span>
+        </div>
+        <div class="status-pill" aria-label="Estado de consola DFIR educativa">
+          <span class="pulse-dot"></span>
+          <span>CONSOLA DFIR · SEMANAS 6–9 · BLUE TEAM</span>
+        </div>
+      </div>
+      <h1>EA2: Forense Digital y Respuesta a Incidentes</h1>
+      <p>
+        Recurso interactivo de aprendizaje para <strong>DFIR (Digital Forensics &amp; Incident Response)</strong>: recolección y preservación forense con cadena de custodia, análisis de tráfico de red (<code>.pcap</code>), disección segura de malware en banco de pruebas aislado y respuesta a incidentes en sistemas <strong>Windows</strong> y <strong>Linux</strong>.
+      </p>
+      <div class="il-strip">
+        <div class="il-chip"><strong>IL2.1</strong> Investigación forense digital, cadena de custodia y respuesta a incidentes</div>
+        <div class="il-chip"><strong>IL2.2</strong> Investigación de evidencias de red, protocolos y análisis de capturas PCAP</div>
+        <div class="il-chip"><strong>IL2.3</strong> Análisis estático/dinámico de malware, CTI y contención en Win/Linux</div>
+      </div>
+    </header>
+
+    <!-- NAVEGACIÓN PRINCIPAL DE 5 PESTAÑAS -->
+    <nav class="tab-nav" role="tablist" aria-label="Módulos de EA2">
+      <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-21" id="tab-21" data-tab="panel-21">
+        <span>&#128269;</span><span>2.1 Forense Digital</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-22" id="tab-22" data-tab="panel-22">
+        <span>&#127760;</span><span>2.2 Evidencias de Red</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-23" id="tab-23" data-tab="panel-23">
+        <span>&#129440;</span><span>2.3 Análisis de Malware</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-24" id="tab-24" data-tab="panel-24">
+        <span>&#128187;</span><span>2.4 Respuesta Win/Linux</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-ep2" id="tab-ep2" data-tab="panel-ep2">
+        <span>&#9989;</span><span>Autoevaluación EP2</span>
+      </button>
+    </nav>
+
+    <main>
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 1: 2.1 FORENSE DIGITAL                            -->
+      <!-- ========================================================= -->
+      <section class="tab-panel active" id="panel-21" role="tabpanel" aria-labelledby="tab-21">
+        <div class="section-banner">
+          <div>
+            <h2>2.1 Investigación Forense Digital y Cadena de Custodia</h2>
+            <p class="sub">Act 2.1.1 y Act 2.1.2 · Fundamentos DFIR, roles, volatilidad, integridad probatoria y herramientas en Kali Linux.</p>
+          </div>
+          <span class="tag-meta">Indicador: IL2.1</span>
+        </div>
+
+        <!-- Definición DFIR y Etapas -->
+        <div class="card">
+          <h3>&#128270; Forense Digital y Enfoque Operativo DFIR</h3>
+          <p>
+            La <strong>forense digital</strong> es el proceso científico de identificar, recolectar, preservar, analizar e interpretar datos digitales garantizando su <strong>autenticidad e integridad</strong> para que sean admisibles en procesos legales o administrativos. Integrada con la respuesta operativa conforma el enfoque <strong>DFIR (Digital Forensics and Incident Response)</strong>.
+          </p>
+          <div class="grid-3" style="margin-top:12px;">
+            <div class="subcard subcard-accent">
+              <h4>1. Adquisición y Preservación</h4>
+              <p>Obtener copias forenses exactas (bit a bit) sin alterar la fuente original y proteger su integridad desde la recolección hasta el tribunal.</p>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>2. Análisis e Interpretación</h4>
+              <p>Inspeccionar artefactos, recuperar archivos ocultos o eliminados y contextualizar evidencias para probar las acciones del atacante.</p>
+            </div>
+            <div class="subcard subcard-success">
+              <h4>3. Documentación y Presentación</h4>
+              <p>Registrar cada paso de forma reproducible para respaldar auditorías, fortalecer defensas y presentar informes claros y admisibles.</p>
+            </div>
+          </div>
+
+          <div class="callout amber">
+            <strong>Regla de la Mejor Evidencia:</strong> Un tribunal exige preferentemente la evidencia original. Un duplicado forense solo es admisible si se demuestra que es una reproducción fiel y exacta (verificada mediante hash criptográfico como <code>SHA-256</code>) y nunca se trabaja directamente sobre el medio original.
+          </div>
+        </div>
+
+        <!-- Roles y Tipos de Evidencia -->
+        <div class="card">
+          <h3>&#128101; Roles DFIR y Clasificación de Evidencia Digital</h3>
+          <div class="grid-2">
+            <div class="subcard subcard-accent">
+              <h4>Roles Asociados en Forense Digital</h4>
+              <ul class="clean-list">
+                <li><strong>Analista SOC N1:</strong> Recolecta evidencia inicial (IPs, dominios, correos) para sustentar bloqueos defensivos.</li>
+                <li><strong>Analista SOC N2/N3:</strong> Conduce investigaciones críticas bajo procedimientos estrictos de preservación.</li>
+                <li><strong>Analista Forense Digital:</strong> Investiga casos de alto perfil y delitos junto al equipo SIRT/CSIRT.</li>
+                <li><strong>Respondedor de Incidentes &amp; Threat Hunter:</strong> Reconstruyen el compromiso y buscan artefactos ocultos.</li>
+                <li><strong>Analista de Malware y Amenazas Internas:</strong> Extraen IoCs de binarios e investigan exfiltración interna.</li>
+              </ul>
+            </div>
+            <div class="subcard subcard-purple">
+              <h4>Evidencia Volátil vs. No Volátil</h4>
+              <ul class="clean-list">
+                <li><strong>Datos Volátiles:</strong> Requieren energía constante y se pierden al apagar el equipo. Incluyen <em>RAM, caché CPU, hora del sistema, usuarios conectados, procesos activos, mapeo proceso-puerto, portapapeles e historial de comandos</em>.</li>
+                <li><strong>Datos No Volátiles:</strong> Permanecen intactos tras el apagado en discos o tarjetas. Incluyen <em>archivos ocultos, espacio libre, clústeres no asignados, swap, registro de Windows, logs de eventos y metadatos</em>.</li>
+                <li><strong>Cadena de Custodia:</strong> Registra siempre <strong>Recibido de</strong>, <strong>Recibido por</strong>, <strong>Fecha</strong> y <strong>Hora</strong> (junto al hash), garantizando trazabilidad legal.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Herramientas Kali Linux (Act 2.1.2 / EP2 Ítem 1) -->
+        <div class="card">
+          <h3>&#128295; Herramientas de Forense Digital en Kali Linux (Act 2.1.2 · Caso Tech Solutions SPA)</h3>
+          <p>
+            Ante sospechas de exfiltración oculta o archivos protegidos, el analista utiliza utilidades forenses en Kali Linux para verificar integridad (<code>md5sum</code>, <code>sha1sum</code>, <code>sha256sum</code>), inspeccionar metadatos y recuperar contenido esteganográfico:
+          </p>
+          <div class="grid-4" style="margin-top:12px;">
+            <div class="subcard subcard-accent">
+              <h4>Metadatos y Tipo Real</h4>
+              <p><code>file</code> identifica la firma real del archivo; <code>exiftool</code> extrae fecha, dispositivo GPS y plataforma de creación.</p>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>Esteganografía</h4>
+              <p><code>steghide extract -sf img.jpg</code> extrae mensajes ocultos; <code>stegcracker</code> recupera la clave mediante diccionario.</p>
+            </div>
+            <div class="subcard subcard-purple">
+              <h4>Binarios y Cadenas</h4>
+              <p><code>binwalk</code> detecta archivos embebidos dentro de otro; <code>strings</code> extrae texto legible en binarios o imágenes.</p>
+            </div>
+            <div class="subcard subcard-danger">
+              <h4>Archivos Protegidos</h4>
+              <p><code>fcrackzip</code> para archivos ZIP protegidos; <code>pdf2john</code> + <code>john</code> (John the Ripper) para PDFs con clave débil.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Componente Interactivo Obligatorio 2.1 -->
+        <div class="card interactive-box">
+          <div class="interactive-head">
+            <div>
+              <h3 style="margin-bottom:4px;">&#9881; Simulador Interactivo 2.1: Orden de Volatilidad y Cadena de Custodia</h3>
+              <p style="margin:0; font-size:0.86rem;">
+                Completa ambas misiones antes de autorizar el apagado del servidor comprometido: clasifica cada evidencia y ordena la secuencia correcta de adquisición forense.
+              </p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="score-pill" id="vol-score-pill">Clasificadas: <strong>0 / 8</strong></span>
+              <button type="button" class="btn" id="btn-reset-21">&#8635; Reiniciar simulador</button>
+            </div>
+          </div>
+
+          <h4 style="color:#ffffff; margin-bottom:10px;">Parte A · Clasificador de Evidencias (Volátil vs. No Volátil)</h4>
+          <div class="classifier-list" id="volatility-classifier"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;">
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <h4 style="color:#ffffff; margin:0 0 4px;">Parte B · Secuencia de Adquisición Forense (Más volátil &rarr; Menos volátil &rarr; Custodia)</h4>
+              <p style="margin:0; font-size:0.84rem;">Usa los botones <strong>&uarr;</strong> y <strong>&darr;</strong> para ordenar los 6 pasos desde el dato más efímero hasta la formalización de la cadena de custodia.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-validate-order">&#10004; Validar secuencia forense</button>
+          </div>
+
+          <div class="order-list" id="volatility-order-list"></div>
+          <div class="callout cyan" id="order-feedback-box" style="display:none;"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 2: 2.2 EVIDENCIAS DE RED                          -->
+      <!-- ========================================================= -->
+      <section class="tab-panel" id="panel-22" role="tabpanel" aria-labelledby="tab-22">
+        <div class="section-banner">
+          <div>
+            <h2>2.2 Investigación de Evidencias de Red y Análisis PCAP</h2>
+            <p class="sub">Act 2.2.1 y Act 2.2.2 · Forense de red, roles, tipos de evidencia, correlación y herramientas (Wireshark, tcpdump, tshark, NetworkMiner).</p>
+          </div>
+          <span class="tag-meta">Indicador: IL2.2</span>
+        </div>
+
+        <!-- Fundamentos Forense de Red -->
+        <div class="card">
+          <h3>&#127760; Forense de Red: Enfoques, Evidencias y Roles</h3>
+          <p>
+            El <strong>forense de red</strong> analiza tráfico y logs de seguridad para revelar la <strong>fuente del incidente</strong>, la <strong>ruta de intrusión</strong>, las <strong>técnicas usadas</strong> y recopilar pruebas admisibles. Puede ejecutarse de forma <strong>post mortem</strong> (examen exhaustivo y repetible de capturas/logs) o <strong>en tiempo real</strong> (respuesta inmediata durante un ataque en curso).
+          </p>
+          <div class="grid-4" style="margin-top:12px;">
+            <div class="subcard subcard-accent">
+              <h4>Contenido Completo</h4>
+              <p>Captura todos los paquetes sin filtrar (<code>.pcap</code>). Máxima granularidad para reconstruir flujos y archivos con Wireshark o tcpdump.</p>
+            </div>
+            <div class="subcard subcard-success">
+              <h4>Datos de Sesión</h4>
+              <p>Resumen de conversaciones (IP/puerto origen-destino, hora de inicio, volumen intercambiado) sin almacenar la carga útil completa.</p>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>Datos de Alerta</h4>
+              <p>Generados por sensores IDS como <strong>Snort</strong> o <strong>Suricata</strong> basados en firmas; siempre requieren criterio humano para descartar falsos positivos.</p>
+            </div>
+            <div class="subcard subcard-purple">
+              <h4>Datos Estadísticos</h4>
+              <p>Perfil agregado del tráfico (protocolos, conversaciones dominantes, tamaño y tasa de paquetes) útil para detectar picos de exfiltración.</p>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="subcard">
+              <h4>Roles Clave en Evidencias de Red</h4>
+              <ul class="clean-list">
+                <li><strong>Threat Hunter:</strong> Analiza PCAPs y tráfico vivo buscando amenazas encubiertas, puertos no estándar y exfiltración.</li>
+                <li><strong>Analista SOC / Red:</strong> Diferencia tráfico legítimo de escaneos, DoS/DDoS, MitM, IP spoofing o sniffing.</li>
+                <li><strong>Respondedor de Incidentes:</strong> Rastrea conexiones internas/externas hacia servidores de Comando y Control (C2).</li>
+              </ul>
+            </div>
+            <div class="subcard">
+              <h4>Correlación de Eventos e IoCs de Red</h4>
+              <ul class="clean-list">
+                <li><strong>4 pasos de correlación:</strong> Agregación (deduplicación), Enmascaramiento, Filtrado y Análisis de Causa Raíz (síntoma vs. causa).</li>
+                <li><strong>Requisitos previos:</strong> Transmisión cifrada, Normalización y Reducción de datos.</li>
+                <li><strong>IoCs frecuentes:</strong> Tráfico saliente anómalo, URLs de phishing, User-Agents inusuales, puertos no estándar y datos ocultos en ICMP.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Herramientas de Captura y Protocolos (Act 2.2.2) -->
+        <div class="card">
+          <h3>&#128225; Capturadores, Analizadores y Protocolos Evaluados (Caso TiburonsINC SPA)</h3>
+          <div class="grid-4">
+            <div class="subcard subcard-accent">
+              <h4>Wireshark</h4>
+              <p>Analizador gráfico (Lista de paquetes, Encabezados por capas 1–7, Hex/ASCII). Filtros como <code>http.request</code>, <code>dns</code>, <code>icmp</code> y exportación de objetos HTTP.</p>
+            </div>
+            <div class="subcard subcard-success">
+              <h4>tcpdump</h4>
+              <p>CLI liviano ideal para servidores remotos: <code>tcpdump -i eth0 -w cap.pcap</code>, <code>-r</code> para leer, <code>-A</code> ASCII, <code>-tttt</code> hora legible y filtros de flags TCP.</p>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>tshark</h4>
+              <p>Versión de consola de Wireshark con filtros de visualización (<code>-Y</code>), extracción de campos (<code>-T fields -e</code>) y exportación de objetos (<code>--export-objects</code>).</p>
+            </div>
+            <div class="subcard subcard-purple">
+              <h4>NetworkMiner</h4>
+              <p>Analizador forense pasivo que reconstruye automáticamente pestañas de <em>Hosts</em>, <em>Files</em>, <em>Images</em> y calcula hashes MD5 de los artefactos extraídos.</p>
+            </div>
+          </div>
+          <div class="pill-row" style="margin-top:12px;">
+            <span class="mini-pill cyan">ARP (MAC &harr; IP)</span>
+            <span class="mini-pill amber">ICMP (TTL y campo data)</span>
+            <span class="mini-pill green">DNS (Consultas/Respuestas)</span>
+            <span class="mini-pill purple">DHCP (Proceso DORA + Lease Time)</span>
+            <span class="mini-pill red">TCP (3-Way Handshake SYN/SYN-ACK/ACK)</span>
+            <span class="mini-pill">HTTP (Credenciales en claro y objetos)</span>
+          </div>
+        </div>
+
+        <!-- Componente Interactivo Obligatorio 2.2: Consola Simulada PCAP -->
+        <div class="card interactive-box">
+          <div class="interactive-head">
+            <div>
+              <h3 style="margin-bottom:4px;">&#128187; Consola Simulada de Análisis PCAP (<code>tshark</code> / <code>tcpdump</code>)</h3>
+              <p style="margin:0; font-size:0.86rem;">
+                Investiga el archivo <code>incidente_red.pcap</code> capturado en la red interna de <strong>TiburonsINC SPA</strong> (host comprometido <code>192.168.50.24</code>). Ejecuta los filtros para descubrir la <strong>IP del servidor C2</strong>, la <strong>frase exfiltrada por ICMP</strong> y el <strong>hash SHA-256 del payload</strong>.
+              </p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="score-pill" id="pcap-clues-pill">Comandos ejecutados: <strong>0 / 6</strong></span>
+              <button type="button" class="btn" id="btn-reset-pcap">&#8635; Limpiar consola</button>
+            </div>
+          </div>
+
+          <div class="cmd-btn-grid" id="pcap-commands-grid"></div>
+
+          <div class="terminal-shell" aria-live="polite">
+            <div class="terminal-bar">
+              <span class="term-dots">
+                <span class="term-dot" style="background:#ef4444;"></span>
+                <span class="term-dot" style="background:#f59e0b;"></span>
+                <span class="term-dot" style="background:#22c55e;"></span>
+                <span style="margin-left:6px;">analyst@kali-dfir:~/evidencias_red$</span>
+              </span>
+              <span id="pcap-active-tool">Archivo cargado: incidente_red.pcap (48 paquetes)</span>
+            </div>
+            <pre class="terminal-output" id="pcap-terminal-output"></pre>
+          </div>
+
+          <!-- Panel de Verificación de Hallazgos -->
+          <div class="subcard" style="margin-top:14px;">
+            <h4>&#127919; Reporte de Hallazgos del Analista de Red</h4>
+            <p style="margin-bottom:10px;">Tras inspeccionar la captura en la consola, valida los 3 indicadores de compromiso (IoCs) descubiertos:</p>
+            <div class="grid-3">
+              <div>
+                <label for="pcap-ans-c2" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:5px;">1. IP del Servidor C2 (DNS/HTTP)</label>
+                <select id="pcap-ans-c2" class="form-control mono">
+                  <option value="">-- Selecciona IP --</option>
+                  <option value="192.168.50.1">192.168.50.1</option>
+                  <option value="185.220.101.47">185.220.101.47</option>
+                  <option value="8.8.8.8">8.8.8.8</option>
+                  <option value="192.168.50.24">192.168.50.24</option>
+                </select>
+              </div>
+              <div>
+                <label for="pcap-ans-exfil" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:5px;">2. Canal y dato exfiltrado</label>
+                <select id="pcap-ans-exfil" class="form-control">
+                  <option value="">-- Selecciona hallazgo --</option>
+                  <option value="arp_mac">Suplantación de tabla ARP en capa 2</option>
+                  <option value="icmp_data">ICMP campo data: "EXFIL_CLIENTES_2024_OK"</option>
+                  <option value="dhcp_lease">Tiempo de concesión DHCP expirado</option>
+                </select>
+              </div>
+              <div>
+                <label for="pcap-ans-hash" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:5px;">3. Hash SHA-256 del payload HTTP</label>
+                <select id="pcap-ans-hash" class="form-control mono">
+                  <option value="">-- Selecciona hash --</option>
+                  <option value="d41d8cd98f00b204e9800998ecf8427e">d41d8cd98f00... (vacío)</option>
+                  <option value="9f86d081884c7d659a2feaa0c55ad015">9f86d081884c... (test)</option>
+                  <option value="e3b0c44298fc1c149afbf4c8996fb924a7f2b1c9d0e8f4a2">e3b0c44298fc... (update_patch.exe)</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btn-verify-pcap">&#10004; Validar IoCs extraídos</button>
+              <span id="pcap-verify-msg" style="font-size:0.84rem; font-weight:600;"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 3: 2.3 ANÁLISIS DE MALWARE                        -->
+      <!-- ========================================================= -->
+      <section class="tab-panel" id="panel-23" role="tabpanel" aria-labelledby="tab-23">
+        <div class="section-banner">
+          <div>
+            <h2>2.3 Análisis de Malware y Banco de Pruebas Aislado</h2>
+            <p class="sub">Act 2.3.1 y Act 2.3.2 · Componentes, laboratorio aislado, análisis estático vs. dinámico, estructura PE, hashes y plataformas CTI.</p>
+          </div>
+          <span class="tag-meta">Indicador: IL2.3</span>
+        </div>
+
+        <!-- Tipos y Componentes + Estático vs Dinámico -->
+        <div class="card">
+          <h3>&#129440; Taxonomía del Malware, Componentes y Enfoques de Análisis</h3>
+          <div class="grid-2">
+            <div class="subcard subcard-accent">
+              <h4>Análisis Estático (Sin ejecutar)</h4>
+              <p>Examina el binario sin detonarlo para recolectar pistas rápidas y seguras:</p>
+              <ul class="clean-list">
+                <li>Tipo real de archivo y firma mágica (<code>file</code>, <code>binwalk</code>, <code>xxd</code> &rarr; cabecera <code>MZ</code> / <code>4D 5A</code>).</li>
+                <li>Cálculo de hashes criptográficos (<strong>MD5, SHA1, SHA256</strong>) para búsqueda en CTI.</li>
+                <li>Cadenas de texto (<code>strings</code>), encabezados <strong>Portable Executable (PE)</strong> y desensamblado (IDA Pro).</li>
+              </ul>
+            </div>
+            <div class="subcard subcard-danger">
+              <h4>Análisis Dinámico (En ejecución controlada)</h4>
+              <p>Detona la muestra dentro de una VM aislada o sandbox para observar su conducta real:</p>
+              <ul class="clean-list">
+                <li>Procesos creados, archivos soltados (<em>Dropper</em>) y claves de registro de persistencia.</li>
+                <li>Conexiones de red, dominios DNS, IPs C2 y descargas de segundas etapas (<em>Downloader</em>).</li>
+                <li>Depuración en tiempo de ejecución (GDB, OllyDbg, WinDbg) y monitoreo de APIs.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top:12px;">
+            <div class="subcard">
+              <h4>Familias Frecuentes</h4>
+              <p><strong>Ransomware</strong>, <strong>RAT</strong> (acceso remoto), <strong>Backdoor</strong>, <strong>Rootkit</strong>, <strong>Gusano</strong> (ej. WannaCry / MS17-010), <strong>Virus</strong>, <strong>Keylogger</strong>, <strong>Malware bancario</strong> y <strong>Adware</strong>.</p>
+            </div>
+            <div class="subcard">
+              <h4>Componentes Técnicos</h4>
+              <p><strong>Crypter / Obfuscator / Packer</strong> (evasión), <strong>Dropper / Downloader</strong> (entrega), <strong>Exploit</strong>, <strong>Injector</strong>, <strong>Payload</strong> y malware <strong>Fileless</strong> (en memoria).</p>
+            </div>
+            <div class="subcard">
+              <h4>Plataformas CTI y Sandboxes</h4>
+              <p><strong>VirusTotal</strong>, <strong>Any.Run</strong> (interactivo; precaución: plan gratuito es público), <strong>Hybrid-Analysis</strong>, <strong>Tria.ge</strong>, Comodo Valkyrie y Jotti.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estructura Portable Executable (PE) -->
+        <div class="card">
+          <h3>&#128196; Anatomía de un Archivo Portable Executable (PE) de Windows</h3>
+          <p>
+            La mayoría de las muestras analizadas en un SOC son ejecutables de Windows en formato <strong>PE</strong> (identificables en hexadecimal con <code>xxd</code> por la firma mágica <code>4D 5A</code> = <strong>MZ</strong>, iniciales de Mark Zbikowski). Sus cuatro secciones principales son:
+          </p>
+          <div class="pe-bar">
+            <div class="pe-sec">
+              <div class="mini-pill cyan" style="display:inline-block; margin-bottom:6px;">.text</div>
+              <div style="font-size:0.83rem; color:var(--text-secondary);">Contiene las instrucciones y el código ejecutable del programa procesado por la CPU.</div>
+            </div>
+            <div class="pe-sec warn">
+              <div class="mini-pill amber" style="display:inline-block; margin-bottom:6px;">.rdata</div>
+              <div style="font-size:0.83rem; color:var(--text-secondary);">Almacena tablas de importación/exportación (APIs de Windows) y datos de solo lectura.</div>
+            </div>
+            <div class="pe-sec">
+              <div class="mini-pill green" style="display:inline-block; margin-bottom:6px;">.data</div>
+              <div style="font-size:0.83rem; color:var(--text-secondary);">Guarda variables y datos globales accesibles desde cualquier punto del ejecutable.</div>
+            </div>
+            <div class="pe-sec danger">
+              <div class="mini-pill red" style="display:inline-block; margin-bottom:6px;">.rsrc</div>
+              <div style="font-size:0.83rem; color:var(--text-secondary);">Incluye recursos embebidos (íconos, menús, cadenas); suele usarse para ocultar payloads.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Componente Interactivo Obligatorio 2.3 -->
+        <div class="card interactive-box">
+          <div class="interactive-head">
+            <div>
+              <h3 style="margin-bottom:4px;">&#129514; Checklist y Simulador de Laboratorio de Malware</h3>
+              <p style="margin:0; font-size:0.86rem;">
+                <strong>Paso 1:</strong> Audita y corrige la configuración de la máquina virtual antes de detonar la muestra <code>7-zipPE.exe</code> (EP2 Ítem 3 / TiburonsINC SPA). <strong>Paso 2:</strong> Inspecciona el reporte estático, estructura PE y sandbox CTI.
+              </p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="score-pill" id="vm-status-pill">Estado VM: <strong style="color:var(--danger);">INSEGURO</strong></span>
+              <button type="button" class="btn" id="btn-reset-vm">&#8635; Restablecer VM</button>
+            </div>
+          </div>
+
+          <h4 style="color:#ffffff; margin-bottom:8px;">Parte A · Auditoría Pre-Detonación del Banco de Pruebas (VM)</h4>
+          <div class="vm-check-grid" id="vm-audit-grid"></div>
+
+          <div style="margin-top:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btn-audit-vm">&#128737; Auditar y autorizar detonación</button>
+            <span id="vm-audit-feedback" style="font-size:0.85rem; font-weight:600;"></span>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;">
+
+          <h4 style="color:#ffffff; margin-bottom:8px;">Parte B · Visor de Reporte Simulado (Estático · PE · Sandbox CTI)</h4>
+          <div class="subtab-row" id="malware-report-tabs">
+            <button type="button" class="btn btn-active-filter" data-mview="static">1. Análisis Estático (file / xxd / hashes)</button>
+            <button type="button" class="btn" data-mview="pe">2. Encabezados y Secciones PE</button>
+            <button type="button" class="btn" data-mview="sandbox">3. Reporte CTI y Sandbox (VirusTotal / Any.Run / Tria.ge)</button>
+          </div>
+
+          <div class="subcard" id="malware-report-view"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 4: 2.4 RESPUESTA EN WINDOWS Y LINUX               -->
+      <!-- ========================================================= -->
+      <section class="tab-panel" id="panel-24" role="tabpanel" aria-labelledby="tab-24">
+        <div class="section-banner">
+          <div>
+            <h2>2.4 Respuesta a Incidentes en Sistemas Windows y Linux</h2>
+            <p class="sub">Act 2.4.1 y Act 2.4.2 · 6 etapas IR, 3 preguntas clave, Event IDs, PowerShell/Sysinternals y forense en Linux.</p>
+          </div>
+          <span class="tag-meta">Indicadores: IL2.1 · IL2.3</span>
+        </div>
+
+        <!-- Etapas IR y 3 Preguntas Clave -->
+        <div class="card">
+          <h3>&#128680; Ciclo de Respuesta a Incidentes y las 3 Preguntas Clave</h3>
+          <p>
+            Todo plan estructurado sigue 6 etapas: <strong>1. Preparación</strong> (logs centralizados, NTP, inventario, comunicación fuera de banda) &rarr; <strong>2. Identificación</strong> &rarr; <strong>3. Alcance y Contención/Aislamiento</strong> (recolectar volátil y aislar red) &rarr; <strong>4. Erradicación</strong> (causa raíz, verificar rootkits, parchear) &rarr; <strong>5. Recuperación</strong> (restaurar y supervisar) &rarr; <strong>6. Lecciones Aprendidas</strong>.
+          </p>
+          <div class="grid-3" style="margin-top:12px;">
+            <div class="subcard subcard-danger">
+              <h4>1. ¿Existe malware activo?</h4>
+              <p>Analizar el árbol de procesos para detectar relaciones anómalas padre-hijo, como <code>excel.exe &rarr; powershell.exe</code> o binarios sin firma en rutas temporales.</p>
+            </div>
+            <div class="subcard subcard-warning">
+              <h4>2. ¿Hay comunicaciones sospechosas?</h4>
+              <p>Revisar conexiones internas/externas hacia IPs de mala reputación, transferencias de gran volumen o servicios escuchando en puertos no estándar.</p>
+            </div>
+            <div class="subcard subcard-purple">
+              <h4>3. ¿Hay mecanismos de persistencia?</h4>
+              <p>Auditar tareas programadas, nuevos servicios (ID <code>4697</code> / <code>7045</code>), claves Run del Registro, cuentas creadas (<code>4720</code> / <code>/etc/passwd</code>) y cron jobs.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resumen Windows y Linux -->
+        <div class="card">
+          <h3>&#128187; Artefactos Críticos: Windows vs. Linux (Caso InSecure SPA · EP2 Ítem 4)</h3>
+          <div class="grid-2">
+            <div class="subcard subcard-accent">
+              <h4>Windows · Event IDs y Suite Sysinternals</h4>
+              <ul class="clean-list">
+                <li><strong>Security Logs:</strong> <code>4624</code> (inicio sesión exitoso), <code>4625</code> (fallido), <code>4634</code> (cierre sesión), <code>4672</code> (privilegios especiales), <code>4688</code> (nuevo proceso), <code>4697</code> (servicio instalado), <code>4608</code> (inicio de Windows/auditoría), <code>4720</code> (usuario creado), <code>4732</code> (agregado a grupo local).</li>
+                <li><strong>System Logs:</strong> <code>6005</code> (EventLog iniciado), <code>6006</code> (EventLog detenido), <code>7045</code> (nuevo servicio instalado).</li>
+                <li><strong>Herramientas clave:</strong> <em>Autoruns</em> (persistencia), <em>Process Explorer / Process Hacker</em> (procesos + VirusTotal), <em>TCPView</em> (sockets TCP/UDP), <em>sigcheck</em> y <em>FullEventLogView</em>.</li>
+              </ul>
+            </div>
+            <div class="subcard subcard-success">
+              <h4>Linux · "Todo es un archivo", Procesos y DNS</h4>
+              <ul class="clean-list">
+                <li><strong>Usuarios y Privilegios:</strong> <code>/etc/passwd</code> (7 campos separados por <code>:</code>; notar <code>/usr/sbin/nologin</code> como <code>www-data</code>), <code>/etc/shadow</code> (hashes solo root), <code>/etc/sudoers</code> (revisar <code>NOPASSWD</code>).</li>
+                <li><strong>4 Estados de Procesos:</strong> <em>En ejecución (R)</em>, <em>En espera (S/D)</em>, <em>Detenido (T)</em> y <em>Zombie (Z)</em> (finalizó pero mantiene su <code>task_struct</code>). Todos cuelgan de <code>init</code>.</li>
+                <li><strong>Logs y DNS:</strong> <code>/var/log/auth.log</code>, <code>/var/log/syslog</code>, <code>~/.bash_history</code> y verificación de envenenamiento DNS en <code>/etc/hosts</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Componente Interactivo Obligatorio 2.4: Buscador / Constructor DFIR -->
+        <div class="card interactive-box">
+          <div class="interactive-head">
+            <div>
+              <h3 style="margin-bottom:4px;">&#128269; Buscador y Constructor Interactivo de Comandos DFIR (Windows &amp; Linux)</h3>
+              <p style="margin:0; font-size:0.86rem;">
+                Filtra por sistema operativo, pregunta clave o palabra clave (ej. <code>4697</code>, <code>powershell</code>, <code>passwd</code>, <code>hosts</code>, <code>TCPView</code>) para inspeccionar el comando exacto, la salida simulada con IoCs y la acción de erradicación.
+              </p>
+            </div>
+            <span class="score-pill" id="dfir-count-pill">Casos visibles: <strong>8 / 8</strong></span>
+          </div>
+
+          <div class="dfir-toolbar">
+            <input type="text" id="dfir-search-input" class="form-control" placeholder="Buscar por Event ID, comando, herramienta o síntoma (ej. 4697, excel, passwd, hosts, zombie)...">
+            <div class="dfir-filter-row" id="dfir-os-filters">
+              <button type="button" class="btn btn-sm btn-active-filter" data-os="all">Todos</button>
+              <button type="button" class="btn btn-sm" data-os="windows">Windows</button>
+              <button type="button" class="btn btn-sm" data-os="linux">Linux</button>
+            </div>
+          </div>
+
+          <div class="dfir-filter-row" id="dfir-cat-filters" style="margin-bottom:14px;">
+            <button type="button" class="btn btn-sm btn-active-filter" data-cat="all">Todas las categorías</button>
+            <button type="button" class="btn btn-sm" data-cat="malware">Malware activo</button>
+            <button type="button" class="btn btn-sm" data-cat="red">Comunicaciones</button>
+            <button type="button" class="btn btn-sm" data-cat="persistencia">Persistencia / Usuarios</button>
+            <button type="button" class="btn btn-sm" data-cat="logs">Logs y DNS</button>
+          </div>
+
+          <div class="dfir-grid">
+            <div class="dfir-list" id="dfir-cases-list"></div>
+            <div class="dfir-detail-box" id="dfir-detail-panel"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PESTAÑA 5: AUTOEVALUACIÓN EP2                             -->
+      <!-- ========================================================= -->
+      <section class="tab-panel" id="panel-ep2" role="tabpanel" aria-labelledby="tab-ep2">
+        <div class="section-banner">
+          <div>
+            <h2>Autoevaluación Tipo Evaluación Parcial N° 2 (EP2)</h2>
+            <p class="sub">10 preguntas integradoras sobre Forense Digital (IL2.1), Evidencias de Red (IL2.2) y Análisis de Malware / Respuesta Win-Linux (IL2.3).</p>
+          </div>
+          <span class="tag-meta">Ponderación EP2: 30%</span>
+        </div>
+
+        <div class="card interactive-box">
+          <div class="quiz-dashboard">
+            <div class="quiz-stat">
+              <div class="lbl">Progreso</div>
+              <div class="val" id="qz2-progress">0 / 10</div>
+            </div>
+            <div class="quiz-stat">
+              <div class="lbl">Aciertos</div>
+              <div class="val" id="qz2-score" style="color:var(--success);">0</div>
+            </div>
+            <div class="quiz-stat">
+              <div class="lbl">% Logro</div>
+              <div class="val" id="qz2-percent" style="color:var(--accent);">0%</div>
+            </div>
+            <div class="quiz-stat">
+              <div class="lbl">Nivel Duoc UC</div>
+              <div class="val" id="qz2-level" style="font-size:0.92rem; color:var(--warning);">Sin evaluar</div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <button type="button" class="btn btn-primary" id="btn-copy-ep2">&#128203; Copiar resumen de resultados</button>
+              <button type="button" class="btn" id="btn-reset-ep2">&#8635; Reiniciar autoevaluación</button>
+              <span class="copy-toast" id="ep2-copy-toast" role="status" aria-live="polite"></span>
+            </div>
+            <span style="font-size:0.8rem; color:var(--text-secondary);">Escala EP2: 100% Muy bueno · 80% Bueno · 60% Aceptable · 30% Incipiente</span>
+          </div>
+
+          <pre class="summary-box" id="ep2-summary-preview"></pre>
+        </div>
+
+        <div id="ep2-questions-container"></div>
+      </section>
+    </main>
+
+    <footer class="soc-footer">
+      <span><strong>Duoc UC</strong> · Asignatura OCY1105 Ciberseguridad Defensiva · EA2 (IL2.1, IL2.2, IL2.3)</span>
+      <span>Recurso HTML5 autocontenido · Estado en memoria · Compatible con Google Sites</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===========================================================
+       * UTILIDAD DE COPIADO COMPATIBLE CON GOOGLE SITES SANDBOX
+       * =========================================================== */
+      function copyTextSafe(text, onDone) {
+        function fallback() {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            onDone(ok);
+          } catch (e) {
+            onDone(false);
+          }
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            onDone(true);
+          }, function () {
+            fallback();
+          });
+        } else {
+          fallback();
+        }
+      }
+
+      /* ===========================================================
+       * 1. NAVEGACIÓN PRINCIPAL DE 5 PESTAÑAS
+       * =========================================================== */
+      var tabButtons = document.querySelectorAll('.tab-btn');
+      var tabPanels = document.querySelectorAll('.tab-panel');
+
+      function activateTab(panelId) {
+        for (var i = 0; i < tabButtons.length; i++) {
+          var isMatch = tabButtons[i].getAttribute('data-tab') === panelId;
+          tabButtons[i].classList.toggle('active', isMatch);
+          tabButtons[i].setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        }
+        for (var j = 0; j < tabPanels.length; j++) {
+          tabPanels[j].classList.toggle('active', tabPanels[j].id === panelId);
+        }
+      }
+
+      for (var t = 0; t < tabButtons.length; t++) {
+        tabButtons[t].addEventListener('click', function () {
+          activateTab(this.getAttribute('data-tab'));
+        });
+      }
+
+      /* ===========================================================
+       * 2. MÓDULO 2.1: VOLATILIDAD Y CADENA DE CUSTODIA
+       * =========================================================== */
+      var EVIDENCE_ITEMS = [
+        {
+          id: 'ev1',
+          name: 'Memoria RAM y procesos en ejecución',
+          desc: 'Contiene binarios fileless, llaves en claro y sesiones activas.',
+          answer: 'volatil',
+          reason: 'Es Volátil: depende del suministro eléctrico y se borra al apagar o reiniciar el equipo.'
+        },
+        {
+          id: 'ev2',
+          name: 'Clústeres no asignados y archivos ocultos en disco duro',
+          desc: 'Restos de archivos eliminados en almacenamiento secundario.',
+          answer: 'novolatil',
+          reason: 'Es No Volátil: persiste en el disco duro/SSD incluso sin energía eléctrica.'
+        },
+        {
+          id: 'ev3',
+          name: 'Conexiones de red activas y mapeo proceso-puerto',
+          desc: 'Sockets establecidos hacia servidores externos en tiempo real.',
+          answer: 'volatil',
+          reason: 'Es Volátil: las tablas de conexiones y estado de sockets en memoria desaparecen al cortar la energía.'
+        },
+        {
+          id: 'ev4',
+          name: 'Registros de eventos (Security/System) y claves del Registro',
+          desc: 'Logs almacenados en el sistema de archivos de Windows.',
+          answer: 'novolatil',
+          reason: 'Es No Volátil: se almacena en disco de manera persistente y sobrevive al apagado.'
+        },
+        {
+          id: 'ev5',
+          name: 'Contenido del portapapeles e historial de comandos en sesión',
+          desc: 'Texto copiado y comandos recién ejecutados en memoria.',
+          answer: 'volatil',
+          reason: 'Es Volátil: reside en memoria principal y se descarta si se pierde energía o cierra la sesión.'
+        },
+        {
+          id: 'ev6',
+          name: 'Imagen con esteganografía y metadatos EXIF en USB',
+          desc: 'Archivo gráfico con mensaje oculto en memoria flash.',
+          answer: 'novolatil',
+          reason: 'Es No Volátil: reside en almacenamiento secundario persistente y debe copiarse verificando hash.'
+        },
+        {
+          id: 'ev7',
+          name: 'Registros y memoria caché del procesador (CPU)',
+          desc: 'Datos de nivel más cercano al procesador en ejecución.',
+          answer: 'volatil',
+          reason: 'Es Volátil (máxima volatilidad): cambia en nanosegundos y se pierde instantáneamente sin energía.'
+        },
+        {
+          id: 'ev8',
+          name: 'Respaldos externos y particiones ocultas en almacenamiento',
+          desc: 'Copias históricas en medios secundarios o almacenamiento externo.',
+          answer: 'novolatil',
+          reason: 'Es No Volátil: no depende de alimentación eléctrica continua y tiene la menor volatilidad.'
+        }
+      ];
+
+      var INITIAL_SEQUENCE = [
+        { id: 's4', correctPos: 3, title: 'Crear imagen forense bit a bit del disco y calcular hash SHA-256', detail: 'Evidencia no volátil local; nunca trabajar sobre el medio original.' },
+        { id: 's2', correctPos: 1, title: 'Adquirir memoria RAM, procesos activos, usuarios y conexiones de red', detail: 'Datos volátiles críticos que se perderían al apagar el equipo.' },
+        { id: 's6', correctPos: 5, title: 'Completar registro de Cadena de Custodia (Recibido de/por, Fecha, Hora, Hash)', detail: 'Garantiza trazabilidad, responsabilidad y admisibilidad legal.' },
+        { id: 's1', correctPos: 0, title: 'Capturar registros de CPU, caché y estado de tabla de ruteo/ARP inmediata', detail: 'Nivel más alto de volatilidad (cambia continuamente en milisegundos).' },
+        { id: 's5', correctPos: 4, title: 'Recolectar logs remotos, configuraciones de red y copias de respaldo externas', detail: 'Medios persistentes externos de baja volatilidad.' },
+        { id: 's3', correctPos: 2, title: 'Recolectar archivos temporales, memoria swap y estado de archivos abiertos', detail: 'Persistencia intermedia vinculada a la sesión en curso.' }
+      ];
+
+      var volState = {};
+      var currentOrder = [];
+      var orderValidated = false;
+
+      function cloneInitialOrder() {
+        var copy = [];
+        for (var i = 0; i < INITIAL_SEQUENCE.length; i++) {
+          copy.push(INITIAL_SEQUENCE[i]);
+        }
+        return copy;
+      }
+
+      function renderVolatilityClassifier() {
+        var container = document.getElementById('volatility-classifier');
+        container.innerHTML = '';
+        var correctCount = 0;
+
+        for (var i = 0; i < EVIDENCE_ITEMS.length; i++) {
+          (function (item) {
+            var chosen = volState[item.id] || null;
+            var isCorrect = chosen === item.answer;
+            if (isCorrect) correctCount++;
+
+            var card = document.createElement('div');
+            card.className = 'ctrl-item' + (chosen ? (isCorrect ? ' is-correct' : ' is-wrong') : '');
+
+            var head = document.createElement('div');
+            head.innerHTML =
+              '<div class="ctrl-title">' + item.name + '</div>' +
+              '<div class="ctrl-hint">' + item.desc + '</div>';
+            card.appendChild(head);
+
+            var group = document.createElement('div');
+            group.className = 'ctrl-btn-group-2';
+
+            var opts = [
+              { key: 'volatil', label: 'Dato Volátil' },
+              { key: 'novolatil', label: 'Dato No Volátil' }
+            ];
+
+            for (var o = 0; o < opts.length; o++) {
+              (function (opt) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ctrl-opt';
+                btn.textContent = opt.label;
+                if (chosen === opt.key) {
+                  btn.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+                }
+                btn.addEventListener('click', function () {
+                  volState[item.id] = opt.key;
+                  renderVolatilityClassifier();
+                });
+                group.appendChild(btn);
+              })(opts[o]);
+            }
+            card.appendChild(group);
+
+            var fb = document.createElement('div');
+            fb.className = 'ctrl-feedback' + (chosen ? (' show ' + (isCorrect ? 'ok' : 'err')) : '');
+            if (chosen) {
+              fb.innerHTML = (isCorrect ? '<strong>&#10004; Correcto:</strong> ' : '<strong>&#10006; Incorrecto:</strong> ') + item.reason;
+            }
+            card.appendChild(fb);
+
+            container.appendChild(card);
+          })(EVIDENCE_ITEMS[i]);
+        }
+
+        document.getElementById('vol-score-pill').innerHTML =
+          'Clasificadas: <strong>' + correctCount + ' / ' + EVIDENCE_ITEMS.length + '</strong>';
+      }
+
+      function renderOrderList() {
+        var list = document.getElementById('volatility-order-list');
+        list.innerHTML = '';
+
+        for (var i = 0; i < currentOrder.length; i++) {
+          (function (idx, step) {
+            var row = document.createElement('div');
+            var statusClass = '';
+            if (orderValidated) {
+              statusClass = (step.correctPos === idx) ? ' pos-ok' : ' pos-err';
+            }
+            row.className = 'order-row' + statusClass;
+
+            var left = document.createElement('div');
+            left.className = 'order-left';
+            left.innerHTML =
+              '<span class="order-badge">' + (idx + 1) + '</span>' +
+              '<div>' +
+                '<div style="font-size:0.88rem; font-weight:700; color:#ffffff;">' + step.title + '</div>' +
+                '<div style="font-size:0.8rem; color:var(--text-secondary);">' + step.detail + '</div>' +
+              '</div>';
+
+            var actions = document.createElement('div');
+            actions.className = 'order-actions';
+
+            var upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.className = 'btn btn-sm';
+            upBtn.innerHTML = '&uarr;';
+            upBtn.setAttribute('aria-label', 'Subir paso ' + (idx + 1));
+            upBtn.disabled = idx === 0;
+            upBtn.addEventListener('click', function () {
+              var tmp = currentOrder[idx - 1];
+              currentOrder[idx - 1] = currentOrder[idx];
+              currentOrder[idx] = tmp;
+              orderValidated = false;
+              document.getElementById('order-feedback-box').style.display = 'none';
+              renderOrderList();
+            });
+
+            var downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'btn btn-sm';
+            downBtn.innerHTML = '&darr;';
+            downBtn.setAttribute('aria-label', 'Bajar paso ' + (idx + 1));
+            downBtn.disabled = idx === currentOrder.length - 1;
+            downBtn.addEventListener('click', function () {
+              var tmp = currentOrder[idx + 1];
+              currentOrder[idx + 1] = currentOrder[idx];
+              currentOrder[idx] = tmp;
+              orderValidated = false;
+              document.getElementById('order-feedback-box').style.display = 'none';
+              renderOrderList();
+            });
+
+            actions.appendChild(upBtn);
+            actions.appendChild(downBtn);
+            row.appendChild(left);
+            row.appendChild(actions);
+            list.appendChild(row);
+          })(i, currentOrder[i]);
+        }
+      }
+
+      document.getElementById('btn-validate-order').addEventListener('click', function () {
+        orderValidated = true;
+        var hits = 0;
+        for (var i = 0; i < currentOrder.length; i++) {
+          if (currentOrder[i].correctPos === i) hits++;
+        }
+        renderOrderList();
+
+        var box = document.getElementById('order-feedback-box');
+        box.style.display = 'block';
+        if (hits === currentOrder.length) {
+          box.className = 'callout green';
+          box.innerHTML = '<strong>&#10004; Secuencia forense impecable (6/6):</strong> Respetaste el orden de volatilidad (CPU/caché &rarr; RAM/procesos/red &rarr; swap/temporales &rarr; imagen de disco + SHA-256 &rarr; logs remotos/backups) y cerraste con el registro formal de Cadena de Custodia.';
+        } else {
+          box.className = 'callout amber';
+          box.innerHTML = '<strong>Resultado parcial (' + hits + '/6 en posición correcta):</strong> Los pasos marcados en rojo deben reordenarse. Recuerda la regla de oro: adquiere primero lo más volátil (CPU/RAM) antes de tocar el disco o apagar el equipo, y registra la Cadena de Custodia al asegurar las pruebas.';
+        }
+      });
+
+      document.getElementById('btn-reset-21').addEventListener('click', function () {
+        volState = {};
+        currentOrder = cloneInitialOrder();
+        orderValidated = false;
+        document.getElementById('order-feedback-box').style.display = 'none';
+        renderVolatilityClassifier();
+        renderOrderList();
+      });
+
+      /* ===========================================================
+       * 3. MÓDULO 2.2: CONSOLA SIMULADA PCAP (tshark / tcpdump)
+       * =========================================================== */
+      var PCAP_COMMANDS = [
+        {
+          id: 'cmd1',
+          tool: 'tcpdump',
+          cmd: 'tcpdump -r incidente_red.pcap -n -c 10',
+          desc: 'Inspección inicial del tráfico capturado',
+          output:
+            '<span class="term-cmd-line">$ tcpdump -r incidente_red.pcap -n -c 10</span>\n' +
+            '<span class="term-muted">reading from file incidente_red.pcap, link-type EN10MB (Ethernet)</span>\n' +
+            '09:14:02.114 ARP, Request who-has 192.168.50.1 tell 192.168.50.24, length 28\n' +
+            '09:14:02.115 ARP, Reply 192.168.50.1 is-at 00:50:56:c0:00:08, length 46\n' +
+            '09:14:05.420 IP 192.168.50.24.51422 > 8.8.8.8.53: 4412+ A? cdn-updates-sync.xyz. (38)\n' +
+            '<span class="term-warn">09:14:05.451 IP 8.8.8.8.53 > 192.168.50.24.51422: 4412 1/0/0 A 185.220.101.47 (54)</span>\n' +
+            '<span class="term-alert">09:14:06.012 IP 192.168.50.24.52104 > 185.220.101.47.8080: Flags [S], seq 99210412</span>\n' +
+            '09:14:06.049 IP 185.220.101.47.8080 > 192.168.50.24.52104: Flags [S.], seq 33108201, ack 99210413\n' +
+            '09:14:06.050 IP 192.168.50.24.52104 > 185.220.101.47.8080: Flags [.], ack 1\n' +
+            '<span class="term-warn">09:14:09.882 IP 192.168.50.24 > 185.220.101.47: ICMP echo request, id 1337, seq 1, length 64</span>\n' +
+            '<span class="term-ok">[Pista] Se observa resolución DNS anómala, conexión HTTP en puerto no estándar 8080 y tráfico ICMP sospechoso.</span>'
+        },
+        {
+          id: 'cmd2',
+          tool: 'tshark',
+          cmd: 'tshark -r incidente_red.pcap -Y "dns"',
+          desc: 'Filtrar consultas y respuestas DNS (buscar dominio C2)',
+          output:
+            '<span class="term-cmd-line">$ tshark -r incidente_red.pcap -Y "dns"</span>\n' +
+            '  5  3.306  192.168.50.24 -> 8.8.8.8       DNS  Standard query 0x113c A portal.tiburonsinc.cl\n' +
+            '  6  3.332  8.8.8.8       -> 192.168.50.24 DNS  Standard query response A 200.54.12.18\n' +
+            '<span class="term-warn"> 11  5.420  192.168.50.24 -> 8.8.8.8       DNS  Standard query 0x113d A cdn-updates-sync.xyz</span>\n' +
+            '<span class="term-alert"> 12  5.451  8.8.8.8       -> 192.168.50.24 DNS  Standard query response A 185.220.101.47</span>\n\n' +
+            '<span class="term-ok">[Hallazgo DNS] El host 192.168.50.24 resolvió el dominio malicioso "cdn-updates-sync.xyz" -> IP C2: 185.220.101.47</span>'
+        },
+        {
+          id: 'cmd3',
+          tool: 'tshark',
+          cmd: 'tshark -r incidente_red.pcap -Y "icmp" -T fields -e ip.src -e ip.dst -e ip.ttl -e data.text',
+          desc: 'Inspeccionar campo data en paquetes ICMP (exfiltración)',
+          output:
+            '<span class="term-cmd-line">$ tshark -r incidente_red.pcap -Y "icmp" -T fields -e ip.src -e ip.dst -e ip.ttl -e data.text</span>\n' +
+            '192.168.50.24   1.1.1.1          128   abcdefghijklmnopqrstuvwabcdefghi\n' +
+            '1.1.1.1         192.168.50.24     56   abcdefghijklmnopqrstuvwabcdefghi\n' +
+            '<span class="term-alert">192.168.50.24   185.220.101.47   128   EXFIL_CLIENTES_2024_OK</span>\n' +
+            '185.220.101.47  192.168.50.24     52   ACK_RECV_C2\n\n' +
+            '<span class="term-ok">[Hallazgo ICMP] Canal encubierto confirmado: el campo data transporta la cadena "EXFIL_CLIENTES_2024_OK" hacia 185.220.101.47.</span>'
+        },
+        {
+          id: 'cmd4',
+          tool: 'tshark',
+          cmd: 'tshark -r incidente_red.pcap -Y "http.request || http.response"',
+          desc: 'Rastrear solicitudes y descargas HTTP en puerto 8080',
+          output:
+            '<span class="term-cmd-line">$ tshark -r incidente_red.pcap -Y "http.request || http.response"</span>\n' +
+            '<span class="term-warn"> 18  6.105  192.168.50.24 -> 185.220.101.47 HTTP GET /stage2/update_patch.exe HTTP/1.1</span>\n' +
+            '            User-Agent: Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)\n' +
+            '<span class="term-alert"> 24  6.418  185.220.101.47 -> 192.168.50.24 HTTP HTTP/1.1 200 OK (application/octet-stream) [49,152 bytes]</span>\n' +
+            '            Magic Header detectado en cuerpo: 4d 5a 90 00 (MZ - Portable Executable)\n\n' +
+            '<span class="term-ok">[Hallazgo HTTP] User-Agent obsoleto sospechoso y descarga directa de ejecutable PE "update_patch.exe" desde el servidor C2.</span>'
+        },
+        {
+          id: 'cmd5',
+          tool: 'tshark',
+          cmd: 'tshark -r incidente_red.pcap --export-objects http,./extraidos && sha256sum ./extraidos/*',
+          desc: 'Exportar objetos HTTP y calcular hash SHA-256 del payload',
+          output:
+            '<span class="term-cmd-line">$ tshark -r incidente_red.pcap --export-objects http,./extraidos &amp;&amp; sha256sum ./extraidos/*</span>\n' +
+            '<span class="term-muted">Exportando objetos HTTP a ./extraidos/... 1 archivo recuperado.</span>\n' +
+            '<span class="term-alert">e3b0c44298fc1c149afbf4c8996fb924a7f2b1c9d0e8f4a2  ./extraidos/update_patch.exe</span>\n\n' +
+            '<span class="term-ok">[Artefacto preservado] Hash SHA-256 listo para verificación en VirusTotal / Tria.ge y bloqueo en EDR.</span>'
+        },
+        {
+          id: 'cmd6',
+          tool: 'tcpdump',
+          cmd: 'tcpdump -r incidente_red.pcap "tcp[tcpflags] & (tcp-syn) != 0" -tttt -n',
+          desc: 'Auditar inicios de sesión TCP (flags SYN) y puertos destino',
+          output:
+            '<span class="term-cmd-line">$ tcpdump -r incidente_red.pcap "tcp[tcpflags] &amp; (tcp-syn) != 0" -tttt -n</span>\n' +
+            '2024-08-19 09:14:03.210 IP 192.168.50.24.51900 > 200.54.12.18.443: Flags [S], win 64240\n' +
+            '2024-08-19 09:14:03.241 IP 200.54.12.18.443 > 192.168.50.24.51900: Flags [S.], win 65160\n' +
+            '<span class="term-alert">2024-08-19 09:14:06.012 IP 192.168.50.24.52104 > 185.220.101.47.8080: Flags [S], win 64240</span>\n' +
+            '<span class="term-warn">2024-08-19 09:14:06.049 IP 185.220.101.47.8080 > 192.168.50.24.52104: Flags [S.], win 29200</span>\n\n' +
+            '<span class="term-ok">[Handshake TCP] Conexión completada hacia puerto no estándar 8080 en 185.220.101.47 (posible C2 HTTP).</span>'
+        }
+      ];
+
+      var pcapExecuted = {};
+      var activePcapCmd = null;
+
+      function renderPcapConsole() {
+        var grid = document.getElementById('pcap-commands-grid');
+        grid.innerHTML = '';
+
+        for (var i = 0; i < PCAP_COMMANDS.length; i++) {
+          (function (item) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cmd-chip-btn' + (activePcapCmd === item.id ? ' active-cmd' : '');
+            var doneMark = pcapExecuted[item.id] ? ' <span style="color:#4ade80;">&#10004;</span>' : '';
+            btn.innerHTML =
+              '<span class="cmd-desc"><strong>' + item.desc + '</strong>' + doneMark + '</span>' +
+              '<span class="cmd-code">$ ' + item.cmd + '</span>';
+            btn.addEventListener('click', function () {
+              pcapExecuted[item.id] = true;
+              activePcapCmd = item.id;
+              renderPcapConsole();
+              document.getElementById('pcap-terminal-output').innerHTML = item.output;
+              document.getElementById('pcap-active-tool').textContent = 'Herramienta activa: ' + item.tool + ' · incidente_red.pcap';
+            });
+            grid.appendChild(btn);
+          })(PCAP_COMMANDS[i]);
+        }
+
+        var count = Object.keys(pcapExecuted).length;
+        document.getElementById('pcap-clues-pill').innerHTML =
+          'Comandos ejecutados: <strong>' + count + ' / ' + PCAP_COMMANDS.length + '</strong>';
+      }
+
+      function resetPcapConsole() {
+        pcapExecuted = {};
+        activePcapCmd = null;
+        document.getElementById('pcap-terminal-output').innerHTML =
+          '<span class="term-muted"># Consola DFIR lista. Selecciona un comando de tshark o tcpdump arriba para inspeccionar incidente_red.pcap.\n# Objetivo: identificar la IP del servidor C2, el dato exfiltrado por ICMP y el hash SHA-256 del payload HTTP.</span>';
+        document.getElementById('pcap-active-tool').textContent = 'Archivo cargado: incidente_red.pcap (48 paquetes)';
+        document.getElementById('pcap-ans-c2').value = '';
+        document.getElementById('pcap-ans-exfil').value = '';
+        document.getElementById('pcap-ans-hash').value = '';
+        document.getElementById('pcap-verify-msg').textContent = '';
+        renderPcapConsole();
+      }
+
+      document.getElementById('btn-reset-pcap').addEventListener('click', resetPcapConsole);
+
+      document.getElementById('btn-verify-pcap').addEventListener('click', function () {
+        var c2 = document.getElementById('pcap-ans-c2').value;
+        var exfil = document.getElementById('pcap-ans-exfil').value;
+        var hash = document.getElementById('pcap-ans-hash').value;
+        var msg = document.getElementById('pcap-verify-msg');
+
+        var okCount = 0;
+        if (c2 === '185.220.101.47') okCount++;
+        if (exfil === 'icmp_data') okCount++;
+        if (hash === 'e3b0c44298fc1c149afbf4c8996fb924a7f2b1c9d0e8f4a2') okCount++;
+
+        if (okCount === 3) {
+          msg.style.color = '#4ade80';
+          msg.textContent = '✓ ¡Excelente! Identificaste los 3 IoCs críticos (C2, exfiltración ICMP y hash SHA-256 del payload).';
+        } else {
+          msg.style.color = '#fbbf24';
+          msg.textContent = 'Aciertos: ' + okCount + '/3. Ejecuta los filtros de DNS, ICMP y exportación de objetos HTTP en la consola para confirmar los datos.';
+        }
+      });
+
+      /* ===========================================================
+       * 4. MÓDULO 2.3: AUDITORÍA DE VM Y VISOR DE MALWARE
+       * =========================================================== */
+      var VM_RULES = [
+        {
+          id: 'vm1',
+          title: 'Adaptador de Red (NIC)',
+          desc: 'Evita que el malware se propague hacia la red corporativa o Internet real.',
+          options: [
+            { val: 'bridge', label: 'Modo Puente (Bridge) - Red LAN real' },
+            { val: 'hostonly', label: 'Host-Only / Red Interna aislada' }
+          ],
+          initial: 'bridge',
+          safeVal: 'hostonly'
+        },
+        {
+          id: 'vm2',
+          title: 'Carpetas Compartidas (Shared Folders)',
+          desc: 'Previene que un ransomware cifre archivos del equipo anfitrión.',
+          options: [
+            { val: 'enabled', label: 'Habilitadas (acceso al host)' },
+            { val: 'disabled', label: 'Deshabilitadas completamente' }
+          ],
+          initial: 'enabled',
+          safeVal: 'disabled'
+        },
+        {
+          id: 'vm3',
+          title: 'Portapapeles y Arrastrar/Soltar (Guest Isolation)',
+          desc: 'Reduce vectores de escape entre sistema invitado y anfitrión.',
+          options: [
+            { val: 'bidir', label: 'Bidireccional habilitado' },
+            { val: 'disabled', label: 'Deshabilitado (aislamiento de invitado)' }
+          ],
+          initial: 'bidir',
+          safeVal: 'disabled'
+        },
+        {
+          id: 'vm4',
+          title: 'Instantánea Limpia (Snapshot)',
+          desc: 'Permite revertir la VM a un estado limpio en segundos tras detonar.',
+          options: [
+            { val: 'none', label: 'Sin snapshot previo' },
+            { val: 'created', label: 'Snapshot "Estado_Limpio" creado' }
+          ],
+          initial: 'none',
+          safeVal: 'created'
+        },
+        {
+          id: 'vm5',
+          title: 'Firewall y Separación de Producción',
+          desc: 'Aísla físicamente o por segmento el laboratorio respecto a producción.',
+          options: [
+            { val: 'prod', label: 'Conectado a VLAN de producción' },
+            { val: 'isolated', label: 'Laboratorio dedicado y separado por firewall' }
+          ],
+          initial: 'isolated',
+          safeVal: 'isolated'
+        },
+        {
+          id: 'vm6',
+          title: 'Herramientas de Monitoreo en VM',
+          desc: 'Permite capturar procesos, red y cambios de registro al ejecutar.',
+          options: [
+            { val: 'missing', label: 'Sin herramientas de análisis instaladas' },
+            { val: 'ready', label: 'Process Monitor / Wireshark / xxd listos' }
+          ],
+          initial: 'ready',
+          safeVal: 'ready'
+        }
+      ];
+
+      var vmState = {};
+      var vmAudited = false;
+      var activeMalwareView = 'static';
+
+      function initVmState() {
+        vmState = {};
+        for (var i = 0; i < VM_RULES.length; i++) {
+          vmState[VM_RULES[i].id] = VM_RULES[i].initial;
+        }
+        vmAudited = false;
+      }
+
+      function renderVmAudit() {
+        var grid = document.getElementById('vm-audit-grid');
+        grid.innerHTML = '';
+
+        var safeCount = 0;
+
+        for (var i = 0; i < VM_RULES.length; i++) {
+          (function (rule) {
+            var val = vmState[rule.id];
+            var isSafe = val === rule.safeVal;
+            if (isSafe) safeCount++;
+
+            var card = document.createElement('div');
+            card.className = 'vm-rule-card' + (vmAudited ? (isSafe ? ' safe' : ' unsafe') : '');
+
+            var title = document.createElement('div');
+            title.innerHTML =
+              '<div style="font-weight:700; font-size:0.89rem; color:#ffffff;">' + rule.title + '</div>' +
+              '<div style="font-size:0.79rem; color:var(--text-secondary);">' + rule.desc + '</div>';
+            card.appendChild(title);
+
+            var sel = document.createElement('select');
+            sel.className = 'form-control';
+            for (var o = 0; o < rule.options.length; o++) {
+              var optEl = document.createElement('option');
+              optEl.value = rule.options[o].val;
+              optEl.textContent = rule.options[o].label;
+              if (val === rule.options[o].val) optEl.selected = true;
+              sel.appendChild(optEl);
+            }
+            sel.addEventListener('change', function () {
+              vmState[rule.id] = this.value;
+              vmAudited = false;
+              document.getElementById('vm-audit-feedback').textContent = '';
+              renderVmAudit();
+            });
+            card.appendChild(sel);
+
+            grid.appendChild(card);
+          })(VM_RULES[i]);
+        }
+
+        var pill = document.getElementById('vm-status-pill');
+        if (safeCount === VM_RULES.length) {
+          pill.innerHTML = 'Estado VM: <strong style="color:var(--success);">AISLADO (' + safeCount + '/6)</strong>';
+        } else {
+          pill.innerHTML = 'Estado VM: <strong style="color:var(--danger);">RIESGO (' + safeCount + '/6 seguros)</strong>';
+        }
+      }
+
+      document.getElementById('btn-audit-vm').addEventListener('click', function () {
+        vmAudited = true;
+        var issues = [];
+        for (var i = 0; i < VM_RULES.length; i++) {
+          if (vmState[VM_RULES[i].id] !== VM_RULES[i].safeVal) {
+            issues.push(VM_RULES[i].title);
+          }
+        }
+        renderVmAudit();
+
+        var fb = document.getElementById('vm-audit-feedback');
+        if (issues.length === 0) {
+          fb.style.color = '#4ade80';
+          fb.textContent = '✓ Auditoría aprobada: banco de pruebas 100% aislado. Detonación autorizada.';
+        } else {
+          fb.style.color = '#f87171';
+          fb.textContent = '✖ Detonación bloqueada. Corrige primero: ' + issues.join(', ') + '.';
+        }
+      });
+
+      document.getElementById('btn-reset-vm').addEventListener('click', function () {
+        initVmState();
+        document.getElementById('vm-audit-feedback').textContent = '';
+        renderVmAudit();
+      });
+
+      function renderMalwareReport() {
+        var view = document.getElementById('malware-report-view');
+        var tabBtns = document.querySelectorAll('#malware-report-tabs button');
+        for (var i = 0; i < tabBtns.length; i++) {
+          var active = tabBtns[i].getAttribute('data-mview') === activeMalwareView;
+          tabBtns[i].classList.toggle('btn-active-filter', active);
+        }
+
+        if (activeMalwareView === 'static') {
+          view.innerHTML =
+            '<h4>Análisis Estático Local · Muestra: <code>7-zipPE.exe</code> (Kali Linux)</h4>' +
+            '<pre class="terminal-output" style="background:#060a14; border:1px solid var(--border); border-radius:6px; margin-top:8px;">' +
+              '<span class="term-cmd-line">$ file 7-zipPE.exe</span>\n' +
+              '7-zipPE.exe: <span class="term-warn">PE32 executable (GUI) Intel 80386, for MS Windows</span>\n\n' +
+              '<span class="term-cmd-line">$ xxd 7-zipPE.exe | head -n 3</span>\n' +
+              '00000000: <span class="term-alert">4d5a</span> 9000 0300 0000 0400 0000 ffff 0000  <span class="term-alert">MZ</span>..............\n' +
+              '00000010: b800 0000 0000 0000 4000 0000 0000 0000  ........@.......\n' +
+              '00000040: 5468 6973 2070 726f 6772 616d 2063 616e  This program can\n\n' +
+              '<span class="term-cmd-line">$ md5sum 7-zipPE.exe &amp;&amp; sha1sum 7-zipPE.exe &amp;&amp; sha256sum 7-zipPE.exe</span>\n' +
+              'MD5:    <span class="term-ok">8a4f2c91b03e77d19e5c24f881a0b312</span>\n' +
+              'SHA1:   <span class="term-ok">4c91e7a2b5d0f3189a77c64b019e22d1883f9c01</span>\n' +
+              'SHA256: <span class="term-ok">e3b0c44298fc1c149afbf4c8996fb924a7f2b1c9d0e8f4a2117bc88d0a441e90</span>' +
+            '</pre>' +
+            '<div class="callout cyan"><strong>Interpretación:</strong> Los bytes iniciales <code>4D 5A</code> (ASCII <strong>MZ</strong>) confirman que se trata de un archivo <strong>Portable Executable (PE)</strong> de Windows, incluso si su extensión hubiese sido renombrada.</div>';
+        } else if (activeMalwareView === 'pe') {
+          view.innerHTML =
+            '<h4>Inspección de Secciones PE y Señales de Ofuscación / Empaquetado</h4>' +
+            '<div class="table-wrap" style="margin-top:8px;">' +
+              '<table>' +
+                '<thead><tr><th>Sección</th><th>Tamaño Virtual</th><th>Entropía</th><th>Observación Forense</th></tr></thead>' +
+                '<tbody>' +
+                  '<tr><td><code>.text</code></td><td>48,128 B</td><td><span class="mini-pill red">7.62 (Alta)</span></td><td>Entropía elevada indica probable uso de <strong>Packer / Crypter</strong> para evadir firmas antivirus.</td></tr>' +
+                  '<tr><td><code>.rdata</code></td><td>12,288 B</td><td><span class="mini-pill amber">5.14</span></td><td>Importa APIs sospechosas: <code>VirtualAlloc</code>, <code>WriteProcessMemory</code>, <code>CreateRemoteThread</code> (indicador de <strong>Injector</strong>).</td></tr>' +
+                  '<tr><td><code>.data</code></td><td>4,096 B</td><td><span class="mini-pill">3.80</span></td><td>Variables globales con cadenas ofuscadas de configuración C2.</td></tr>' +
+                  '<tr><td><code>.rsrc</code></td><td>24,576 B</td><td><span class="mini-pill amber">6.95</span></td><td>Contiene ícono clonado de 7-Zip para ingeniería social y payload secundario embebido.</td></tr>' +
+                '</tbody>' +
+              '</table>' +
+            '</div>';
+        } else {
+          view.innerHTML =
+            '<h4>Resultados CTI y Detonación Dinámica (VirusTotal · Any.Run · Tria.ge)</h4>' +
+            '<div class="grid-3" style="margin-top:8px;">' +
+              '<div class="subcard subcard-danger">' +
+                '<h4>VirusTotal (CTI)</h4>' +
+                '<p><strong style="color:#f87171;">54 / 72 motores maliciosos</strong></p>' +
+                '<p>Clasificación: <code>Trojan.Dropper / RAT</code>. Múltiples feeds coinciden con el hash SHA-256 extraído.</p>' +
+              '</div>' +
+              '<div class="subcard subcard-warning">' +
+                '<h4>Any.Run / Tria.ge (Win7 Sandbox)</h4>' +
+                '<p>Al ejecutarse crea proceso hijo <code>powershell.exe -enc ...</code>, añade persistencia en clave <code>HKCU\\...\\Run</code> y suelta archivo en <code>%APPDATA%</code>.</p>' +
+              '</div>' +
+              '<div class="subcard subcard-accent">' +
+                '<h4>Actividad de Red y Mitigación</h4>' +
+                '<p>Contacta a <code>185.220.101.47:8080</code>. Acción recomendada: bloquear hash en EDR, bloquear IP/dominio en firewall/DNS y crear regla de detección en SIEM.</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="callout amber"><strong>Buenas prácticas CTI:</strong> Nunca subas documentos con datos confidenciales o personales a sandboxes gratuitos públicos como Any.Run; utiliza primero la búsqueda por hash SHA-256.</div>';
+        }
+      }
+
+      var mTabs = document.querySelectorAll('#malware-report-tabs button');
+      for (var mt = 0; mt < mTabs.length; mt++) {
+        mTabs[mt].addEventListener('click', function () {
+          activeMalwareView = this.getAttribute('data-mview');
+          renderMalwareReport();
+        });
+      }
+
+      /* ===========================================================
+       * 5. MÓDULO 2.4: BUSCADOR / CONSTRUCTOR DFIR (WIN & LINUX)
+       * =========================================================== */
+      var DFIR_CASES = [
+        {
+          id: 'd1',
+          os: 'windows',
+          cat: 'persistencia',
+          title: 'Detectar persistencia por nuevo servicio (Event ID 4697)',
+          question: 'Pregunta clave 3: ¿Hay persistencia?',
+          cmd: 'Get-EventLog -LogName Security -InstanceId 4697 | Select-Object -First 5 TimeGenerated, Message',
+          gui: 'Visor de Eventos (Security -> Filtrar 4697 / System -> 7045) + Sysinternals Autoruns (pestaña Services)',
+          sample:
+            'TimeGenerated       : 19/08/2024 03:18:42\n' +
+            'EventID             : 4697 (Se instaló un servicio en el sistema)\n' +
+            'Service Name        : ChromeUpdateSvc_x64  [¡Nombre camuflado!]\n' +
+            'Service File Name   : C:\\Users\\Public\\svchost_upd.exe\n' +
+            'Service Start Type  : Auto Start (Persistencia tras reinicio)',
+          action: 'Detener el servicio, preservar hash del binario, eliminar el servicio malicioso y auditar la cuenta que lo creó.'
+        },
+        {
+          id: 'd2',
+          os: 'windows',
+          cat: 'malware',
+          title: 'Detectar proceso hijo anómalo (excel.exe -> powershell.exe)',
+          question: 'Pregunta clave 1: ¿Existe malware activo?',
+          cmd: 'Get-Process | Select-Object Name, Id, Path, StartTime | Sort-Object StartTime -Descending',
+          gui: 'Process Explorer (ver árbol padre-hijo + envío de hash a VirusTotal) · Process Hacker · CMD: tasklist',
+          sample:
+            'PID 4120  EXCEL.EXE       (C:\\Program Files\\Microsoft Office\\EXCEL.EXE)\n' +
+            '  └─ PID 6844  powershell.exe -NoP -W Hidden -Enc JABjAD0A...  [¡ANÓMALO!]\n' +
+            '     └─ PID 7012  rundll32.exe C:\\Temp\\payload.dll,Entry',
+          action: 'Aislar el endpoint vía EDR, capturar memoria/evidencia del proceso, terminar procesos maliciosos y analizar el archivo Excel origen.'
+        },
+        {
+          id: 'd3',
+          os: 'windows',
+          cat: 'red',
+          title: 'Auditar conexiones TCP activas y puertos en escucha',
+          question: 'Pregunta clave 2: ¿Hay comunicaciones sospechosas?',
+          cmd: 'Get-NetTCPConnection -State Established,Listen | Select-Object LocalAddress, LocalPort, RemoteAddress, RemotePort, State, OwningProcess',
+          gui: 'Sysinternals TCPView (TCP y UDP v4 en vivo) · CMD: netstat -an',
+          sample:
+            'LocalAddress   LocalPort  RemoteAddress    RemotePort  State        OwningProcess\n' +
+            '192.168.50.24  52104      185.220.101.47   8080        Established  6844  [¡C2!]\n' +
+            '0.0.0.0        4444       0.0.0.0          0           Listen       7012  [¡Backdoor!]',
+          action: 'Correlacionar el OwningProcess (PID) con Get-Process, bloquear 185.220.101.47 en firewall y aislar el host.'
+        },
+        {
+          id: 'd4',
+          os: 'windows',
+          cat: 'logs',
+          title: 'Inspeccionar inicios de sesión y arranque (4624, 4625, 4608)',
+          question: 'Auditoría de accesos y línea de tiempo (EP2 Ítem 4)',
+          cmd: 'Get-EventLog -LogName Security -InstanceId 4624,4625,4608 | Select-Object -First 10 TimeGenerated, InstanceId, Message',
+          gui: 'Visor de Eventos + FullEventLogView + LastActivityView · Sysinternals: sigcheck.exe -h -vt -u',
+          sample:
+            '[4608] 02:55:01  Windows se está iniciando (auditoría de seguridad activada)\n' +
+            '[4625] 03:11:14  Error de inicio de sesión (14 intentos fallidos - usuario: admin_srv)\n' +
+            '[4624] 03:12:02  Inicio de sesión correcto (Logon Type 10 - RDP desde 10.0.4.99)',
+          action: 'Confirmar si el acceso RDP fue legítimo; deshabilitar cuenta comprometida, rotar credenciales y restringir RDP.'
+        },
+        {
+          id: 'd5',
+          os: 'windows',
+          cat: 'persistencia',
+          title: 'Revisar cuentas locales, tareas programadas y usuarios agregados',
+          question: 'Pregunta clave 3: ¿Cuentas ocultas o tareas programadas?',
+          cmd: 'Get-LocalUser; Get-EventLog -LogName Security -InstanceId 4720,4732 | Select-Object -First 5',
+          gui: 'Autoruns (pestaña Scheduled Tasks / Logon) · lusrmgr.msc · CMD: net user / net localgroup',
+          sample:
+            'Name           Enabled  Description\n' +
+            'Administrator  True     Built-in account\n' +
+            'svc_backup01   True     [¡Creada hoy - Event ID 4720 + agregada a Administrators (4732)!]',
+          action: 'Deshabilitar y eliminar la cuenta no autorizada, revisar Autoruns para tareas programadas asociadas.'
+        },
+        {
+          id: 'd6',
+          os: 'linux',
+          cat: 'persistencia',
+          title: 'Detectar cuentas anómalas en /etc/passwd, /etc/sudoers y auth.log',
+          question: 'Pregunta clave 3: ¿Persistencia por cuentas en Linux?',
+          cmd: 'cat /etc/passwd && grep -i "NOPASSWD" /etc/sudoers && tail -n 20 /var/log/auth.log',
+          gui: 'CLI nativa Linux (evitar instalar herramientas nuevas para preservar integridad)',
+          sample:
+            'www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\n' +
+            'sysmaint:x:0:0:Backdoor:/root:/bin/bash   [¡ALERTA: UID 0 = privilegios root!]\n' +
+            '/etc/sudoers: sysmaint ALL=(ALL) NOPASSWD: ALL',
+          action: 'Erradicar cuenta con "userdel -r sysmaint", retirar del grupo con "gpasswd -d" y revocar línea en /etc/sudoers.'
+        },
+        {
+          id: 'd7',
+          os: 'linux',
+          cat: 'malware',
+          title: 'Analizar procesos activos, estados (R/S/T/Z) y terminar malware',
+          question: 'Pregunta clave 1: ¿Procesos maliciosos o zombies en Linux?',
+          cmd: 'ps auxf && service --status-all',
+          gui: 'Árbol de procesos desde init · Erradicación: kill -9 <PID> (SIGKILL)',
+          sample:
+            'USER      PID  STAT  COMMAND\n' +
+            'www-data 2190  S     /usr/sbin/apache2 -k start\n' +
+            'www-data 2411  R      \\_ /tmp/.kworker_x64 --c2 185.220.101.47  [¡En ejecución!]\n' +
+            'root     2455  Z     [sh] <defunct>  [Estado Zombie: task_struct pendiente]',
+          action: 'Terminar proceso malicioso con "kill -9 2411", inspeccionar ~/.bash_history y eliminar binario de /tmp.'
+        },
+        {
+          id: 'd8',
+          os: 'linux',
+          cat: 'logs',
+          title: 'Verificar envenenamiento DNS (/etc/hosts), SSH fallido y puertos',
+          question: 'Pregunta clave 2: ¿DNS alterado, fuerza bruta o puertos abiertos?',
+          cmd: 'cat /etc/hosts && grep "Failed password" /var/log/auth.log | tail -n 5 && ss -tulpn',
+          gui: 'Comandos complementarios: last · journalctl _SYSTEMD_UNIT=ssh.service | egrep "Failed|Failure"',
+          sample:
+            '# /etc/hosts\n' +
+            '127.0.0.1       localhost\n' +
+            '185.220.101.47  banco.empresa.cl  [¡ALERTA: Resolución DNS envenenada!]\n' +
+            'tcp LISTEN 0 128 0.0.0.0:4444 0.0.0.0:* users:(("nc",pid=2411,fd=3))',
+          action: 'Restaurar /etc/hosts limpio, bloquear IP atacante en firewall, cerrar listener PID 2411 y revisar accesos con "last".'
+        }
+      ];
+
+      var dfirOs = 'all';
+      var dfirCat = 'all';
+      var dfirQuery = '';
+      var activeDfirId = 'd1';
+
+      function getFilteredDfir() {
+        var q = dfirQuery.toLowerCase().trim();
+        var result = [];
+        for (var i = 0; i < DFIR_CASES.length; i++) {
+          var c = DFIR_CASES[i];
+          var matchOs = (dfirOs === 'all' || c.os === dfirOs);
+          var matchCat = (dfirCat === 'all' || c.cat === dfirCat);
+          var hay = (c.title + ' ' + c.cmd + ' ' + c.gui + ' ' + c.sample + ' ' + c.question).toLowerCase();
+          var matchQ = (!q || hay.indexOf(q) !== -1);
+          if (matchOs && matchCat && matchQ) {
+            result.push(c);
+          }
+        }
+        return result;
+      }
+
+      function renderDfirExplorer() {
+        var list = document.getElementById('dfir-cases-list');
+        var detail = document.getElementById('dfir-detail-panel');
+        var items = getFilteredDfir();
+
+        document.getElementById('dfir-count-pill').innerHTML =
+          'Casos visibles: <strong>' + items.length + ' / ' + DFIR_CASES.length + '</strong>';
+
+        list.innerHTML = '';
+
+        if (items.length === 0) {
+          list.innerHTML = '<div class="callout amber" style="margin-top:0;">No hay comandos que coincidan con el filtro actual. Prueba limpiar la búsqueda.</div>';
+          detail.innerHTML = '<p style="color:var(--text-secondary);">Selecciona otro filtro o término de búsqueda para inspeccionar un caso DFIR.</p>';
+          return;
+        }
+
+        var foundActive = false;
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].id === activeDfirId) foundActive = true;
+        }
+        if (!foundActive) activeDfirId = items[0].id;
+
+        var selectedItem = items[0];
+
+        for (var k = 0; k < items.length; k++) {
+          (function (item) {
+            if (item.id === activeDfirId) selectedItem = item;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'dfir-card-item' + (item.id === activeDfirId ? ' active' : '');
+            var osPill = item.os === 'windows'
+              ? '<span class="mini-pill cyan">Windows</span>'
+              : '<span class="mini-pill green">Linux</span>';
+            btn.innerHTML =
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">' +
+                osPill +
+                '<span style="font-size:0.74rem; color:var(--text-muted); font-family:var(--font-mono);">' + item.cat.toUpperCase() + '</span>' +
+              '</div>' +
+              '<div style="font-weight:700; font-size:0.88rem; color:#ffffff;">' + item.title + '</div>' +
+              '<div style="font-size:0.78rem; color:var(--text-secondary); margin-top:2px;">' + item.question + '</div>';
+
+            btn.addEventListener('click', function () {
+              activeDfirId = item.id;
+              renderDfirExplorer();
+            });
+            list.appendChild(btn);
+          })(items[k]);
+        }
+
+        detail.innerHTML =
+          '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
+            '<h4 style="margin:0; font-size:1rem; color:#ffffff;">' + selectedItem.title + '</h4>' +
+            '<span class="mini-pill ' + (selectedItem.os === 'windows' ? 'cyan' : 'green') + '">' + selectedItem.os.toUpperCase() + '</span>' +
+          '</div>' +
+          '<div style="font-size:0.83rem; color:var(--accent); margin-bottom:8px;">' + selectedItem.question + '</div>' +
+          '<div style="font-size:0.79rem; color:var(--text-secondary);"><strong>Comando DFIR listo para ejecutar:</strong></div>' +
+          '<div class="copy-cmd-block">' +
+            '<span id="dfir-cmd-text"></span>' +
+            '<button type="button" class="btn btn-sm" id="btn-copy-dfir-cmd">Copiar</button>' +
+          '</div>' +
+          '<div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:10px;"><strong>Herramienta GUI / Complementaria:</strong> ' + selectedItem.gui + '</div>' +
+          '<div style="font-size:0.79rem; color:var(--text-secondary); margin-bottom:4px;"><strong>Salida simulada (IoCs resaltados):</strong></div>' +
+          '<pre class="terminal-output" style="background:#060a14; border:1px solid var(--border); border-radius:6px; max-height:190px;" id="dfir-sample-out"></pre>' +
+          '<div class="callout green" style="margin-top:10px;"><strong>Contención / Erradicación recomendada:</strong> ' + selectedItem.action + '</div>';
+
+        document.getElementById('dfir-cmd-text').textContent = selectedItem.cmd;
+        document.getElementById('dfir-sample-out').textContent = selectedItem.sample;
+
+        document.getElementById('btn-copy-dfir-cmd').addEventListener('click', function () {
+          var self = this;
+          copyTextSafe(selectedItem.cmd, function (ok) {
+            self.textContent = ok ? '✓ Copiado' : 'Seleccionar';
+            setTimeout(function () { self.textContent = 'Copiar'; }, 2000);
+          });
+        });
+      }
+
+      document.getElementById('dfir-search-input').addEventListener('input', function () {
+        dfirQuery = this.value;
+        renderDfirExplorer();
+      });
+
+      var osBtns = document.querySelectorAll('#dfir-os-filters button');
+      for (var ob = 0; ob < osBtns.length; ob++) {
+        osBtns[ob].addEventListener('click', function () {
+          dfirOs = this.getAttribute('data-os');
+          for (var x = 0; x < osBtns.length; x++) {
+            osBtns[x].classList.toggle('btn-active-filter', osBtns[x] === this);
+          }
+          renderDfirExplorer();
+        });
+      }
+
+      var catBtns = document.querySelectorAll('#dfir-cat-filters button');
+      for (var cb = 0; cb < catBtns.length; cb++) {
+        catBtns[cb].addEventListener('click', function () {
+          dfirCat = this.getAttribute('data-cat');
+          for (var y = 0; y < catBtns.length; y++) {
+            catBtns[y].classList.toggle('btn-active-filter', catBtns[y] === this);
+          }
+          renderDfirExplorer();
+        });
+      }
+
+      /* ===========================================================
+       * 6. MÓDULO 5: AUTOEVALUACIÓN EP2 (10 PREGUNTAS + COPIADO)
+       * =========================================================== */
+      var EP2_QUIZ = [
+        {
+          id: 1,
+          il: 'IL2.1',
+          topic: 'Orden de Volatilidad',
+          question: 'Ante un servidor Windows encendido con indicios de compromiso activo, ¿qué evidencia debe adquirirse PRIMERO según el orden de volatilidad antes de apagar el equipo?',
+          options: [
+            'Los respaldos en disco externo desconectados de la red.',
+            'La memoria RAM, procesos en ejecución, usuarios activos y conexiones de red.',
+            'Los archivos PDF almacenados en la partición de documentos.',
+            'El historial de compras de licencias de software.'
+          ],
+          correct: 1,
+          explanation: 'Los datos volátiles (RAM, procesos, sockets abiertos y caché) requieren suministro eléctrico constante y desaparecen al apagar el dispositivo.'
+        },
+        {
+          id: 2,
+          il: 'IL2.1',
+          topic: 'Cadena de Custodia',
+          question: '¿Cuál práctica es OBLIGATORIA para mantener la integridad forense y admisibilidad legal de un disco sospechoso?',
+          options: [
+            'Analizar directamente el disco original para ahorrar espacio de almacenamiento.',
+            'Formatear los sectores no asignados para evitar ruido durante el examen.',
+            'Calcular el hash (ej. SHA-256) del original, crear una copia bit a bit, verificar que el hash coincida y trabajar solo sobre la copia.',
+            'Cambiar el nombre de los archivos sospechosos antes de registrar la cadena de custodia.'
+          ],
+          correct: 2,
+          explanation: 'Nunca se trabaja sobre la evidencia original; el hash criptográfico y la imagen bit a bit prueban que la copia es idéntica y preservan la Regla de la Mejor Evidencia.'
+        },
+        {
+          id: 3,
+          il: 'IL2.1',
+          topic: 'Herramientas Kali · Act 2.1.2',
+          question: 'En una investigación en Kali Linux sospechas que una fotografía JPG contiene un texto oculto mediante esteganografía y metadatos GPS. ¿Qué combinación de herramientas es la adecuada?',
+          options: [
+            'TCPView y Autoruns.',
+            'exiftool (metadatos) junto con steghide / stegcracker (extracción esteganográfica).',
+            'ipconfig /renew y net localgroup.',
+            'userdel y gpasswd.'
+          ],
+          correct: 1,
+          explanation: 'exiftool extrae metadatos (fecha, dispositivo, ubicación) mientras steghide y stegcracker permiten recuperar contenido oculto mediante esteganografía.'
+        },
+        {
+          id: 4,
+          il: 'IL2.2',
+          topic: 'Forense de Red · PCAP',
+          question: '¿Qué comando permite leer un archivo de captura PCAP desde consola Linux usando el motor de filtros de visualización de Wireshark?',
+          options: [
+            'tshark -r captura.pcap',
+            'ps auxf captura.pcap',
+            'Get-Service -Name captura.pcap',
+            'fcrackzip captura.pcap'
+          ],
+          correct: 0,
+          explanation: 'tshark -r <archivo.pcap> lee capturas offline y permite aplicar filtros (-Y), extraer campos (-T fields) y exportar objetos HTTP.'
+        },
+        {
+          id: 5,
+          il: 'IL2.2',
+          topic: 'Protocolos y Exfiltración · EP2 Ítem 2',
+          question: 'Durante el análisis de capturaeva2.pcap, observas paquetes ICMP Echo Request con una frase legible insertada en el campo "data" hacia una IP externa. ¿Qué indica este hallazgo?',
+          options: [
+            'Una renovación normal del proceso DORA de DHCP.',
+            'Un posible canal encubierto de exfiltración de información o comunicación C2 sobre ICMP.',
+            'Una verificación rutinaria de resolución MAC mediante ARP.',
+            'Un error de instalación de NetworkMiner.'
+          ],
+          correct: 1,
+          explanation: 'En un ping estándar el campo data contiene relleno repetitivo; texto personalizado o fragmentos codificados en ICMP evidencian exfiltración o canal encubierto.'
+        },
+        {
+          id: 6,
+          il: 'IL2.3',
+          topic: 'Banco de Pruebas de Malware',
+          question: '¿Qué configuración es imprescindible al preparar una máquina virtual para detonar una muestra de malware durante análisis dinámico?',
+          options: [
+            'Conectar la tarjeta de red en modo Puente (Bridge) a la red de producción y activar carpetas compartidas.',
+            'Desactivar todos los firewalls y no crear snapshots para ahorrar disco.',
+            'Configurar la red en modo Host-Only o Interna, deshabilitar carpetas compartidas/portapapeles y crear un snapshot limpio previo.',
+            'Ejecutar la muestra directamente en el servidor de correo corporativo con antivirus apagado.'
+          ],
+          correct: 2,
+          explanation: 'El aislamiento de red (Host-Only/Interna), el bloqueo de carpetas compartidas y el uso de snapshots impiden la fuga del malware y permiten restaurar el laboratorio.'
+        },
+        {
+          id: 7,
+          il: 'IL2.3',
+          topic: 'Análisis Estático · Formato PE',
+          question: 'Al inspeccionar un archivo sospechoso con xxd observas los bytes iniciales "4D 5A" (MZ), y al revisar sus secciones PE ves ".text" y ".rdata". ¿Qué significa esto?',
+          options: [
+            'Que el archivo es un Portable Executable (PE) de Windows; .text contiene el código ejecutable y .rdata sus importaciones/datos de solo lectura.',
+            'Que es una captura de tráfico en formato PCAP comprimida.',
+            'Que es un script de configuración del archivo /etc/passwd de Linux.',
+            'Que el archivo es inofensivo y no requiere consulta en VirusTotal ni sandbox.'
+          ],
+          correct: 0,
+          explanation: 'La firma mágica MZ (4D 5A) identifica archivos Portable Executable (PE) de Windows, donde .text almacena el código ejecutable y .rdata las tablas de importación/exportación.'
+        },
+        {
+          id: 8,
+          il: 'IL2.3',
+          topic: 'Respuesta en Windows · Event IDs',
+          question: 'Al investigar un servidor Windows con PowerShell y el Visor de Eventos (EP2 Ítem 4), encuentras un registro Security con Event ID 4697 apuntando a un binario en C:\\Users\\Public. ¿Qué evento representa el ID 4697?',
+          options: [
+            'Cierre normal de sesión de un usuario local.',
+            'Instalación de un nuevo servicio en el sistema (posible técnica de persistencia).',
+            'Cambio de dirección IP mediante DHCP.',
+            'Actualización exitosa de firmas de Windows Defender.'
+          ],
+          correct: 1,
+          explanation: 'El Event ID 4697 (Security) registra que se instaló un servicio en el sistema (complementado por 7045 en System), un mecanismo clásico de persistencia.'
+        },
+        {
+          id: 9,
+          il: 'IL2.3',
+          topic: 'Las 3 Preguntas Clave · Windows',
+          question: 'Al revisar Process Explorer en un equipo Windows sospechoso detectas que "excel.exe" lanzó como proceso hijo a "powershell.exe" con parámetros ocultos. ¿A cuál de las 3 preguntas clave de respuesta a incidentes responde directamente este hallazgo?',
+          options: [
+            '¿Existe algún malware o ejecución maliciosa activa en el sistema?',
+            '¿Cuál es la póliza de seguro contratada para el servidor?',
+            '¿Cuántos años de antigüedad tiene la licencia de Office?',
+            '¿Qué dirección MAC posee el router perimetral?'
+          ],
+          correct: 0,
+          explanation: 'El árbol de procesos padre-hijo (excel.exe -> powershell.exe) es el principal indicador para responder si existe malware o código malicioso ejecutándose activamente.'
+        },
+        {
+          id: 10,
+          il: 'IL2.1',
+          topic: 'Respuesta en Linux · /etc/passwd y Procesos',
+          question: 'Durante la respuesta a un incidente en Ubuntu Linux, ¿qué implica hallar un proceso en estado Zombie (Z) y una entrada inesperada en /etc/hosts apuntando un dominio interno a una IP externa?',
+          options: [
+            'Ambos son comportamientos obligatorios del kernel cuando se inicia Apache.',
+            'El proceso Zombie ya finalizó pero conserva su estructura task_struct sin limpiar, y /etc/hosts evidencia posible envenenamiento de resolución DNS local.',
+            'Significa que /etc/shadow fue borrado y que todos los usuarios usan /usr/sbin/nologin.',
+            'Indica únicamente que la tarjeta de red está en modo Host-Only.'
+          ],
+          correct: 1,
+          explanation: 'Un proceso Zombie (Z) terminó su ejecución pero mantiene su entrada task_struct pendiente; una entrada falsa en /etc/hosts redirige tráfico legítimo hacia infraestructura del atacante.'
+        }
+      ];
+
+      var ep2Answers = {};
+
+      function getDuocLevel(percent) {
+        if (Object.keys(ep2Answers).length === 0) return { label: 'Sin evaluar', color: 'var(--warning)' };
+        if (percent >= 90) return { label: 'Muy bueno (100%)', color: 'var(--success)' };
+        if (percent >= 80) return { label: 'Bueno (80%)', color: 'var(--accent)' };
+        if (percent >= 60) return { label: 'Aceptable (60%)', color: 'var(--warning)' };
+        if (percent >= 30) return { label: 'Incipiente (30%)', color: '#fb923c' };
+        return { label: 'No logrado (0%)', color: 'var(--danger)' };
+      }
+
+      function computeEp2Stats() {
+        var answered = 0;
+        var correct = 0;
+        var byIL = {
+          'IL2.1': { ok: 0, total: 0 },
+          'IL2.2': { ok: 0, total: 0 },
+          'IL2.3': { ok: 0, total: 0 }
+        };
+
+        for (var i = 0; i < EP2_QUIZ.length; i++) {
+          var q = EP2_QUIZ[i];
+          byIL[q.il].total++;
+          if (typeof ep2Answers[q.id] === 'number') {
+            answered++;
+            if (ep2Answers[q.id] === q.correct) {
+              correct++;
+              byIL[q.il].ok++;
+            }
+          }
+        }
+        return {
+          answered: answered,
+          correct: correct,
+          total: EP2_QUIZ.length,
+          percent: Math.round((correct / EP2_QUIZ.length) * 100),
+          byIL: byIL
+        };
+      }
+
+      function buildEp2Summary() {
+        var st = computeEp2Stats();
+        var lvl = getDuocLevel(st.percent);
+        return [
+          '=== RESUMEN AUTOEVALUACIÓN EP2 · OCY1105 ===',
+          'Institución: Duoc UC',
+          'Asignatura: OCY1105 Ciberseguridad Defensiva',
+          'Experiencia: EA2 - Forense Digital y Respuesta a Incidentes',
+          '--------------------------------------------',
+          'Respondidas: ' + st.answered + ' / ' + st.total,
+          'Puntaje obtenido: ' + st.correct + ' / ' + st.total + ' (' + st.percent + '%)',
+          'Nivel de desempeño referencial: ' + lvl.label,
+          '--------------------------------------------',
+          'Desglose por Indicador de Logro:',
+          '- IL2.1 (Forense Digital y Respuesta): ' + st.byIL['IL2.1'].ok + ' / ' + st.byIL['IL2.1'].total,
+          '- IL2.2 (Evidencias de Red y PCAP): ' + st.byIL['IL2.2'].ok + ' / ' + st.byIL['IL2.2'].total,
+          '- IL2.3 (Malware y Win/Linux IR): ' + st.byIL['IL2.3'].ok + ' / ' + st.byIL['IL2.3'].total
+        ].join('\n');
+      }
+
+      function renderEp2Quiz() {
+        var container = document.getElementById('ep2-questions-container');
+        container.innerHTML = '';
+        var letters = ['A', 'B', 'C', 'D'];
+
+        for (var i = 0; i < EP2_QUIZ.length; i++) {
+          (function (q) {
+            var chosen = typeof ep2Answers[q.id] === 'number' ? ep2Answers[q.id] : null;
+            var isAnswered = chosen !== null;
+            var isCorrect = isAnswered && chosen === q.correct;
+
+            var card = document.createElement('article');
+            card.className = 'quiz-card' + (isAnswered ? (isCorrect ? ' answered-ok' : ' answered-err') : '');
+
+            var header = document.createElement('div');
+            header.className = 'quiz-q-header';
+            header.innerHTML =
+              '<span class="mini-pill cyan">Pregunta ' + q.id + ' de ' + EP2_QUIZ.length + '</span>' +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<span class="mini-pill">' + q.topic + '</span>' +
+                '<span class="mini-pill amber">' + q.il + '</span>' +
+              '</div>';
+            card.appendChild(header);
+
+            var title = document.createElement('div');
+            title.className = 'quiz-q-title';
+            title.textContent = q.question;
+            card.appendChild(title);
+
+            var optsWrap = document.createElement('div');
+            optsWrap.className = 'quiz-options';
+
+            for (var o = 0; o < q.options.length; o++) {
+              (function (optIdx, optText) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'quiz-opt-btn';
+                if (isAnswered) {
+                  btn.disabled = true;
+                  if (optIdx === q.correct) btn.classList.add('opt-correct');
+                  else if (optIdx === chosen && chosen !== q.correct) btn.classList.add('opt-wrong');
+                }
+                btn.innerHTML =
+                  '<span class="quiz-opt-letter">' + letters[optIdx] + '</span>' +
+                  '<span>' + optText + '</span>';
+
+                btn.addEventListener('click', function () {
+                  if (typeof ep2Answers[q.id] !== 'number') {
+                    ep2Answers[q.id] = optIdx;
+                    renderEp2Quiz();
+                  }
+                });
+                optsWrap.appendChild(btn);
+              })(o, q.options[o]);
+            }
+            card.appendChild(optsWrap);
+
+            var fb = document.createElement('div');
+            fb.className = 'quiz-feedback' + (isAnswered ? (' show ' + (isCorrect ? 'ok' : 'err')) : '');
+            if (isAnswered) {
+              fb.innerHTML = (isCorrect ? '<strong>&#10004; ¡Respuesta correcta!</strong> ' : '<strong>&#10006; Respuesta incorrecta.</strong> La alternativa correcta es <strong>' + letters[q.correct] + '</strong>. ') + q.explanation;
+            }
+            card.appendChild(fb);
+
+            container.appendChild(card);
+          })(EP2_QUIZ[i]);
+        }
+
+        var st = computeEp2Stats();
+        var lvl = getDuocLevel(st.percent);
+        document.getElementById('qz2-progress').textContent = st.answered + ' / ' + st.total;
+        document.getElementById('qz2-score').textContent = String(st.correct);
+        document.getElementById('qz2-percent').textContent = st.percent + '%';
+        var lvlEl = document.getElementById('qz2-level');
+        lvlEl.textContent = lvl.label;
+        lvlEl.style.color = lvl.color;
+
+        var preview = document.getElementById('ep2-summary-preview');
+        if (st.answered > 0) {
+          preview.textContent = buildEp2Summary();
+          preview.classList.add('show');
+        } else {
+          preview.textContent = '';
+          preview.classList.remove('show');
+        }
+      }
+
+      document.getElementById('btn-copy-ep2').addEventListener('click', function () {
+        var text = buildEp2Summary();
+        var toast = document.getElementById('ep2-copy-toast');
+        var preview = document.getElementById('ep2-summary-preview');
+        preview.textContent = text;
+        preview.classList.add('show');
+
+        copyTextSafe(text, function (ok) {
+          toast.style.color = ok ? '#4ade80' : '#fbbf24';
+          toast.textContent = ok ? '✓ Resumen copiado al portapapeles.' : 'Resumen visible abajo para copiar manualmente.';
+          setTimeout(function () { toast.textContent = ''; }, 3500);
+        });
+      });
+
+      document.getElementById('btn-reset-ep2').addEventListener('click', function () {
+        ep2Answers = {};
+        document.getElementById('ep2-copy-toast').textContent = '';
+        renderEp2Quiz();
+      });
+
+      /* ===========================================================
+       * 7. INICIALIZACIÓN
+       * =========================================================== */
+      currentOrder = cloneInitialOrder();
+      renderVolatilityClassifier();
+      renderOrderList();
+      resetPcapConsole();
+      initVmState();
+      renderVmAudit();
+      renderMalwareReport();
+      renderDfirExplorer();
+      renderEp2Quiz();
+    })();
+  </script>
+</body>
+</html>
