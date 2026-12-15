@@ -124,6 +124,33 @@
       border-color: rgba(34, 197, 94, 0.4);
     }
 
+    .portal-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-strong);
+      white-space: nowrap;
+      transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+    }
+
+    .portal-back-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .portal-back-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -1346,6 +1373,7 @@
     <header class="soc-header">
       <div class="soc-header-top">
         <div class="badge-row">
+          <a href="index.html" target="_top" class="portal-back-btn">&larr; Volver al Portal OCY1105</a>
           <span class="badge badge-duoc">&#9733; Duoc UC</span>
           <span class="badge badge-course">OCY1105 · Ciberseguridad Defensiva</span>
           <span class="badge badge-ea">EA1 · Fundamentos Blue Team</span>
