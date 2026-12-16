@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Prof. Mgs. Dennis Arroyo Marín">
+  <title>Simulador de Analista SOC Blue Team (EA1) - NetChile SPA</title>
+  <style>
+    :root {
+      --bg-main: #070d18;
+      --bg-panel: #0d1728;
+      --bg-card: #132238;
+      --border-color: #1f3554;
+      --border-glow: #00e5ff;
+      --text-main: #f0f6fc;
+      --text-muted: #8b9bb4;
+      --primary: #00e5ff;
+      --primary-dim: rgba(0, 229, 255, 0.12);
+      --success: #00ff88;
+      --success-dim: rgba(0, 255, 136, 0.15);
+      --warning: #ffb700;
+      --warning-dim: rgba(255, 183, 0, 0.15);
+      --danger: #ff3366;
+      --danger-dim: rgba(255, 51, 102, 0.18);
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Consolas", "Courier New", Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-stack);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .top-hud {
+      background: var(--bg-panel);
+      border-bottom: 2px solid var(--border-color);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      flex-wrap: wrap;
+    }
+
+    .hud-badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .hud-badge.role {
+      background: #00364d;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .metrics-bar {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .metric-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+    }
+
+    .integrity-bar-wrap {
+      width: 140px;
+      height: 10px;
+      background: #060b13;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .integrity-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--success);
+      transition: width 0.4s ease, background 0.4s ease;
+    }
+
+    main.simulator-stage {
+      flex: 1;
+      max-width: 1050px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .terminal-briefing {
+      background: #040810;
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--primary);
+      border-radius: 8px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #142135;
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 700;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .terminal-body {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: #c5d3ea;
+      line-height: 1.6;
+    }
+
+    .terminal-body strong {
+      color: var(--text-main);
+    }
+
+    .scenario-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.75rem;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .scenario-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .scenario-tag {
+      background: #142944;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.3rem 0.75rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      border: 1px solid #1e416d;
+    }
+
+    .scenario-counter {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .scenario-query {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .options-stack {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .btn-decision {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 1.15rem 1.4rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      outline: none;
+      user-select: none;
+    }
+
+    .btn-decision:hover:not(:disabled) {
+      background: #1b304f;
+      border-color: var(--border-glow);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(0, 229, 255, 0.2);
+    }
+
+    .btn-decision:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-decision .opt-index {
+      background: #091322;
+      border: 1px solid var(--border-color);
+      color: var(--primary);
+      width: 2rem;
+      height: 2rem;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .btn-decision.wrong-selected {
+      border-color: var(--danger) !important;
+      background: var(--danger-dim) !important;
+      color: #ff99aa !important;
+      cursor: not-allowed;
+    }
+
+    .btn-decision.correct-selected {
+      border-color: var(--success) !important;
+      background: var(--success-dim) !important;
+      color: #a7f3d0 !important;
+      box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+    }
+
+    .feedback-banner {
+      display: none;
+      padding: 1.25rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      line-height: 1.5;
+      animation: popIn 0.3s ease;
+    }
+
+    .feedback-banner.show {
+      display: block;
+    }
+
+    .feedback-banner.warn {
+      background: var(--danger-dim);
+      border-left: 5px solid var(--danger);
+      color: #ffd1dc;
+    }
+
+    .feedback-banner.success {
+      background: var(--success-dim);
+      border-left: 5px solid var(--success);
+      color: #bbf7d0;
+    }
+
+    .feedback-heading {
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .feedback-hint {
+      margin-top: 0.5rem;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      background: rgba(0,0,0,0.25);
+      padding: 0.6rem 0.8rem;
+      border-radius: 6px;
+      border-left: 3px solid var(--warning);
+    }
+
+    .scenario-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn-action-primary {
+      background: var(--primary);
+      color: #050a12;
+      border: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 6px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      transition: all 0.2s;
+    }
+
+    .btn-action-primary:hover {
+      background: #5cf2ff;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.4);
+    }
+
+    .debrief-panel {
+      display: none;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 2.2rem;
+      text-align: center;
+    }
+
+    .debrief-title {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1.75rem 0;
+      text-align: left;
+    }
+
+    .stat-card {
+      background: #081220;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+
+    .stat-card .lbl {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .stat-card .val {
+      font-size: 1.8rem;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      color: var(--text-main);
+      margin-top: 0.25rem;
+    }
+
+    .syllabus-box {
+      background: #060c18;
+      border: 1px solid #1e3352;
+      border-radius: 8px;
+      padding: 1.5rem;
+      text-align: left;
+      margin: 1.5rem 0;
+    }
+
+    .syllabus-box h3 {
+      font-size: 1.15rem;
+      color: var(--warning);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .syllabus-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .syllabus-list li {
+      padding: 0.65rem 0.9rem;
+      background: #0d1a2d;
+      border-left: 4px solid var(--danger);
+      border-radius: 0 6px 6px 0;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+    }
+
+    .certificate-card {
+      display: none;
+      background: linear-gradient(135deg, #09172e 0%, #030812 100%);
+      border: 3px solid #ffb700;
+      border-radius: 12px;
+      padding: 2.5rem 2rem;
+      margin-top: 2rem;
+      text-align: center;
+      box-shadow: 0 0 35px rgba(255, 183, 0, 0.2);
+      position: relative;
+    }
+
+    .cert-seal {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: #ffb700;
+      color: #081220;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 1rem;
+      box-shadow: 0 0 15px rgba(255, 183, 0, 0.5);
+    }
+
+    .cert-heading {
+      font-size: 1.6rem;
+      color: #ffb700;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .cert-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .cert-recipient {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #ffffff;
+      border-bottom: 2px dashed #ffb700;
+      display: inline-block;
+      padding: 0.2rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .cert-details {
+      max-width: 650px;
+      margin: 0 auto 1.5rem;
+      color: #cbd5e1;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .cert-signatures {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 2rem;
+      border-top: 1px solid #1f3554;
+      padding-top: 1rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .sig-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sig-line {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--primary);
+    }
+
+    .sig-role {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .input-student-name {
+      background: #081220;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.65rem 1rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      margin-right: 0.5rem;
+      max-width: 280px;
+      width: 100%;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .top-hud { padding: 0.75rem 1rem; }
+      .scenario-query { font-size: 1.15rem; }
+      .btn-decision { padding: 1rem 1.1rem; font-size: 0.98rem; }
+      .scenario-card { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-hud">
+    <div class="brand-title">
+      <span>🛡️ SOC BLUE TEAM OPS · EA1</span>
+      <span class="hud-badge role">Analista SOC N1</span>
+      <a href="../index.html" target="_top" class="hud-badge" style="background:#132238; color:#f0f6fc; border:1px solid #1f3554; text-decoration:none;">← Portal Principal</a>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="metric-item">
+        <span class="metric-label">Caso Activo</span>
+        <span class="metric-val" style="color:var(--primary);">NetChile SPA</span>
+      </div>
+
+      <div class="metric-item">
+        <span class="metric-label">Postura Defensiva</span>
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <div class="integrity-bar-wrap">
+            <div id="integrity-bar" class="integrity-bar-fill"></div>
+          </div>
+          <span id="integrity-val" class="metric-val" style="color:var(--success);">100%</span>
+        </div>
+      </div>
+
+      <div class="metric-item">
+        <span class="metric-label">Nivel Actual</span>
+        <span id="hud-level" class="metric-val">Nivel 1</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="simulator-stage">
+
+    <!-- CONSOLA OPERATIVA SOC EA1 -->
+    <section class="terminal-briefing">
+      <div class="terminal-header">
+        <span>SOC CONSOLE // TICKET #NC-EA1-2026</span>
+        <span id="feed-status" style="color:var(--warning);">● OPERACIÓN EN CURSO</span>
+      </div>
+      <div class="terminal-body" id="feed-text">
+        <strong>OPERACIÓN DEFENSIVA EN NETCHILE SPA:</strong> Eres parte del equipo <strong>Blue Team / SOC Nivel 1</strong>. Deberás aplicar los principios defensivos (Semana 1), operar el flujo de triaje SOC (Semana 2), calcular riesgos cuantitativos SLE/ARO/ALE (Semana 3) y activar políticas y playbooks formales (Semana 4).
+      </div>
+    </section>
+
+    <!-- TARJETA DE ESCENARIO -->
+    <section class="scenario-card" id="scenario-container">
+      <div class="scenario-meta">
+        <span class="scenario-tag" id="level-badge">NIVEL 1 - SEMANA 1</span>
+        <span class="scenario-counter" id="scenario-counter">Misión 1 de 12</span>
+      </div>
+
+      <h2 class="scenario-query" id="scenario-question">Cargando escenario operativo...</h2>
+
+      <div class="options-stack" id="options-box"></div>
+
+      <div class="feedback-banner" id="feedback-box">
+        <div class="feedback-heading" id="feedback-heading"></div>
+        <div id="feedback-detail"></div>
+        <div class="feedback-hint" id="feedback-hint"></div>
+      </div>
+
+      <div class="scenario-actions">
+        <button class="btn-action-primary" id="btn-next" onclick="advanceMission()">Continuar al Siguiente Paso ➔</button>
+      </div>
+    </section>
+
+    <!-- PANEL DE INFORME FINAL Y CERTIFICACIÓN -->
+    <section class="debrief-panel" id="debrief-container">
+      <h2 class="debrief-title">INFORME FINAL DE OPERACIÓN SOC (EA1)</h2>
+      <p style="color:var(--text-muted); font-size:1.05rem;">Evaluación integral de decisiones Blue Team en NetChile SPA</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="lbl">Misiones Superadas</div>
+          <div class="val" id="stat-solved" style="color:var(--success);">0 / 12</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">Aciertos a la Primera</div>
+          <div class="val" id="stat-first-try" style="color:var(--primary);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">Riesgo Residual Asumido</div>
+          <div class="val" id="stat-contamination" style="color:var(--danger);">0%</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">Postura Defensiva Final</div>
+          <div class="val" id="stat-final-integrity">100%</div>
+        </div>
+      </div>
+
+      <div class="syllabus-box" id="syllabus-box">
+        <h3>📚 Diagnóstico Formativo del Syllabus (OCY1105 · EA1)</h3>
+        <p style="color:var(--text-muted); margin-bottom:1rem; font-size:0.95rem;">
+          Según las desviaciones registradas durante la simulación, se recomienda reforzar los siguientes contenidos:
+        </p>
+        <ul class="syllabus-list" id="syllabus-list"></ul>
+      </div>
+
+      <div class="certificate-card" id="cert-card">
+        <div class="cert-seal">🛡️</div>
+        <div class="cert-heading">CERTIFICADO DE OPERACIONES SOC &amp; GOBIERNO DEFENSIVO</div>
+        <div class="cert-subtitle">OCY1105 CIBERSEGURIDAD DEFENSIVA · EA1 — DUOC UC</div>
+
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:0.4rem;">Se certifica que:</p>
+        <div class="cert-recipient" id="cert-name-display">ANALISTA BLUE TEAM</div>
+
+        <p class="cert-details">
+          Ha completado exitosamente las cuatro fases de simulación operativa de EA1: <strong>Principios Defensivos (Semana 1)</strong>, <strong>Operaciones y Triaje SOC (Semana 2)</strong>, <strong>Gestión Cuantitativa de Riesgos SLE/ARO/ALE (Semana 3)</strong> y <strong>Políticas y Playbooks de Respuesta (Semana 4)</strong> sobre la infraestructura de <em>NetChile SPA</em>.
+        </p>
+
+        <div class="cert-signatures">
+          <div class="sig-block">
+            <span class="sig-line">Prof. Mgs. Dennis Arroyo Marín</span>
+            <span class="sig-role">Docente Ciberseguridad Defensiva</span>
+          </div>
+          <div class="sig-block">
+            <span class="sig-line">Duoc UC - Escuela de Informática</span>
+            <span class="sig-role">Laboratorio Blue Team &amp; SOC</span>
+          </div>
+          <div class="sig-block">
+            <span class="sig-line" id="cert-date-line">2026</span>
+            <span class="sig-role">Fecha de Validación</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:2rem; display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+        <div id="name-input-group" style="display:flex; align-items:center;">
+          <input type="text" id="student-name-input" class="input-student-name" placeholder="Ingresa tu Nombre y Apellido" maxlength="40">
+          <button class="btn-action-primary" style="display:inline-block;" onclick="updateCertName()">Firmar Certificado</button>
+        </div>
+        <button class="btn-action-primary" id="btn-retry-failed" style="display:none; background:#ffb700; color:#0b1120;" onclick="retryFailedMissions()">Repetir Misiones Fallidas ↺</button>
+        <button class="btn-action-primary" style="display:inline-block; background:#1e3554; color:white;" onclick="resetSimulationFull()">Reiniciar Simulador Completo</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function verifySecretHash(scenId, optIdx) {
+      const token = scenId + "_#_" + optIdx + "_#_DuocEA1NetChile2026";
+      let h = 0;
+      for (let i = 0; i < token.length; i++) {
+        h = ((h << 5) - h) + token.charCodeAt(i);
+        h |= 0;
+      }
+      return h;
+    }
+
+    const rawMissions = [
+      // NIVEL 1: SEMANA 1 - PRINCIPIOS DEFENSIVOS
+      {
+        id: "ea1_s1_1",
+        level: "Nivel 1 - Semana 1",
+        topic: "Semana 1: Tríada CIA (Confidencialidad, Integridad y Disponibilidad)",
+        question: "Un ataque de ransomware con doble extorsión cifra el servidor de facturación de NetChile SPA y filtra la base de datos de clientes en un foro público. ¿Qué pilares de la Tríada CIA resultaron comprometidos?",
+        options: [
+          {
+            text: "Únicamente la Disponibilidad, porque los archivos dejaron de abrirse temporalmente.",
+            errorTitle: "Evaluación Incompleta del Impacto CIA",
+            errorDesc: "Al cifrar los archivos se alteró su estado original (Integridad) y al filtrarlos públicamente se expusieron a terceros no autorizados (Confidencialidad).",
+            hint: "Revisa los 3 pilares de la Tríada CIA ante cifrado + exfiltración."
+          },
+          {
+            text: "Confidencialidad (fuga de datos), Integridad (alteración/cifrado no autorizado) y Disponibilidad (interrupción del servicio).",
+            successMsg: "¡Diagnóstico exacto! La doble extorsión golpea simultáneamente los tres pilares de la Tríada CIA."
+          },
+          {
+            text: "Solo la Confidencialidad, ya que el firewall perimetral permaneció encendido.",
+            errorTitle: "Confusión entre Disponibilidad del Perímetro y del Servicio",
+            errorDesc: "Aunque el firewall funcione, el sistema de facturación quedó inoperativo y sus archivos fueron cifrados.",
+            hint: "Evalúa qué pasó con el acceso al servicio, la alteración de datos y la divulgación."
+          },
+          {
+            text: "Ninguno de los tres, porque el ataque afectó únicamente la capa física de red.",
+            errorTitle: "Clasificación Incorrecta del Incidente",
+            errorDesc: "El ransomware compromete directamente los activos lógicos de información y la continuidad del negocio.",
+            hint: "Analiza Confidencialidad, Integridad y Disponibilidad."
+          }
+        ],
+        targetHash: verifySecretHash("ea1_s1_1", 1)
+      },
+      {
+        id: "ea1_s1_2",
+        level: "Nivel 1 - Semana 1",
+        topic: "Semana 1: Defensa en Profundidad y Mínimo Privilegio",
+        question: "La gerencia propone eliminar la autenticación multifactor (MFA) y el EDR en endpoints porque ya compraron un firewall de nueva generación (NGFW) costoso. ¿Qué principio defensivo fundamenta rechazar esa propuesta?",
+        options: [
+          {
+            text: "Defensa en Profundidad: ningún control único es infalible; se deben superponer capas independientes (perímetro, red, endpoint, identidad y datos).",
+            successMsg: "¡Exacto! Si un correo de phishing burla el perímetro, capas internas como MFA, EDR y el Principio de Mínimo Privilegio contienen el ataque."
+          },
+          {
+            text: "Seguridad por Oscuridad: ocultar la marca del firewall basta para evitar cualquier intrusión.",
+            errorTitle: "Enfoque Obsoleto e Inseguro",
+            errorDesc: "Ocultar detalles técnicos no sustituye controles reales ni protege frente a ataques automatizados o ingeniería social.",
+            hint: "Recuerda la arquitectura de capas concéntricas de la Semana 1."
+          },
+          {
+            text: "Principio de Máximo Privilegio: todos los usuarios deben ser administradores locales para agilizar soporte.",
+            errorTitle: "Violación Directa del Mínimo Privilegio",
+            errorDesc: "Otorgar privilegios administrativos a usuarios estándar permite que cualquier phishing escale de inmediato a control total del equipo.",
+            hint: "El principio correcto limita los permisos al mínimo necesario y suma capas."
+          },
+          {
+            text: "Aceptación total de riesgo sin respaldo técnico, delegando todo en el proveedor de Internet.",
+            errorTitle: "Abandono de Responsabilidad Defensiva",
+            errorDesc: "El ISP no protege credenciales corporativas ni endpoints internos frente a malware.",
+            hint: "Aplica Defensa en Profundidad."
+          }
+        ],
+        targetHash: verifySecretHash("ea1_s1_2", 0)
+      },
+      {
+        id: "ea1_s1_3",
+        level: "Nivel 1 - Semana 1",
+        topic: "Semana 1: Clasificación de Controles (Preventivos, Detectivos y Correctivos)",
+        question: "En NetChile SPA se implementan: (1) MFA obligatorio en VPN, (2) alertas UEBA en el SIEM por inicios de sesión anómalos y (3) restauración desde backups inmutables. ¿Cómo se clasifican en ese orden?",
+        options: [
+          {
+            text: "Detectivo, Correctivo y Preventivo.",
+            errorTitle: "Orden de Controles Invertido",
+            errorDesc: "El MFA impide el acceso antes de que ocurra (Preventivo), mientras que el SIEM/UEBA identifica anomalías en curso (Detectivo).",
+            hint: "Asocia: evitar (Preventivo), descubrir (Detectivo), reparar/restaurar (Correctivo)."
+          },
+          {
+            text: "Todos son controles exclusivamente correctivos.",
+            errorTitle: "Clasificación Genérica Incorrecta",
+            errorDesc: "Cada herramienta actúa en un momento distinto del ciclo de amenaza.",
+            hint: "Distingue entre prevenir antes, detectar durante y recuperar después."
+          },
+          {
+            text: "Preventivo (MFA), Detectivo (UEBA/SIEM) y Correctivo/Recuperación (Backups inmutables).",
+            successMsg: "¡Clasificación impecable! Combinar controles preventivos, detectivos y correctivos conforma una estrategia equilibrada."
+          },
+          {
+            text: "Correctivo (MFA), Preventivo (SIEM) y Detectivo (Backups).",
+            errorTitle: "Funciones Intercambiadas",
+            errorDesc: "Un backup no detecta ataques; restaura la disponibilidad tras un incidente.",
+            hint: "MFA previene, UEBA detecta y el backup corrige/recupera."
+          }
+        ],
+        targetHash: verifySecretHash("ea1_s1_3", 2)
+      },
+
+      // NIVEL 2: SEMANA 2 - OPERACIONES SOC
+      {
+        id: "ea1_s2_1",
+        level: "Nivel 2 - Semana 2",
+        topic: "Semana 2: Métricas del SOC (MTTD y MTTR)",
+        question: "El Gerente del SOC informa que el tiempo promedio desde que un atacante entra hasta que el SIEM alerta bajó de 14 horas a 12 minutos, y el tiempo desde la alerta hasta la contención bajó de 6 horas a 25 minutos. ¿Qué métricas mejoraron respectivamente?",
+        options: [
+          {
+            text: "SLE y ARO.",
+            errorTitle: "Confusión con Métricas Financieras de Riesgo",
+            errorDesc: "SLE y ARO pertenecen al cálculo cuantitativo de pérdidas anuales (Semana 3), no a tiempos de operación del SOC.",
+            hint: "Busca las siglas de Tiempo Medio de Detección y Tiempo Medio de Respuesta."
+          },
+          {
+            text: "MTTD (Mean Time to Detect) y MTTR (Mean Time to Respond/Recover).",
+            successMsg: "¡Correcto! Reducir MTTD (detección) y MTTR (respuesta/recuperación) minimiza el tiempo de permanencia del atacante y el daño operacional."
+          },
+          {
+            text: "MTTR primero y luego MTTD.",
+            errorTitle: "Orden de Métricas Invertido",
+            errorDesc: "Primero ocurre la detección del compromiso (MTTD) y posteriormente la respuesta hasta contener y recuperar (MTTR).",
+            hint: "D = Detect (detectar), R = Respond/Recover (responder)."
+          },
+          {
+            text: "CIA y RBAC.",
+            errorTitle: "Conceptos de Principios, No Métricas Temporales",
+            errorDesc: "CIA es la tríada de seguridad y RBAC es control de acceso basado en roles.",
+            hint: "Revisa los KPIs de desempeño del SOC de la Semana 2."
+          }
+        ],
+        targetHash: verifySecretHash("ea1_s2_1", 1)
+      },
+      {
+        id: "ea1_s2_2",
+        level: "Nivel 2 - Semana 2",
+        topic: "Semana 2: Estructura Jerárquica del SOC (N1, N2, N3 y Gerente)",
+        question: "Durante tu turno como Analista Tier 1 (N1) confirmas que una alerta de acceso anómalo al portal VPN NO es un falso positivo y corresponde a una intrusión real sobre una cuenta de Finanzas. ¿Qué corresponde hacer según la estructura de Tiers del SOC?",
+        options: [
+          {
+            text: "Documentar el ticket con los indicadores y contexto recolectado, y escalarlo formalmente al Analista Tier 2 (N2).",
+            successMsg: "¡Procedimiento SOC correcto! Tier 1 ejecuta el triaje inicial y escala con contexto completo a Tier 2 para investigación profunda y contención coordinada."
+          },
+          {
+            text: "Cerrar la alerta silenciosamente para no aumentar los indicadores de incidentes del mes.",
+            errorTitle: "Ocultamiento Crítico de un Incidente Real",
+            errorDesc: "Cerrar un verdadero positivo deja al atacante libre dentro de la red corporativa.",
+            hint: "Ante un Verdadero Positivo confirmado, N1 documenta y escala."
+          },
+          {
+            text: "Reescribir las políticas corporativas de la empresa y negociar directamente con la prensa.",
+            errorTitle: "Acción Fuera del Rol Técnico de Nivel 1",
+            errorDesc: "Las decisiones estratégicas y comunicacionales corresponden a la Gerencia SOC, dirección y equipo legal/CSIRT.",
+            hint: "¿A qué nivel técnico escala N1 cuando valida un incidente?"
+          },
+          {
+            text: "Ignorar la alerta hasta que un Analista Tier 3 la encuentre por casualidad en Threat Hunting.",
+            errorTitle: "Negligencia Operativa en Cola SIEM",
+            errorDesc: "El Threat Hunting (Tier 3) busca amenazas sin alerta previa; las alertas activas deben ser atendidas de inmediato por N1 y escaladas a N2.",
+            hint: "Aplica el escalamiento N1 → N2."
+          }
+        ],
+        targetHash: verifySecretHash("ea1_s2_2", 0)
+      },
+      {
+        id: "ea1_s2_3",
+        level: "Nivel 2 - Semana 2",
+        topic: "Semana 2: Triaje de Alertas y Descarte de Falsos Positivos",
+        question: "A las 02:00 AM se dispara una alerta de múltiples conexiones administrativas hacia un servidor interno. Antes de bloquear toda la red o escalar como crisis P1, ¿cuál es el paso clave del triaje N1?",
+        options: [
+          {
+            text: "Desconectar el datacenter completo sin revisar el contexto.",
+            errorTitle: "Interrupción Desproporcionada del Negocio",
+            errorDesc: "Cortar servicios productivos sin validar puede provocar una caída masiva ante una tarea legítima.",
+            hint: "En triaje primero validamos contexto y descartamos falsos positivos."
+          },
+          {
+            text: "Verificar el contexto (ventanas de mantenimiento autorizadas, IP de origen y criticidad del activo) para determinar si es Falso Positivo o Verdadero Positivo.",
+            successMsg: "¡Triaje impecable! Validar el contexto operacional evita fatiga de alertas y falsas alarmas, permitiendo escalar solo incidentes fundamentados."
+          },
+          {
+            text: "Eliminar la regla del SIEM permanentemente para que no vuelva a molestar de noche.",
+            errorTitle: "Ceguera Defensiva Peligrosa",
+            errorDesc: "Desactivar reglas críticas deja a la organización ciega frente a intrusiones reales nocturnas.",
+            hint: "Antes de ajustar una regla o escalar, valida si el evento fue autorizado."
+          },
+          {
+            text: "Enviar un correo masivo a todos los empleados preguntando si alguien se conectó.",
+            errorTitle: "Mala Práctica de Comunicación SOC",
+            errorDesc: "Un aviso masivo genera pánico y alerta a un posible atacante interno.",
+            hint: "Consulta el calendario de cambios TI y el contexto del activo en la consola."
+          }
+        ],
+        targetHash: verifySecretHash("ea1_s2_3", 1)
+      },
+
+      // NIVEL 3: SEMANA 3 - GESTIÓN DE RIESGOS Y SLE/ARO/ALE
+      {
+        id: "ea1_s3_1",
+        level: "Nivel 3 - Semana 3",
+        topic: "Semana 3: Diferencia entre Anomalía e Incidente de Seguridad",
+        question: "El sistema de monitoreo detecta que el servidor web de NetChile SPA presenta un aumento repentino del 300% en peticiones HTTP, pero aún no se determina si es una campaña de marketing legítima o un ataque DDoS. ¿Cómo se clasifica en ese instante?",
+        options: [
+          {
+            text: "Como una Anomalía de Seguridad (desviación de la línea base pendiente de validación para confirmar si es incidente).",
+            successMsg: "¡Distinción precisa! Toda desviación inusual es inicialmente una anomalía; se convierte en incidente cuando se confirma que vulnera políticas o compromete un activo."
+          },
+          {
+            text: "Como una violación legal confirmada que obliga a declarar quiebra inmediata.",
+            errorTitle: "Conclusión Prematura Sin Validación",
+            errorDesc: "Sin validar si el tráfico es legítimo (por ejemplo, una oferta comercial), no puede clasificarse como compromiso confirmado.",
+            hint: "Recuerda la diferencia entre Anomalía vs. Incidente de la Semana 3."
+          },
+          {
+            text: "Como un riesgo transferido a una aseguradora.",
+            errorTitle: "Confusión Conceptual",
+            errorDesc: "Transferir es una estrategia de tratamiento del riesgo, no la clasificación de un evento en curso.",
+            hint: "Una desviación respecto del comportamiento normal es una anomalía."
+          },
+          {
+            text: "Como un activo no crítico sin relación con disponibilidad.",
+            errorTitle: "Subestimación de la Disponibilidad",
+            errorDesc: "El servidor web sí impacta la disponibilidad, pero el evento requiere clasificación inicial correcta.",
+            hint: "Diferencia entre anomalía (indicio) e incidente (compromiso confirmado)."
+          }
+        ],
+        targetHash: verifySecretHash("ea1_s3_1", 0)
+      },
+      {
+        id: "ea1_s3_2",
+        level: "Nivel 3 - Semana 3",
+        topic: "Semana 3: Valoración Cuantitativa (SLE = AV × EF y ALE = SLE × ARO)",
+        question: "La Base de Datos de Clientes de NetChile tiene un valor AV = USD 500.000. Un incidente comprometería un EF = 40% (0.40) y la frecuencia anual estimada es ARO = 0.5 (una vez cada 2 años). ¿Cuáles son el SLE y el ALE?",
+        options: [
+          {
+            text: "SLE = USD 100.000 y ALE = USD 200.000.",
+            errorTitle: "Fórmulas Invertidas",
+            errorDesc: "Primero calcula la pérdida de un solo evento (SLE = 500.000 × 0.40 = 200.000) y luego multiplícala por ARO (0.5).",
+            hint: "SLE = AV × EF; luego ALE = SLE × ARO."
+          },
+          {
+            text: "SLE = USD 250.000 y ALE = USD 500.000.",
+            errorTitle: "Error de Cálculo con EF y ARO",
+            errorDesc: "40% de 500.000 es 200.000, y al ocurrir 0.5 veces al año, la pérdida anual esperada se reduce a la mitad.",
+            hint: "500.000 × 0.40 = 200.000; 200.000 × 0.5 = 100.000."
+          },
+          {
+            text: "SLE = USD 200.000 por evento y ALE = USD 100.000 anuales.",
+            successMsg: "¡Cálculo perfecto! SLE = 500.000 × 0.40 = USD 200.000 y ALE = 200.000 × 0.5 = USD 100.000/año. Con esta cifra puedes justificar inversiones en controles ante gerencia."
+          },
+          {
+            text: "SLE = USD 500.000 y ALE = USD 20.000.",
+            errorTitle: "Aplicación Incorrecta del Factor de Exposición",
+            errorDesc: "SLE solo equivale a AV cuando el Factor de Exposición (EF) es 100% (pérdida total).",
+            hint: "Aplica EF = 0.40 para obtener SLE."
+          }
+        ],
+        targetHash: verifySecretHash("ea1_s3_2", 2)
+      },
+      {
+        id: "ea1_s3_3",
+        level: "Nivel 3 - Semana 3",
+        topic: "Semana 3: Estrategias de Tratamiento y Análisis Costo-Beneficio",
+        question: "Con el ALE inicial de USD 100.000/año en NetChile, un proveedor ofrece un conjunto de controles por USD 35.000/año que reduce el ALE residual a USD 15.000/año. ¿Qué estrategia corresponde y cuál es el beneficio neto anual?",
+        options: [
+          {
+            text: "Aceptar el riesgo sin invertir, porque USD 35.000 es un gasto innecesario.",
+            errorTitle: "Decisión Financieramente Desfavorable",
+            errorDesc: "No invertir mantiene una exposición anual de USD 100.000 cuando por USD 35.000 reduces USD 85.000 de pérdida esperada.",
+            hint: "Calcula: Beneficio = ALE_antes − ALE_después − Costo_Control."
+          },
+          {
+            text: "Mitigar el riesgo implementando el control: genera un beneficio neto de +USD 50.000/año (100.000 − 15.000 − 35.000).",
+            successMsg: "¡Excelente análisis costo-beneficio! El control ahorra USD 85.000 en riesgo a un costo de USD 35.000, logrando un retorno neto positivo de +USD 50.000 anuales."
+          },
+          {
+            text: "Evitar el riesgo cerrando definitivamente la empresa NetChile.",
+            errorTitle: "Medida Desproporcionada para el Negocio",
+            errorDesc: "La ciberseguridad debe habilitar el negocio con controles rentables, no paralizar la operación cuando existe una mitigación viable.",
+            hint: "Compara el ahorro en ALE contra el costo anual del control."
+          },
+          {
+            text: "Rechazar el control porque el beneficio neto es negativo (-USD 50.000).",
+            errorTitle: "Signo Invertido en la Fórmula",
+            errorDesc: "El ahorro en riesgo (85.000) es mayor que el costo del control (35.000), por lo que el beneficio neto es positivo (+50.000).",
+            hint: "Beneficio = (100.000 − 15.000) − 35.000 = +50.000."
+          }
+        ],
+        targetHash: verifySecretHash("ea1_s3_3", 1)
+      },
+
+      // NIVEL 4: SEMANA 4 - POLÍTICAS, MARCOS Y PLAYBOOKS
+      {
+        id: "ea1_s4_1",
+        level: "Nivel 4 - Semana 4",
+        topic: "Semana 4: Jerarquía Documental (Política vs. Playbook vs. Runbook)",
+        question: "Un auditor solicita distinguir el documento aprobado por Gerencia que exige 'Todo acceso remoto debe usar MFA' frente a la guía paso a paso de respuesta ante un correo de Phishing. ¿Cómo se denominan respectivamente?",
+        options: [
+          {
+            text: "Política de Seguridad (el 'qué' y 'por qué' estratégico) y Playbook de Seguridad (el flujo operativo secuencial por amenaza).",
+            successMsg: "¡Correcto! La Política establece las directrices obligatorias de gobierno, el Playbook define el flujo de respuesta ante una amenaza y el Runbook detalla los comandos granulares."
+          },
+          {
+            text: "Ambos son Runbooks de consola.",
+            errorTitle: "Confusión de Niveles Documentales",
+            errorDesc: "Un Runbook es de nivel técnico granular (comandos y scripts), no un mandato ejecutivo de gerencia.",
+            hint: "Revisa la pirámide: Política → Plan → Playbook → Runbook."
+          },
+          {
+            text: "Playbook de Gerencia y Política de Phishing.",
+            errorTitle: "Términos Invertidos",
+            errorDesc: "Las directrices obligatorias de alto nivel son Políticas; los flujos operativos de respuesta por amenaza son Playbooks.",
+            hint: "Política = qué/por qué; Playbook = flujo operativo por incidente."
+          },
+          {
+            text: "Acuerdo de nivel de servicio (SLA) y Matriz 5×5.",
+            errorTitle: "Documentos Distintos",
+            errorDesc: "Un SLA mide tiempos de servicio y la matriz 5×5 evalúa riesgos.",
+            hint: "Distingue entre Política y Playbook."
+          }
+        ],
+        targetHash: verifySecretHash("ea1_s4_1", 0)
+      },
+      {
+        id: "ea1_s4_2",
+        level: "Nivel 4 - Semana 4",
+        topic: "Semana 4: Marcos Normativos (ISO/IEC 27001, NIST CSF/800-61 y CIS v8)",
+        question: "NetChile SPA necesita certificar formalmente su Sistema de Gestión de Seguridad de la Información (SGSI) ante clientes internacionales y a la vez estructurar su ciclo de respuesta a incidentes. ¿Qué combinación de marcos aplica?",
+        options: [
+          {
+            text: "ISO/IEC 27001 para el SGSI certificable y NIST SP 800-61 / NIST CSF para estructurar el ciclo de respuesta y playbooks (complementado técnicamente con CIS Controls v8).",
+            successMsg: "¡Alineación normativa impecable! ISO 27001 aporta gobierno certificable, NIST guía la respuesta a incidentes y CIS v8 prioriza controles técnicos."
+          },
+          {
+            text: "Únicamente reglas informales por chat sin documentación formal.",
+            errorTitle: "Incumplimiento Normativo Total",
+            errorDesc: "Sin marcos formales documentados no es posible auditar ni certificar controles ante clientes o reguladores.",
+            hint: "Combina ISO/IEC 27001, NIST y CIS Controls v8."
+          },
+          {
+            text: "Solo estándares de diseño gráfico web.",
+            errorTitle: "Marco Ajeno a Ciberseguridad",
+            errorDesc: "El requerimiento es un SGSI certificable y gestión de respuesta a incidentes.",
+            hint: "¿Qué norma ISO certifica el SGSI y qué guía NIST estructura la respuesta a incidentes?"
+          },
+          {
+            text: "Reemplazar ISO 27001 por apagar todos los servidores los fines de semana.",
+            errorTitle: "Medida Operativa Sin Valor Normativo",
+            errorDesc: "No constituye un sistema de gestión ni garantiza continuidad de negocio.",
+            hint: "Selecciona ISO/IEC 27001 + NIST CSF/SP 800-61 + CIS v8."
+          }
+        ],
+        targetHash: verifySecretHash("ea1_s4_2", 0)
+      },
+      {
+        id: "ea1_s4_3",
+        level: "Nivel 4 - Semana 4",
+        topic: "Semana 4: Ejecución de Playbook de Ransomware",
+        question: "Se dispara el Playbook de Ransomware en un servidor de archivos corporativo. Una vez confirmada la alerta y contenida la propagación aislando la VLAN, ¿cuál es la directriz correcta de recuperación y cierre?",
+        options: [
+          {
+            text: "Pagar de inmediato el rescate en criptomonedas y reconectar el servidor sin investigar la causa raíz.",
+            errorTitle: "Grave Error Estratégico y Operativo",
+            errorDesc: "Pagar no garantiza descifrado, financia al cibercrimen y reconectar sin erradicar la brecha provoca reinfección inmediata.",
+            hint: "Revisa las fases finales del Playbook de Ransomware (Semana 4)."
+          },
+          {
+            text: "Erradicar el vector inicial, aplicar parches, rotar credenciales, restaurar desde backups inmutables offline verificados y documentar lecciones aprendidas.",
+            successMsg: "¡Ejecución sobresaliente del Playbook! Garantizaste erradicación de la causa raíz, recuperación limpia y mejora continua del SOC."
+          },
+          {
+            text: "Conectar todos los discos de respaldo directamente al servidor infectado mientras sigue cifrando archivos.",
+            errorTitle: "Destrucción de los Respaldos Corporativos",
+            errorDesc: "Conectar backups a un equipo aún infectado expone las copias de seguridad al mismo cifrado.",
+            hint: "Primero erradica y reconstruye limpio; luego restaura desde backups offline."
+          },
+          {
+            text: "Cerrar el ticket sin documentar nada para ahorrar tiempo del equipo.",
+            errorTitle: "Omisión de la Fase de Lecciones Aprendidas",
+            errorDesc: "Sin informe post-incidente ni actualización del playbook, la organización repetirá las mismas vulnerabilidades.",
+            hint: "Todo playbook culmina con recuperación limpia y lecciones aprendidas."
+          }
+        ],
+        targetHash: verifySecretHash("ea1_s4_3", 1)
+      }
+    ];
+
+    let currentMissionIndex = 0;
+    let activeMissions = [...rawMissions];
+    let integrityScore = 100;
+    let firstTryHits = 0;
+    let mistakesByTopic = new Map();
+    let failedMissionIds = new Set();
+    let isCurrentMissionDirty = false;
+
+    const hudLevelEl = document.getElementById("hud-level");
+    const integrityBarEl = document.getElementById("integrity-bar");
+    const integrityValEl = document.getElementById("integrity-val");
+    const feedTextEl = document.getElementById("feed-text");
+    const levelBadgeEl = document.getElementById("level-badge");
+    const scenarioCounterEl = document.getElementById("scenario-counter");
+    const scenarioQuestionEl = document.getElementById("scenario-question");
+    const optionsBoxEl = document.getElementById("options-box");
+    const feedbackBoxEl = document.getElementById("feedback-box");
+    const feedbackHeadingEl = document.getElementById("feedback-heading");
+    const feedbackDetailEl = document.getElementById("feedback-detail");
+    const feedbackHintEl = document.getElementById("feedback-hint");
+    const btnNextEl = document.getElementById("btn-next");
+    const scenarioContainerEl = document.getElementById("scenario-container");
+    const debriefContainerEl = document.getElementById("debrief-container");
+
+    function loadScenario() {
+      if (currentMissionIndex >= activeMissions.length) {
+        showDebrief();
+        return;
+      }
+
+      isCurrentMissionDirty = false;
+      const m = activeMissions[currentMissionIndex];
+
+      levelBadgeEl.innerText = m.level;
+      hudLevelEl.innerText = m.level.split("-")[0].trim();
+      scenarioCounterEl.innerText = `Misión ${currentMissionIndex + 1} de ${activeMissions.length}`;
+      scenarioQuestionEl.innerText = m.question;
+
+      feedbackBoxEl.className = "feedback-banner";
+      feedbackHeadingEl.innerText = "";
+      feedbackDetailEl.innerText = "";
+      feedbackHintEl.innerText = "";
+      btnNextEl.style.display = "none";
+      optionsBoxEl.innerHTML = "";
+
+      m.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "btn-decision";
+        btn.id = `opt-btn-${idx}`;
+        btn.onclick = () => evaluateChoice(idx, btn);
+
+        const indexIndicator = document.createElement("span");
+        indexIndicator.className = "opt-index";
+        indexIndicator.innerText = String.fromCharCode(65 + idx);
+
+        const textSpan = document.createElement("span");
+        textSpan.innerText = opt.text;
+
+        btn.appendChild(indexIndicator);
+        btn.appendChild(textSpan);
+        optionsBoxEl.appendChild(btn);
+      });
+
+      feedTextEl.innerHTML = `<strong>NETCHILE SPA [FASE ${m.level.toUpperCase()}]:</strong> Evaluando decisión defensiva en la consola SOC Blue Team. Selecciona la respuesta alineada con los estándares de EA1 (OCY1105).`;
+    }
+
+    function evaluateChoice(chosenIndex, btnElement) {
+      const m = activeMissions[currentMissionIndex];
+      const opt = m.options[chosenIndex];
+      const isCorrect = (verifySecretHash(m.id, chosenIndex) === m.targetHash);
+
+      if (isCorrect) {
+        btnElement.classList.add("correct-selected");
+        Array.from(optionsBoxEl.children).forEach(b => b.disabled = true);
+
+        if (!isCurrentMissionDirty) firstTryHits++;
+
+        feedbackBoxEl.className = "feedback-banner show success";
+        feedbackHeadingEl.innerHTML = "✅ Decisión Defensiva Correcta";
+        feedbackDetailEl.innerHTML = opt.successMsg || "¡Has aplicado correctamente el estándar defensivo de EA1!";
+        feedbackHintEl.style.display = "none";
+
+        btnNextEl.style.display = "inline-block";
+        btnNextEl.innerText = (currentMissionIndex === activeMissions.length - 1)
+          ? "Ver Informe Final y Certificación ➔"
+          : "Continuar a la Siguiente Misión ➔";
+      } else {
+        isCurrentMissionDirty = true;
+        failedMissionIds.add(m.id);
+
+        integrityScore = Math.max(10, integrityScore - 8);
+        updateIntegrityDisplay();
+
+        mistakesByTopic.set(m.topic, (mistakesByTopic.get(m.topic) || 0) + 1);
+
+        btnElement.classList.add("wrong-selected");
+        btnElement.disabled = true;
+
+        feedbackBoxEl.className = "feedback-banner show warn";
+        feedbackHeadingEl.innerHTML = `⚠️ ${opt.errorTitle || "Desviación Defensiva"}`;
+        feedbackDetailEl.innerHTML = opt.errorDesc || "La opción seleccionada no sigue el protocolo Blue Team.";
+        feedbackHintEl.style.display = "block";
+        feedbackHintEl.innerHTML = `<strong>Pauta del Playbook:</strong> ${opt.hint || "Revisa los conceptos de la unidad y vuelve a intentarlo."}`;
+      }
+    }
+
+    function updateIntegrityDisplay() {
+      integrityValEl.innerText = `${integrityScore}%`;
+      integrityBarEl.style.width = `${integrityScore}%`;
+      if (integrityScore > 75) {
+        integrityBarEl.style.background = "var(--success)";
+        integrityValEl.style.color = "var(--success)";
+      } else if (integrityScore > 40) {
+        integrityBarEl.style.background = "var(--warning)";
+        integrityValEl.style.color = "var(--warning)";
+      } else {
+        integrityBarEl.style.background = "var(--danger)";
+        integrityValEl.style.color = "var(--danger)";
+      }
+    }
+
+    function advanceMission() {
+      currentMissionIndex++;
+      loadScenario();
+    }
+
+    function showDebrief() {
+      scenarioContainerEl.style.display = "none";
+      debriefContainerEl.style.display = "block";
+
+      document.getElementById("stat-solved").innerText = `${activeMissions.length} / ${activeMissions.length}`;
+      document.getElementById("stat-first-try").innerText = `${firstTryHits} de ${activeMissions.length}`;
+      document.getElementById("stat-contamination").innerText = `${100 - integrityScore}%`;
+
+      const finIntegEl = document.getElementById("stat-final-integrity");
+      finIntegEl.innerText = `${integrityScore}%`;
+      finIntegEl.style.color = integrityScore >= 70 ? "var(--success)" : "var(--warning)";
+
+      const syllabusListEl = document.getElementById("syllabus-list");
+      syllabusListEl.innerHTML = "";
+
+      if (mistakesByTopic.size === 0) {
+        syllabusListEl.innerHTML = "<li style='border-left-color:var(--success); color:#a7f3d0;'><strong>¡Desempeño Sobresaliente!</strong> No se registraron desviaciones metodológicas en NetChile SPA. Dominas los contenidos de EA1 al 100%.</li>";
+      } else {
+        mistakesByTopic.forEach((errCount, topic) => {
+          const li = document.createElement("li");
+          li.innerHTML = `<strong>${topic}</strong>: Se registraron ${errCount} intento(s) fallido(s) antes de elegir la decisión óptima. Repasa esta sección en la Plataforma EA1.`;
+          syllabusListEl.appendChild(li);
+        });
+      }
+
+      document.getElementById("cert-card").style.display = "block";
+      document.getElementById("cert-date-line").innerText = new Date().toLocaleDateString("es-CL", { year: 'numeric', month: 'long', day: 'numeric' });
+
+      const btnRetryFailed = document.getElementById("btn-retry-failed");
+      if (failedMissionIds.size > 0 && activeMissions.length === rawMissions.length) {
+        btnRetryFailed.style.display = "inline-block";
+        btnRetryFailed.innerText = `Repetir ${failedMissionIds.size} Escenario(s) Fallido(s) ↺`;
+      } else {
+        btnRetryFailed.style.display = "none";
+      }
+    }
+
+    function updateCertName() {
+      const nameInput = document.getElementById("student-name-input");
+      const val = nameInput.value.trim();
+      if (val.length > 0) {
+        document.getElementById("cert-name-display").innerText = val.toUpperCase();
+        nameInput.value = "";
+      }
+    }
+
+    function retryFailedMissions() {
+      activeMissions = rawMissions.filter(m => failedMissionIds.has(m.id));
+      currentMissionIndex = 0;
+      failedMissionIds.clear();
+      isCurrentMissionDirty = false;
+      debriefContainerEl.style.display = "none";
+      scenarioContainerEl.style.display = "flex";
+      loadScenario();
+    }
+
+    function resetSimulationFull() {
+      activeMissions = [...rawMissions];
+      currentMissionIndex = 0;
+      integrityScore = 100;
+      firstTryHits = 0;
+      mistakesByTopic.clear();
+      failedMissionIds.clear();
+      updateIntegrityDisplay();
+      debriefContainerEl.style.display = "none";
+      scenarioContainerEl.style.display = "flex";
+      loadScenario();
+    }
+
+    window.onload = loadScenario;
+  </script>
+</body>
+</html>
