@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de Analista SOC/DFIR - TiburonsINC SPA</title>
+  <style>
+    :root {
+      --bg-main: #070d18;
+      --bg-panel: #0d1728;
+      --bg-card: #132238;
+      --border-color: #1f3554;
+      --border-glow: #00e5ff;
+      --text-main: #f0f6fc;
+      --text-muted: #8b9bb4;
+      --primary: #00e5ff;
+      --primary-dim: rgba(0, 229, 255, 0.12);
+      --success: #00ff88;
+      --success-dim: rgba(0, 255, 136, 0.15);
+      --warning: #ffb700;
+      --warning-dim: rgba(255, 183, 0, 0.15);
+      --danger: #ff3366;
+      --danger-dim: rgba(255, 51, 102, 0.18);
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Consolas", "Courier New", Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-stack);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .top-hud {
+      background: var(--bg-panel);
+      border-bottom: 2px solid var(--border-color);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .hud-badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .hud-badge.role {
+      background: #00364d;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .metrics-bar {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .metric-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+    }
+
+    .integrity-bar-wrap {
+      width: 140px;
+      height: 10px;
+      background: #060b13;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .integrity-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--success);
+      transition: width 0.4s ease, background 0.4s ease;
+    }
+
+    main.simulator-stage {
+      flex: 1;
+      max-width: 1050px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .terminal-briefing {
+      background: #040810;
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--primary);
+      border-radius: 8px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #142135;
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .terminal-body {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: #c5d3ea;
+      line-height: 1.6;
+    }
+
+    .terminal-body strong {
+      color: var(--text-main);
+    }
+
+    .terminal-code {
+      background: #09121f;
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
+      color: var(--primary);
+      font-size: 0.9em;
+      border: 1px solid #192b45;
+    }
+
+    .scenario-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.75rem;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .scenario-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .scenario-tag {
+      background: #142944;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.3rem 0.75rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      border: 1px solid #1e416d;
+    }
+
+    .scenario-counter {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .scenario-query {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .options-stack {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .btn-decision {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 1.15rem 1.4rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      outline: none;
+      user-select: none;
+    }
+
+    .btn-decision:hover:not(:disabled) {
+      background: #1b304f;
+      border-color: var(--border-glow);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(0, 229, 255, 0.2);
+    }
+
+    .btn-decision:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-decision .opt-index {
+      background: #091322;
+      border: 1px solid var(--border-color);
+      color: var(--primary);
+      width: 2rem;
+      height: 2rem;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .btn-decision.wrong-selected {
+      border-color: var(--danger) !important;
+      background: var(--danger-dim) !important;
+      color: #ff99aa !important;
+      cursor: not-allowed;
+    }
+
+    .btn-decision.correct-selected {
+      border-color: var(--success) !important;
+      background: var(--success-dim) !important;
+      color: #a7f3d0 !important;
+      box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+    }
+
+    .feedback-banner {
+      display: none;
+      padding: 1.25rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      line-height: 1.5;
+      animation: popIn 0.3s ease;
+    }
+
+    .feedback-banner.show {
+      display: block;
+    }
+
+    .feedback-banner.warn {
+      background: var(--danger-dim);
+      border-left: 5px solid var(--danger);
+      color: #ffd1dc;
+    }
+
+    .feedback-banner.success {
+      background: var(--success-dim);
+      border-left: 5px solid var(--success);
+      color: #bbf7d0;
+    }
+
+    .feedback-heading {
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .feedback-hint {
+      margin-top: 0.5rem;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      background: rgba(0,0,0,0.25);
+      padding: 0.6rem 0.8rem;
+      border-radius: 6px;
+      border-left: 3px solid var(--warning);
+    }
+
+    .scenario-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn-action-primary {
+      background: var(--primary);
+      color: #050a12;
+      border: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 6px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      transition: all 0.2s;
+    }
+
+    .btn-action-primary:hover {
+      background: #5cf2ff;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.4);
+    }
+
+    .debrief-panel {
+      display: none;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 2.2rem;
+      text-align: center;
+    }
+
+    .debrief-title {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1.75rem 0;
+      text-align: left;
+    }
+
+    .stat-card {
+      background: #081220;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+
+    .stat-card .lbl {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .stat-card .val {
+      font-size: 1.8rem;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      color: var(--text-main);
+      margin-top: 0.25rem;
+    }
+
+    .syllabus-box {
+      background: #060c18;
+      border: 1px solid #1e3352;
+      border-radius: 8px;
+      padding: 1.5rem;
+      text-align: left;
+      margin: 1.5rem 0;
+    }
+
+    .syllabus-box h3 {
+      font-size: 1.15rem;
+      color: var(--warning);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .syllabus-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .syllabus-list li {
+      padding: 0.65rem 0.9rem;
+      background: #0d1a2d;
+      border-left: 4px solid var(--danger);
+      border-radius: 0 6px 6px 0;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+    }
+
+    .certificate-card {
+      display: none;
+      background: linear-gradient(135deg, #09172e 0%, #030812 100%);
+      border: 3px solid #ffb700;
+      border-radius: 12px;
+      padding: 2.5rem 2rem;
+      margin-top: 2rem;
+      text-align: center;
+      box-shadow: 0 0 35px rgba(255, 183, 0, 0.2);
+      position: relative;
+    }
+
+    .cert-seal {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: #ffb700;
+      color: #081220;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 1rem;
+      box-shadow: 0 0 15px rgba(255, 183, 0, 0.5);
+    }
+
+    .cert-heading {
+      font-size: 1.6rem;
+      color: #ffb700;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .cert-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .cert-recipient {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #ffffff;
+      border-bottom: 2px dashed #ffb700;
+      display: inline-block;
+      padding: 0.2rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .cert-details {
+      max-width: 650px;
+      margin: 0 auto 1.5rem;
+      color: #cbd5e1;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .cert-signatures {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 2rem;
+      border-top: 1px solid #1f3554;
+      padding-top: 1rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .sig-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sig-line {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--primary);
+    }
+
+    .sig-role {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .input-student-name {
+      background: #081220;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.65rem 1rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      margin-right: 0.5rem;
+      max-width: 280px;
+      width: 100%;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .top-hud { padding: 0.75rem 1rem; }
+      .scenario-query { font-size: 1.15rem; }
+      .btn-decision { padding: 1rem 1.1rem; font-size: 0.98rem; }
+      .scenario-card { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-hud">
+    <div class="brand-title">
+      <span>🛡️ SOC / DFIR OPS</span>
+      <span class="hud-badge role">Analista N1</span>
+      <a href="../index.html" target="_top" class="hud-badge" style="background:#132238; color:#f0f6fc; border:1px solid #1f3554; text-decoration:none;">← Portal Principal</a>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="metric-item">
+        <span class="metric-label">Caso Activo</span>
+        <span class="metric-val" style="color:var(--primary);">TiburonsINC SPA</span>
+      </div>
+
+      <div class="metric-item">
+        <span class="metric-label">Integridad de Evidencia</span>
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <div class="integrity-bar-wrap">
+            <div id="integrity-bar" class="integrity-bar-fill"></div>
+          </div>
+          <span id="integrity-val" class="metric-val" style="color:var(--success);">100%</span>
+        </div>
+      </div>
+
+      <div class="metric-item">
+        <span class="metric-label">Nivel Actual</span>
+        <span id="hud-level" class="metric-val">N1: Forense</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="simulator-stage">
+
+    <!-- SIEM / INCIDENT TELEMETRY FEED -->
+    <section class="terminal-briefing">
+      <div class="terminal-header">
+        <span>CONSOLE FEED // SIEM ALERTA ID: #TI-2026-0928</span>
+        <span id="feed-status" style="color:var(--warning);">● INVESTIGACIÓN EN CURSO</span>
+      </div>
+      <div class="terminal-body" id="feed-text">
+        <strong>INCIDENTE EN TIBURONSINC SPA:</strong> La infraestructura de monitoreo defensivo reportó actividad irregular en la estación de trabajo de diseño industrial (IP <code>192.168.1.105</code>) y conexiones persistentes anómalas. Asume el rol de <strong>Analista SOC N1</strong> para ejecutar el procedimiento forense, analizar artefactos y mitigar el compromiso.
+      </div>
+    </section>
+
+    <!-- SCENARIO CARD -->
+    <section class="scenario-card" id="scenario-container">
+      <div class="scenario-meta">
+        <span class="scenario-tag" id="level-badge">NIVEL 1 - SEMANA 6</span>
+        <span class="scenario-counter" id="scenario-counter">Misión 1 de 11</span>
+      </div>
+
+      <h2 class="scenario-query" id="scenario-question">Cargando escenario operativo...</h2>
+
+      <div class="options-stack" id="options-box"></div>
+
+      <div class="feedback-banner" id="feedback-box">
+        <div class="feedback-heading" id="feedback-heading"></div>
+        <div id="feedback-detail"></div>
+        <div class="feedback-hint" id="feedback-hint"></div>
+      </div>
+
+      <div class="scenario-actions">
+        <button class="btn-action-primary" id="btn-next" onclick="advanceMission()">Continuar al Siguiente Paso ➔</button>
+      </div>
+    </section>
+
+    <!-- DEBRIEFING AND SUMMARY PANEL -->
+    <section class="debrief-panel" id="debrief-container">
+      <h2 class="debrief-title">INFORME FINAL DEL PERITAJE Y TRIAJE</h2>
+      <p style="color:var(--text-muted); font-size:1.05rem;">Auditoría completa de respuesta al incidente en TiburonsINC SPA</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="lbl">Misiones Superadas</div>
+          <div class="val" id="stat-solved" style="color:var(--success);">0 / 11</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">Aciertos a la Primera</div>
+          <div class="val" id="stat-first-try" style="color:var(--primary);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">Contaminación Sufrida</div>
+          <div class="val" id="stat-contamination" style="color:var(--danger);">0%</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">Integridad Forense Final</div>
+          <div class="val" id="stat-final-integrity">100%</div>
+        </div>
+      </div>
+
+      <div class="syllabus-box" id="syllabus-box">
+        <h3>📚 Diagnóstico Formativo del Syllabus (OCY1105)</h3>
+        <p style="color:var(--text-muted); margin-bottom:1rem; font-size:0.95rem;">
+          Basado en los errores procedimentales registrados durante la respuesta, se recomienda reforzar las siguientes materias:
+        </p>
+        <ul class="syllabus-list" id="syllabus-list"></ul>
+      </div>
+
+      <div class="certificate-card" id="cert-card">
+        <div class="cert-seal">🛡️</div>
+        <div class="cert-heading">CERTIFICADO DE RESPUESTA A INCIDENTES</div>
+        <div class="cert-subtitle">OCY1105 CIBERSEGURIDAD DEFENSIVA - DUOC UC</div>
+
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:0.4rem;">Se certifica que:</p>
+        <div class="cert-recipient" id="cert-name-display">ANALISTA DEFENSIVO</div>
+
+        <p class="cert-details">
+          Ha completado exitosamente las tres fases de simulación técnica: <strong>Forense Digital y Cadena de Custodia (Semana 6)</strong>, <strong>Análisis de Red y Triage de Malware (Semanas 7-8)</strong> y <strong>Respuesta a Incidentes en Host Windows (Semana 9)</strong> sobre la infraestructura de <em>TiburonsINC SPA</em>, demostrando competencias operativas de Analista Nivel 1.
+        </p>
+
+        <div class="cert-signatures">
+          <div class="sig-block">
+            <span class="sig-line">Prof. Dennis Arroyo Marín</span>
+            <span class="sig-role">Docente Ciberseguridad Defensiva</span>
+          </div>
+          <div class="sig-block">
+            <span class="sig-line">Duoc UC - Escuela de Informática</span>
+            <span class="sig-role">Laboratorio DFIR &amp; SOC</span>
+          </div>
+          <div class="sig-block">
+            <span class="sig-line" id="cert-date-line">2026</span>
+            <span class="sig-role">Fecha de Validación Forense</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:2rem; display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+        <div id="name-input-group" style="display:flex; align-items:center;">
+          <input type="text" id="student-name-input" class="input-student-name" placeholder="Ingresa tu Nombre y Apellido" maxlength="40">
+          <button class="btn-action-primary" style="display:inline-block;" onclick="updateCertName()">Firmar Certificado</button>
+        </div>
+        <button class="btn-action-primary" id="btn-retry-failed" style="display:none; background:#ffb700; color:#0b1120;" onclick="retryFailedMissions()">Repetir Misiones Fallidas ↺</button>
+        <button class="btn-action-primary" style="display:inline-block; background:#1e3554; color:white;" onclick="resetSimulationFull()">Reiniciar Simulador Completo</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function verifySecretHash(scenId, optIdx) {
+      const token = scenId + "_#_" + optIdx + "_#_DuocTiburons2026";
+      let h = 0;
+      for (let i = 0; i < token.length; i++) {
+        h = ((h << 5) - h) + token.charCodeAt(i);
+        h |= 0;
+      }
+      return h;
+    }
+
+    const rawMissions = [
+      {
+        id: "s6_1",
+        level: "Nivel 1 - Semana 6",
+        topic: "Semana 6: Orden de Volatilidad (RFC 3227)",
+        question: "Llegas presencialmente a la estación comprometida de TiburonsINC SPA (192.168.1.105). El equipo está encendido y tiene un proceso PowerShell sospechoso en ejecución. ¿Cuál es tu primera acción técnica según el orden de volatilidad?",
+        options: [
+          {
+            text: "Desconectar inmediatamente el cable de energía de la pared ('pull the plug') para detener la actividad.",
+            errorTitle: "Pérdida Crítica e Irreversible de Evidencia Volátil",
+            errorDesc: "Apagar el equipo desconectando la energía destruye de inmediato la memoria de acceso aleatorio (RAM), las claves criptográficas temporales, sockets de red y los procesos activos.",
+            hint: "Consulta el RFC 3227 en tus apuntes: la evidencia volátil solo existe mientras el hardware conserve energía continua."
+          },
+          {
+            text: "Capturar la memoria RAM y el estado de las conexiones de red en vivo, preservando el equipo encendido.",
+            successMsg: "¡Procedimiento forense impecable! De acuerdo al RFC 3227, la memoria RAM y las conexiones de red son los datos más volátiles y deben asegurarse antes de cualquier apagado."
+          },
+          {
+            text: "Reiniciar inmediatamente la computadora en Modo Seguro para examinar el disco duro.",
+            errorTitle: "Contaminación por Reinicio del Sistema",
+            errorDesc: "Reiniciar el equipo sobrescribe la memoria RAM, altera marcas de tiempo críticas en el registro y elimina los procesos residentes en memoria del malware.",
+            hint: "Nunca reinicies un host encendido durante el triaje inicial."
+          },
+          {
+            text: "Instalar un software antivirus comercial directamente en el equipo para ejecutar un análisis completo.",
+            errorTitle: "Contaminación Masiva de la Escena Digital",
+            errorDesc: "Instalar programas nuevos en el host bajo investigación sobrescribe sectores de disco, registros de eventos y espacio no asignado (slack space).",
+            hint: "La regla de oro exige no alterar el dispositivo bajo estudio."
+          }
+        ],
+        targetHash: verifySecretHash("s6_1", 1)
+      },
+      {
+        id: "s6_2",
+        level: "Nivel 1 - Semana 6",
+        topic: "Semana 6: Regla de la Mejor Evidencia y Copias Forenses",
+        question: "Para investigar el disco duro incautado de TiburonsINC SPA, el analista junior propone conectarlo a su estación de trabajo y abrir los archivos directamente. ¿Qué directriz metodológica obligatoria debes aplicar?",
+        options: [
+          {
+            text: "Conectar el disco original en modo lectura/escritura y explorar carpetas mediante el explorador de archivos.",
+            errorTitle: "Violación de la Regla de Oro Forense",
+            errorDesc: "Montar un medio de almacenamiento original altera metadatos clave (como fechas de último acceso y configuraciones de registro), violando la autenticidad probatoria.",
+            hint: "Buenas prácticas: NUNCA se trabaja sobre la evidencia original."
+          },
+          {
+            text: "Generar el hash criptográfico SHA-256 del disco original, crear una imagen forense bit a bit con bloqueador de escritura y realizar el peritaje únicamente sobre la copia verificada.",
+            successMsg: "¡Correcto! Cumples con la Regla de la Mejor Evidencia: se protege la muestra original intacta y se valida que el hash de la copia sea matemáticamente idéntico."
+          },
+          {
+            text: "Formatear una partición secundaria del disco original para instalar las utilidades forenses.",
+            errorTitle: "Destrucción Maliciosa o Culposa de Evidencia",
+            errorDesc: "Modificar o formatear cualquier sector del medio original destruye particiones ocultas y archivos eliminados de valor probatorio.",
+            hint: "El medio original debe permanecer intocable."
+          },
+          {
+            text: "Comprimir los archivos del disco original en un archivo .ZIP con contraseña.",
+            errorTitle: "Pérdida de Integridad y Estructura de Sistema de Archivos",
+            errorDesc: "Una compresión lógica de archivos no preserva el espacio no asignado (slack space), clústeres borrados ni metadatos de bajo nivel del sistema.",
+            hint: "Se requiere una copia física completa bit a bit, no un respaldo comprimido simple."
+          }
+        ],
+        targetHash: verifySecretHash("s6_2", 1)
+      },
+      {
+        id: "s6_3",
+        level: "Nivel 1 - Semana 6",
+        topic: "Semana 6: Cadena de Custodia",
+        question: "Debes transferir la imagen forense de TiburonsINC SPA al laboratorio pericial. Según los apuntes, ¿qué campos mínimos e ineludibles deben quedar asentados en el acta de Cadena de Custodia para que sea legalmente admisible?",
+        options: [
+          {
+            text: "Recibido de..., Recibido por..., Fecha, Hora, precinto de embalaje y el Hash criptográfico de verificación.",
+            successMsg: "¡Correcto! La Cadena de Custodia asegura la trazabilidad y la responsabilidad: quién poseía y quién tuvo acceso a la prueba en cada instante."
+          },
+          {
+            text: "Únicamente la firma del gerente general de TiburonsINC SPA y la marca de la computadora.",
+            errorTitle: "Quiebre de Trazabilidad Jurídica",
+            errorDesc: "Omitir a los custodios, la fecha, hora exacta y el hash permite que la defensa en un tribunal impugne la evidencia por no acreditar su inmutabilidad.",
+            hint: "Revisa los 4 campos mínimos de custodia de la Semana 6: Recibido de, Recibido por, Fecha y Hora."
+          },
+          {
+            text: "El reporte de facturación de la empresa y la dirección física de la compañía proveedora de internet.",
+            errorTitle: "Documentación Incompleta e Irrelevante",
+            errorDesc: "Los datos comerciales no certifican quién custodió físicamente el artefacto digital incautado.",
+            hint: "La cadena de custodia registra la entrega-recepción del elemento de prueba."
+          },
+          {
+            text: "El listado de contraseñas de los usuarios de TiburonsINC SPA y el correo personal del analista.",
+            errorTitle: "Violación de Políticas y Falta de Protocolo Forense",
+            errorDesc: "Las contraseñas no forman parte del formulario formal de control de transferencia física de evidencia.",
+            hint: "Rastrea siempre: Quién entrega, quién recibe, cuándo y el hash de integridad."
+          }
+        ],
+        targetHash: verifySecretHash("s6_3", 0)
+      },
+      {
+        id: "s7_1",
+        level: "Nivel 2 - Semana 7",
+        topic: "Semana 7: Filtros Forenses de Red (Wireshark/Tshark)",
+        question: "En la captura 'captura2.pcap' de la red corporativa, necesitas aislar todas las peticiones de resolución de nombres de dominio para ubicar el servidor de Comando y Control (C2). ¿Qué comando de tshark o filtro aplicas?",
+        options: [
+          {
+            text: "tcpdump -r captura2.pcap -n 'port 80 and tcp'",
+            errorTitle: "Filtro Incorrecto de Protocolo",
+            errorDesc: "El puerto TCP 80 analiza tráfico web HTTP sin cifrar, pero la resolución de nombres ocurre mediante DNS (puerto 53 UDP/TCP).",
+            hint: "Busca el protocolo de resolución de nombres."
+          },
+          {
+            text: "tshark -r captura2.pcap -Y 'dns' -T fields -e dns.qry.name | sort -u",
+            successMsg: "¡Filtro exacto! Aislar las consultas DNS permite descubrir peticiones periódicas a dominios sospechosos o algoritmos de generación de dominio (DGA)."
+          },
+          {
+            text: "wireshark -f 'icmp.type == 8'",
+            errorTitle: "Protocolo No Relacionado con Nombres de Dominio",
+            errorDesc: "ICMP tipo 8 filtra peticiones de eco (ping), útil para canales encubiertos pero no para auditar resoluciones de dominio.",
+            hint: "El filtro debe inspeccionar peticiones DNS."
+          },
+          {
+            text: "tshark -r captura2.pcap -Y 'arp'",
+            errorTitle: "Protocolo de Capa de Enlace Inútil para C2 Remoto",
+            errorDesc: "ARP solo mapea direcciones IP con direcciones MAC en la red de área local; no resuelve dominios de internet.",
+            hint: "Usa el protocolo DNS."
+          }
+        ],
+        targetHash: verifySecretHash("s7_1", 1)
+      },
+      {
+        id: "s7_2",
+        level: "Nivel 2 - Semana 7",
+        topic: "Semana 7: Identificación de Indicadores de Compromiso (IoCs)",
+        question: "Al analizar los flujos de red de TiburonsINC SPA, ¿cuál de los siguientes eventos constituye un Indicador de Compromiso (IoC) que señala una intrusión activa?",
+        options: [
+          {
+            text: "Tráfico DNS normal hacia el servidor de resolución local 192.168.1.1 en horario de oficina.",
+            errorTitle: "Falso Positivo / Tráfico Operacional Normal",
+            errorDesc: "Las consultas DNS locales habituales de usuarios navegando representan tráfico basal de la organización, no una intrusión.",
+            hint: "Un IoC refleja anomalías o comportamiento malicioso comprobado."
+          },
+          {
+            text: "Tráfico saliente inusual con transferencias periódicas masivas hacia una IP externa no categorizada por un puerto no estándar.",
+            successMsg: "¡Excelente! El tráfico saliente inusual, las balizas (beaconing) y conexiones anómalas son IoCs clásicos de exfiltración de datos o C2."
+          },
+          {
+            text: "Sincronización horaria legítima por protocolo NTP al puerto 123.",
+            errorTitle: "Operación Estándar de Red",
+            errorDesc: "NTP es el servicio estándar de sincronización horaria requerido por los sistemas operativos y no constituye un compromiso por sí solo.",
+            hint: "Revisa los ejemplos obligatorios de IoCs: tráfico saliente inusual, URLs maliciosas, anomalías de login."
+          },
+          {
+            text: "Recepción de paquetes broadcast ARP solicitando la puerta de enlace predeterminada.",
+            errorTitle: "Comportamiento Nativo de Red Ethernet",
+            errorDesc: "El protocolo ARP es necesario para el funcionamiento de cualquier red TCP/IP conmutada.",
+            hint: "Busca transferencias sospechosas hacia el exterior."
+          }
+        ],
+        targetHash: verifySecretHash("s7_2", 1)
+      },
+      {
+        id: "s8_1",
+        level: "Nivel 2 - Semana 8",
+        topic: "Semana 8: Análisis Estático de Malware y Estructura PE",
+        question: "En la estación del diseñador se encontró el archivo sospechoso 'update_client.exe'. Antes de ejecutarlo, realizas un análisis estático. ¿Qué sección del ejecutable Portable Executable (PE) contiene el código que ejecutará la CPU?",
+        options: [
+          {
+            text: ".rdata",
+            errorTitle: "Sección de Datos de Solo Lectura",
+            errorDesc: "La sección .rdata almacena información de tablas de importación/exportación y cadenas de caracteres de solo lectura, no el código del procesador.",
+            hint: "Revisa la estructura PE en los apuntes: .text, .rdata, .data, .rsrc."
+          },
+          {
+            text: ".text",
+            successMsg: "¡Correcto! La sección .text alberga las instrucciones de máquina y código que la CPU ejecutará directamente."
+          },
+          {
+            text: ".rsrc",
+            errorTitle: "Sección de Recursos",
+            errorDesc: "La sección .rsrc contiene recursos estáticos como íconos, imágenes, menús y diálogos del ejecutable.",
+            hint: "La sección de instrucciones operativas ejecutables es .text."
+          },
+          {
+            text: ".data",
+            errorTitle: "Sección de Variables Globales",
+            errorDesc: "La sección .data almacena variables globales inicializadas accesibles desde cualquier lugar del programa.",
+            hint: "El código ejecutable CPU reside en .text."
+          }
+        ],
+        targetHash: verifySecretHash("s8_1", 1)
+      },
+      {
+        id: "s8_2",
+        level: "Nivel 2 - Semana 8",
+        topic: "Semana 8: Laboratorio Seguro y Análisis Dinámico",
+        question: "Necesitas observar el comportamiento dinámico de 'update_client.exe' (conexiones C2, claves de registro creadas y procesos hijos). ¿Dónde y cómo debes detonar la muestra?",
+        options: [
+          {
+            text: "Ejecutarlo en el servidor principal de la empresa para ver si el antivirus corporativo lo bloquea.",
+            errorTitle: "Riesgo Catastrófico de Infección en Producción",
+            errorDesc: "Nunca se detona malware en entornos de producción: infectará la red interna, comprometerá otros hosts y cifrará datos sensibles.",
+            hint: "Los apuntes exigen software de virtualización y sandboxes para aislar la muestra."
+          },
+          {
+            text: "Detonarlo exclusivamente dentro de un entorno virtualizado aislado (sandbox como Any.Run o VM en VirtualBox/VMware sin conexión a producción).",
+            successMsg: "¡Impecable! El análisis dinámico exige aislamiento estricto en sandbox para registrar conducta sin contaminar la infraestructura de la empresa."
+          },
+          {
+            text: "Subir el archivo al portal web de Recursos Humanos para que los empleados lo prueben.",
+            errorTitle: "Falta Gravísima de Seguridad Operacional",
+            errorDesc: "Distribuir una muestra sospechosa a usuarios finales expone masivamente la organización al ciberdelito.",
+            hint: "Aísla la muestra en una sandbox controlada."
+          },
+          {
+            text: "Renombrar la extensión de .exe a .jpg y abrirlo con el visor de fotos de Windows.",
+            errorTitle: "Práctica Ineficaz y Potencialmente Peligrosa",
+            errorDesc: "Cambiar la extensión no permite analizar el comportamiento dinámico de un binario PE compilado.",
+            hint: "Usa herramientas de sandboxing y depuradores (Any.Run, tria.ge, VMs aisladas)."
+          }
+        ],
+        targetHash: verifySecretHash("s8_2", 1)
+      },
+      {
+        id: "s9_1",
+        level: "Nivel 3 - Semana 9",
+        topic: "Semana 9: Pregunta 1 - ¿Existe malware activo en el sistema?",
+        question: "Pregunta clave 1 en el host Windows: ¿Hay algún malware activo? ¿Qué herramienta y síntoma en el árbol de procesos confirman la presencia de código malicioso activo?",
+        options: [
+          {
+            text: "Process Hacker, identificando un proceso anómalo powershell.exe ejecutándose de forma ilegítima bajo un proceso padre como excel.exe.",
+            successMsg: "¡Correcto! Process Hacker permite auditar el árbol de procesos; un shell interactivo hijo de un documento ofimático es síntoma directo de intrusión."
+          },
+          {
+            text: "El Bloc de Notas, revisando si hay archivos de texto vacíos en el escritorio.",
+            errorTitle: "Herramienta Inadecuada para Triage de Procesos",
+            errorDesc: "El Bloc de Notas es un editor de texto, no permite inspeccionar el espacio de memoria ni los descriptores de procesos en ejecución.",
+            hint: "Revisa las herramientas de la Semana 9: Process Hacker, tasklist, Get-Process."
+          },
+          {
+            text: "La herramienta Paint, abriendo los archivos de captura de pantalla.",
+            errorTitle: "Acción No Técnica",
+            errorDesc: "Paint no tiene capacidades de telemetría de endpoints ni de gestión de procesos del sistema operativo.",
+            hint: "Usa Process Hacker o tasklist."
+          },
+          {
+            text: "Desinstalar la tarjeta de red desde el Panel de Control y reiniciar.",
+            errorTitle: "Acción Destructiva sin Diagnóstico",
+            errorDesc: "Desinstalar hardware no responde si hay malware corriendo activamente en la memoria RAM.",
+            hint: "Inspecciona los procesos con Process Hacker o PowerShell."
+          }
+        ],
+        targetHash: verifySecretHash("s9_1", 0)
+      },
+      {
+        id: "s9_2",
+        level: "Nivel 3 - Semana 9",
+        topic: "Semana 9: Pregunta 2 - ¿Hay comunicación interna o externa sospechosa?",
+        question: "Pregunta clave 2: ¿Hay alguna comunicación sospechosa? Como Analista N1, ¿qué comando de PowerShell o herramienta de consola empleas para verificar sockets a la escucha o conexiones C2 activas?",
+        options: [
+          {
+            text: "Get-LocalUser",
+            errorTitle: "Comando Orientado a Cuentas, No a Red",
+            errorDesc: "Get-LocalUser lista las cuentas locales de usuario en Windows, pero no muestra conexiones TCP ni puertos de red.",
+            hint: "Para sockets de red en PowerShell se utiliza Get-NetTCPConnection o netstat."
+          },
+          {
+            text: "Get-NetTCPConnection -State Listen (o netstat -an)",
+            successMsg: "¡Comando preciso! Get-NetTCPConnection y netstat -an permiten identificar puertos en escucha (backdoors) y conexiones establecidas con IPs externas de mando C2."
+          },
+          {
+            text: "wmic product get name",
+            errorTitle: "Comando de Inventario de Software Instalado",
+            errorDesc: "Este comando enumera aplicaciones instaladas mediante Windows Installer, no conexiones de red vivas.",
+            hint: "Usa comandos de sockets TCP de la Semana 9."
+          },
+          {
+            text: "ping 127.0.0.1",
+            errorTitle: "Comprobación de Loopback Local Sin Valor de Triage",
+            errorDesc: "Hacer ping al loopback solo prueba la pila TCP/IP interna del equipo, no detecta conexiones remotas establecidas por el adversario.",
+            hint: "Examina las conexiones de red activas con Get-NetTCPConnection."
+          }
+        ],
+        targetHash: verifySecretHash("s9_2", 1)
+      },
+      {
+        id: "s9_3",
+        level: "Nivel 3 - Semana 9",
+        topic: "Semana 9: Pregunta 3 - ¿Hay persistencia?",
+        question: "Pregunta clave 3: ¿Hay alguna persistencia? El atacante quiere asegurar su acceso tras un reinicio. ¿Qué herramienta de Sysinternals y qué ID de Evento de Windows te permiten auditar la instalación de servicios maliciosos?",
+        options: [
+          {
+            text: "Herramienta Autoruns y búsqueda en el Visor de Eventos del ID 4697 ('Se instaló un servicio en el sistema').",
+            successMsg: "¡Excelente! Autoruns es la herramienta clave para auditar claves de registro Run y tareas, mientras que el ID 4697 detecta servicios maliciosos recién creados."
+          },
+          {
+            text: "El desfragmentador de disco de Windows y el ID de evento 1000.",
+            errorTitle: "Herramienta de Mantenimiento de Disco Inadecuada",
+            errorDesc: "Desfragmentar reorganiza sectores físicos del disco y destruye evidencias forenses, sin revelar mecanismos de persistencia.",
+            hint: "Usa Autoruns y los IDs de eventos descritos en la Semana 9."
+          },
+          {
+            text: "FullEventLogView filtrando exclusivamente el ID 4624 (Inicio de sesión exitoso).",
+            errorTitle: "Evento Insuficiente para Persistencia de Servicios",
+            errorDesc: "El ID 4624 audita inicios de sesión de usuarios, pero la creación de un nuevo servicio encubierto se registra con el ID 4697.",
+            hint: "Para servicios creados busca el ID 4697."
+          },
+          {
+            text: "Comando 'echo %username%' en la consola CMD.",
+            errorTitle: "Comando Sin Alcance Forense de Persistencia",
+            errorDesc: "Imprimir la variable de entorno del usuario activo no audita tareas programadas ni claves de registro de autoarranque.",
+            hint: "Revisa Autoruns y el Event ID 4697."
+          }
+        ],
+        targetHash: verifySecretHash("s9_3", 0)
+      },
+      {
+        id: "s9_4",
+        level: "Nivel 3 - Semana 9",
+        topic: "Semana 9: Fases del IR - Contención (Alcance)",
+        question: "Has confirmado que el endpoint de TiburonsINC SPA tiene malware activo dialogando con una IP C2 externa. Siguiendo el procedimiento formal del curso, ¿cuál es la acción de contención inmediata adecuada?",
+        options: [
+          {
+            text: "Apagar el servidor de golpe y desconectar la alimentación eléctrica del centro de datos.",
+            errorTitle: "Destrucción Injustificada de Memoria Volátil",
+            errorDesc: "Como aprendiste en la Semana 6, apagar la máquina borra la memoria RAM y dificulta el análisis forense posterior.",
+            hint: "Aislar la máquina no requiere apagarla."
+          },
+          {
+            text: "Aislar inmediatamente el dispositivo de la red (desconexión de cable o aislamiento de puerto/VLAN) manteniéndolo encendido para evitar la propagación lateral y preservar la RAM.",
+            successMsg: "¡Procedimiento de Contención Perfecto! Aislar el host detiene el avance lateral del atacante y previene fuga de datos, resguardando la evidencia volátil viva."
+          },
+          {
+            text: "Esperar 48 horas para ver si el atacante decide cerrar la sesión por su propia cuenta.",
+            errorTitle: "Omisión Grave de Respuesta Operativa",
+            errorDesc: "No actuar permite al atacante expandirse lateralmente, robar credenciales de dominio y cifrar la totalidad de la red corporativa.",
+            hint: "La fase de Contención exige aislar inmediatamente los sistemas afectados."
+          },
+          {
+            text: "Formatear de inmediato el disco duro y reinstalar Windows sin capturar evidencias.",
+            errorTitle: "Borrado Completo de Pruebas y Causa Raíz Desconocida",
+            errorDesc: "Formatear sin investigar impide determinar la causa raíz, dejando las mismas vulnerabilidades abiertas para futuros ataques.",
+            hint: "Primero contiene aislando la red; la erradicación y reinstalación se realiza tras el peritaje."
+          }
+        ],
+        targetHash: verifySecretHash("s9_4", 1)
+      }
+    ];
+
+    let currentMissionIndex = 0;
+    let activeMissions = [...rawMissions];
+    let integrityScore = 100;
+    let firstTryHits = 0;
+    let mistakesByTopic = new Map();
+    let failedMissionIds = new Set();
+    let isCurrentMissionDirty = false;
+
+    const hudLevelEl = document.getElementById("hud-level");
+    const integrityBarEl = document.getElementById("integrity-bar");
+    const integrityValEl = document.getElementById("integrity-val");
+    const feedTextEl = document.getElementById("feed-text");
+    const levelBadgeEl = document.getElementById("level-badge");
+    const scenarioCounterEl = document.getElementById("scenario-counter");
+    const scenarioQuestionEl = document.getElementById("scenario-question");
+    const optionsBoxEl = document.getElementById("options-box");
+    const feedbackBoxEl = document.getElementById("feedback-box");
+    const feedbackHeadingEl = document.getElementById("feedback-heading");
+    const feedbackDetailEl = document.getElementById("feedback-detail");
+    const feedbackHintEl = document.getElementById("feedback-hint");
+    const btnNextEl = document.getElementById("btn-next");
+    const scenarioContainerEl = document.getElementById("scenario-container");
+    const debriefContainerEl = document.getElementById("debrief-container");
+
+    function loadScenario() {
+      if (currentMissionIndex >= activeMissions.length) {
+        showDebrief();
+        return;
+      }
+
+      isCurrentMissionDirty = false;
+      const m = activeMissions[currentMissionIndex];
+
+      levelBadgeEl.innerText = m.level;
+      hudLevelEl.innerText = m.level.split("-")[0].trim();
+      scenarioCounterEl.innerText = `Misión ${currentMissionIndex + 1} de ${activeMissions.length}`;
+      scenarioQuestionEl.innerText = m.question;
+
+      feedbackBoxEl.className = "feedback-banner";
+      feedbackHeadingEl.innerText = "";
+      feedbackDetailEl.innerText = "";
+      feedbackHintEl.innerText = "";
+      btnNextEl.style.display = "none";
+      optionsBoxEl.innerHTML = "";
+
+      m.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "btn-decision";
+        btn.id = `opt-btn-${idx}`;
+        btn.onclick = () => evaluateChoice(idx, btn);
+
+        const indexIndicator = document.createElement("span");
+        indexIndicator.className = "opt-index";
+        indexIndicator.innerText = String.fromCharCode(65 + idx);
+
+        const textSpan = document.createElement("span");
+        textSpan.innerText = opt.text;
+
+        btn.appendChild(indexIndicator);
+        btn.appendChild(textSpan);
+        optionsBoxEl.appendChild(btn);
+      });
+
+      feedTextEl.innerHTML = `<strong>TIBURONSINC SPA [FASE ${m.level.toUpperCase()}]:</strong> Respondiendo requerimiento pericial sobre el activo bajo investigación. Selecciona la acción que respete los estándares defensivos del curso.`;
+    }
+
+    function evaluateChoice(chosenIndex, btnElement) {
+      const m = activeMissions[currentMissionIndex];
+      const opt = m.options[chosenIndex];
+
+      const isCorrect = (verifySecretHash(m.id, chosenIndex) === m.targetHash);
+
+      if (isCorrect) {
+        btnElement.classList.add("correct-selected");
+        Array.from(optionsBoxEl.children).forEach(b => b.disabled = true);
+
+        if (!isCurrentMissionDirty) {
+          firstTryHits++;
+        }
+
+        feedbackBoxEl.className = "feedback-banner show success";
+        feedbackHeadingEl.innerHTML = "✅ Procedimiento Operativo Correcto";
+        feedbackDetailEl.innerHTML = opt.successMsg || "¡Has ejecutado la decisión técnicamente correcta según el procedimiento formal del curso!";
+        feedbackHintEl.style.display = "none";
+
+        btnNextEl.style.display = "inline-block";
+        if (currentMissionIndex === activeMissions.length - 1) {
+          btnNextEl.innerText = "Ver Informe de Triaje y Certificación ➔";
+        } else {
+          btnNextEl.innerText = "Continuar a la Siguiente Misión ➔";
+        }
+      } else {
+        isCurrentMissionDirty = true;
+        failedMissionIds.add(m.id);
+
+        integrityScore = Math.max(10, integrityScore - 8);
+        updateIntegrityDisplay();
+
+        const count = mistakesByTopic.get(m.topic) || 0;
+        mistakesByTopic.set(m.topic, count + 1);
+
+        btnElement.classList.add("wrong-selected");
+        btnElement.disabled = true;
+
+        feedbackBoxEl.className = "feedback-banner show warn";
+        feedbackHeadingEl.innerHTML = `⚠️ ${opt.errorTitle || "Desviación del Procedimiento Forense"}`;
+        feedbackDetailEl.innerHTML = opt.errorDesc || "La acción seleccionada no cumple con las directrices de respuesta a incidentes.";
+        feedbackHintEl.style.display = "block";
+        feedbackHintEl.innerHTML = `<strong>Pauta del Playbook:</strong> ${opt.hint || "Revisa el orden de operaciones y vuelve a intentarlo con otra opción."}`;
+      }
+    }
+
+    function updateIntegrityDisplay() {
+      integrityValEl.innerText = `${integrityScore}%`;
+      integrityBarEl.style.width = `${integrityScore}%`;
+      if (integrityScore > 75) {
+        integrityBarEl.style.background = "var(--success)";
+        integrityValEl.style.color = "var(--success)";
+      } else if (integrityScore > 40) {
+        integrityBarEl.style.background = "var(--warning)";
+        integrityValEl.style.color = "var(--warning)";
+      } else {
+        integrityBarEl.style.background = "var(--danger)";
+        integrityValEl.style.color = "var(--danger)";
+      }
+    }
+
+    function advanceMission() {
+      currentMissionIndex++;
+      loadScenario();
+    }
+
+    function showDebrief() {
+      scenarioContainerEl.style.display = "none";
+      debriefContainerEl.style.display = "block";
+
+      document.getElementById("stat-solved").innerText = `${activeMissions.length} / ${activeMissions.length}`;
+      document.getElementById("stat-first-try").innerText = `${firstTryHits} de ${activeMissions.length}`;
+      document.getElementById("stat-contamination").innerText = `${100 - integrityScore}%`;
+
+      const finIntegEl = document.getElementById("stat-final-integrity");
+      finIntegEl.innerText = `${integrityScore}%`;
+      finIntegEl.style.color = integrityScore >= 70 ? "var(--success)" : "var(--warning)";
+
+      const syllabusListEl = document.getElementById("syllabus-list");
+      syllabusListEl.innerHTML = "";
+
+      if (mistakesByTopic.size === 0) {
+        syllabusListEl.innerHTML = "<li style='border-left-color:var(--success); color:#a7f3d0;'><strong>¡Desempeño Impecable!</strong> No se registraron desviaciones metodológicas en la investigación de TiburonsINC SPA. Dominas el syllabus al 100%.</li>";
+      } else {
+        mistakesByTopic.forEach((errCount, topic) => {
+          const li = document.createElement("li");
+          li.innerHTML = `<strong>${topic}</strong>: Se registraron ${errCount} intentos fallidos antes de aplicar la técnica adecuada. Repasa los conceptos y comandos de esta unidad.`;
+          syllabusListEl.appendChild(li);
+        });
+      }
+
+      const certCardEl = document.getElementById("cert-card");
+      certCardEl.style.display = "block";
+      document.getElementById("cert-date-line").innerText = new Date().toLocaleDateString("es-CL", { year: 'numeric', month: 'long', day: 'numeric' });
+
+      const btnRetryFailed = document.getElementById("btn-retry-failed");
+      if (failedMissionIds.size > 0 && activeMissions.length === rawMissions.length) {
+        btnRetryFailed.style.display = "inline-block";
+        btnRetryFailed.innerText = `Repetir ${failedMissionIds.size} Escenario(s) Fallido(s) ↺`;
+      } else {
+        btnRetryFailed.style.display = "none";
+      }
+    }
+
+    function updateCertName() {
+      const nameInput = document.getElementById("student-name-input");
+      const val = nameInput.value.trim();
+      if (val.length > 0) {
+        document.getElementById("cert-name-display").innerText = val.toUpperCase();
+        nameInput.value = "";
+      }
+    }
+
+    function retryFailedMissions() {
+      activeMissions = rawMissions.filter(m => failedMissionIds.has(m.id));
+      currentMissionIndex = 0;
+      failedMissionIds.clear();
+      isCurrentMissionDirty = false;
+      debriefContainerEl.style.display = "none";
+      scenarioContainerEl.style.display = "flex";
+      loadScenario();
+    }
+
+    function resetSimulationFull() {
+      activeMissions = [...rawMissions];
+      currentMissionIndex = 0;
+      integrityScore = 100;
+      firstTryHits = 0;
+      mistakesByTopic.clear();
+      failedMissionIds.clear();
+      updateIntegrityDisplay();
+      debriefContainerEl.style.display = "none";
+      scenarioContainerEl.style.display = "flex";
+      loadScenario();
+    }
+
+    window.onload = loadScenario;
+  </script>
+</body>
+</html>

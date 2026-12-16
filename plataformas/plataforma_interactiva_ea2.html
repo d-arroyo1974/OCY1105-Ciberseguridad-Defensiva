@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EA2: Forense Digital y Respuesta a Incidentes - OCY1105</title>
+  <style>
+    :root {
+      --bg-dark: #0b1120;
+      --bg-card: #151f32;
+      --bg-card-hover: #1e293b;
+      --border-color: #2a374f;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --accent: #10b981;
+      --accent-warn: #f59e0b;
+      --accent-danger: #ef4444;
+      --duoc-yellow: #ffb703;
+      --duoc-blue: #023047;
+      --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      line-height: 1.6;
+      font-size: 1.05rem;
+      padding-top: 75px;
+      overflow-x: hidden;
+    }
+
+    /* BARRA SUPERIOR FIJA */
+    nav.top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 75px;
+      background: rgba(11, 17, 32, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      z-index: 1000;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .brand span.badge {
+      background: #0284c7;
+      color: white;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      letter-spacing: 0.05em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      list-style: none;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 0.5rem 0.9rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease-in-out;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background-color: var(--bg-card);
+      border-color: var(--border-color);
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background-color: #0c2d48;
+      border-color: var(--primary);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    main.container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 5rem;
+    }
+
+    /* SECCIONES Y MODOS DE VISUALIZACIÓN */
+    .module-section {
+      display: none;
+      animation: fadeIn 0.3s ease-in-out forwards;
+    }
+
+    .module-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ENCABEZADOS Y TIPOGRAFÍA */
+    h1, h2, h3, h4 {
+      color: var(--text-main);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 0.75rem;
+      color: #38bdf8;
+    }
+
+    h2 {
+      font-size: 1.7rem;
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    h3 {
+      font-size: 1.3rem;
+      margin: 1.25rem 0 0.5rem;
+      color: #7dd3fc;
+    }
+
+    p {
+      margin-bottom: 1rem;
+      color: #cbd5e1;
+    }
+
+    /* TARJETAS DE CONTENIDO */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* DESTACADOS Y EJEMPLOS OBLIGATORIOS */
+    .concept-box {
+      background: #0f172a;
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.2rem;
+      margin: 1rem 0;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .concept-box.danger {
+      border-left-color: var(--accent-danger);
+    }
+
+    .concept-box.success {
+      border-left-color: var(--accent);
+    }
+
+    .concept-box.warning {
+      border-left-color: var(--accent-warn);
+    }
+
+    .concept-title {
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.3rem;
+      display: block;
+    }
+
+    .example-tag {
+      display: inline-block;
+      background: #1e3a5f;
+      color: #38bdf8;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* CASO PRÁCTICO */
+    .practical-case {
+      background: #132337;
+      border: 1px dashed #38bdf8;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin: 1.5rem 0;
+    }
+
+    .practical-case-header {
+      font-weight: 800;
+      color: var(--duoc-yellow);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    /* NUEVOS ESTILOS: CONSOLAS INTERACTIVAS Y TABLAS DE COMANDOS */
+    .terminal-box {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      margin: 1.25rem 0;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .terminal-header {
+      background: #0f172a;
+      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1e293b;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .terminal-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .terminal-dot.red { background: #ef4444; }
+    .terminal-dot.yellow { background: #f59e0b; }
+    .terminal-dot.green { background: #10b981; }
+
+    .terminal-body {
+      padding: 1rem 1.25rem;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+      overflow-x: auto;
+      max-height: 320px;
+    }
+
+    .terminal-prompt {
+      color: #10b981;
+      font-weight: bold;
+    }
+
+    .terminal-cmd {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .terminal-output {
+      color: #cbd5e1;
+      margin-top: 0.35rem;
+      white-space: pre-wrap;
+    }
+
+    .cmd-badge {
+      background: #1e3a5f;
+      color: #7dd3fc;
+      font-family: monospace;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.88rem;
+    }
+
+    .interactive-lab-card {
+      background: #0c1a2d;
+      border: 2px solid #0284c7;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .lab-step-btn {
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+      color: #f1f5f9;
+      padding: 0.65rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-family: monospace;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lab-step-btn:hover {
+      background: #0369a1;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .lab-step-btn.completed {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.15);
+      color: #a7f3d0;
+    }
+
+    .cmd-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+
+    .cmd-table th, .cmd-table td {
+      border: 1px solid var(--border-color);
+      padding: 0.7rem 0.85rem;
+      text-align: left;
+    }
+
+    .cmd-table th {
+      background: #172554;
+      color: #60a5fa;
+      font-weight: 700;
+    }
+
+    .cmd-table td {
+      background: #0b1324;
+    }
+
+    .cmd-table code {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    /* TABLAS ESTILIZADAS */
+    .styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    .styled-table th, .styled-table td {
+      border: 1px solid var(--border-color);
+      padding: 0.75rem 1rem;
+      text-align: left;
+    }
+
+    .styled-table th {
+      background-color: #1e293b;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .styled-table tr:nth-child(even) {
+      background-color: #0f172a;
+    }
+
+    /* ESQUEMAS VISUALES SVG Y CONTENEDORES */
+    .schema-wrapper {
+      background: #090e17;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .schema-caption {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+      font-style: italic;
+    }
+
+    /* SIMULADOR DE TRIAJE */
+    .sim-card {
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .sim-terminal {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      padding: 1rem;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.9rem;
+      color: #38bdf8;
+      margin-bottom: 1.25rem;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .sim-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .sim-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: var(--text-main);
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sim-btn:hover:not(:disabled) {
+      background: #273549;
+      border-color: var(--primary);
+    }
+
+    .sim-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .sim-feedback {
+      padding: 1rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .sim-feedback.show {
+      display: block;
+    }
+
+    .sim-feedback.correct {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--accent);
+      color: #a7f3d0;
+    }
+
+    .sim-feedback.wrong {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--accent-danger);
+      color: #fca5a5;
+    }
+
+    .sim-feedback.completed {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--primary);
+      color: #bae6fd;
+    }
+
+    /* AUTOEVALUACIÓN */
+    .quiz-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-question {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .quiz-toggle-btn {
+      background: #1e293b;
+      color: var(--primary);
+      border: 1px solid #334155;
+      padding: 0.4rem 0.8rem;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .quiz-toggle-btn:hover {
+      background: #0284c7;
+      color: white;
+    }
+
+    .quiz-answer {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: #0f172a;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    .quiz-answer.show {
+      display: block;
+      animation: fadeIn 0.2s ease-in;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      background: #090e17;
+    }
+
+    /* BOTONES ÍNDICE PORTADA */
+    .index-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .index-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+      text-decoration: none;
+      display: block;
+    }
+
+    .index-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+      background: var(--bg-card-hover);
+    }
+
+    .index-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .index-title {
+      color: var(--text-main);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0.35rem 0 0.5rem;
+    }
+
+    .index-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        font-size: 1rem;
+        padding-top: 120px;
+      }
+      nav.top-bar {
+        height: auto;
+        padding: 0.75rem 1rem;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .nav-links {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      h1 { font-size: 1.7rem; }
+      h2 { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVEGACIÓN SUPERIOR FIJA -->
+  <nav class="top-bar">
+    <div class="brand">
+      <span>🛡️ OCY1105</span>
+      <span class="badge">Duoc UC</span>
+    </div>
+    <ul class="nav-links">
+      <li><a class="nav-btn" href="../index.html" target="_top" style="text-decoration:none; display:inline-block;">← Portal</a></li>
+      <li><button class="nav-btn active" onclick="showSection('sec-portada')">Portada</button></li>
+      <li><button class="nav-btn" onclick="showSection('sec-semana6')">Semana 6: Forense</button></li>
+      <li><button class="nav-btn" onclick="showSection('sec-semana7')">Semana 7: Redes</button></li>
+      <li><button class="nav-btn" onclick="showSection('sec-semana8')">Semana 8: Malware</button></li>
+      <li><button class="nav-btn" onclick="showSection('sec-semana9')">Semana 9: Incidentes</button></li>
+      <li><button class="nav-btn" onclick="showSection('sec-quiz')">Autoevaluación</button></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+
+    <!-- SECCIÓN 0: PORTADA E ÍNDICE -->
+    <section id="sec-portada" class="module-section active">
+      <div class="card" style="border-top: 4px solid var(--primary); text-align: center; padding: 2.5rem 1.5rem;">
+        <span class="badge" style="background:#0284c7; padding: 0.3rem 0.8rem; font-size:0.85rem; border-radius: 9999px;">ASIGNATURA: CIBERSEGURIDAD DEFENSIVA</span>
+        <h1 style="margin-top: 1rem;">EA2: Forense Digital y Respuesta a Incidentes</h1>
+        <p style="max-width: 800px; margin: 0 auto 1.5rem; font-size: 1.15rem; color: #cbd5e1;">
+          Plataforma de estudio y repaso técnico para estudiantes de Duoc UC. Diseñada para consolidar las competencias de investigación forense, recolección de evidencia admisible, análisis de artefactos y contención de amenazas en host y red.
+        </p>
+        <div style="display: inline-flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+          <button class="nav-btn active" style="font-size: 1rem; padding: 0.6rem 1.2rem;" onclick="showSection('sec-semana6')">Comenzar Repaso 🚀</button>
+          <button class="nav-btn" style="font-size: 1rem; padding: 0.6rem 1.2rem;" onclick="showSection('sec-quiz')">Ir a Autoevaluación 📝</button>
+        </div>
+      </div>
+
+      <h2>Índice Temático de la Experiencia de Aprendizaje</h2>
+      <div class="index-grid">
+        <div class="index-card" onclick="showSection('sec-semana6')">
+          <span class="index-badge">Semana 6</span>
+          <div class="index-title">Introducción a la Forense Digital</div>
+          <div class="index-desc">Definición, objetivos, etapas forenses, datos volátiles vs no volátiles (RFC 3227), roles de seguridad y cadena de custodia.</div>
+        </div>
+
+        <div class="index-card" onclick="showSection('sec-semana7')">
+          <span class="index-badge">Semana 7</span>
+          <div class="index-title">Investigación de Evidencias de Red</div>
+          <div class="index-desc">Análisis post mortem vs tiempo real, Indicadores de Compromiso (IoC), tipos de evidencia de red y correlación de eventos.</div>
+        </div>
+
+        <div class="index-card" onclick="showSection('sec-semana8')">
+          <span class="index-badge">Semana 8</span>
+          <div class="index-title">Análisis de Malware</div>
+          <div class="index-desc">Tipología de amenazas, laboratorios seguros de virtualización, análisis estático (PE, headers) vs dinámico (sandboxing, comportamiento).</div>
+        </div>
+
+        <div class="index-card" onclick="showSection('sec-semana9')">
+          <span class="index-badge">Semana 9</span>
+          <div class="index-title">Respuesta a Incidentes (IR)</div>
+          <div class="index-desc">Fases del IR en Windows/Linux, las 3 preguntas clave del host, herramientas (Sysinternals, CLI) y simulación de triaje N1.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 1: SEMANA 6 -->
+    <section id="sec-semana6" class="module-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <h2>Semana 6: Introducción a la Forense Digital</h2>
+        <span class="badge" style="background:#0369a1; padding:0.3rem 0.6rem; border-radius:4px;">DFIR &amp; Cadena de Custodia</span>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔍 Definición y Objetivos de la Forense Digital</div>
+        <p>
+          Es el proceso de <strong>identificar, recolectar, preservar, analizar e interpretar</strong> datos digitales de forma que sean legalmente admisibles en procedimientos judiciales y administrativos.
+        </p>
+        <p>
+          <strong>Objetivos principales:</strong> Proteger la integridad de los sistemas de TI, minimizar pérdidas organizacionales tras incidentes, identificar y preservar evidencias de delitos informáticos (fraude, robo de propiedad intelectual, espionaje corporativo) y responder eficazmente resguardando la reputación institucional.
+        </p>
+
+        <h3>Etapas del Proceso Forense Digital</h3>
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Etapa</th>
+              <th>Propósito Operativo</th>
+              <th>Regla de Oro</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Adquisición</strong></td>
+              <td>Recolección de datos desde los dispositivos digitales creando copias exactas bit a bit.</td>
+              <td>Uso de bloqueadores de escritura (*write blockers*).</td>
+            </tr>
+            <tr>
+              <td><strong>2. Preservación</strong></td>
+              <td>Mantener inalterable la evidencia desde la recolección hasta el tribunal.</td>
+              <td><strong>Nunca operar sobre la evidencia original</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Análisis</strong></td>
+              <td>Inspección detallada de datos con herramientas especializadas para identificar patrones.</td>
+              <td>Uso de entornos forenses aislados.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Interpretación</strong></td>
+              <td>Contextualizar los datos hallados para determinar su relevancia y valor probatorio.</td>
+              <td>Reconstrucción de la línea de tiempo (*timeline*).</td>
+            </tr>
+            <tr>
+              <td><strong>5. Documentación</strong></td>
+              <td>Registro minucioso de cada acción, técnica y comando aplicado.</td>
+              <td>Asegurar la reproducibilidad del proceso.</td>
+            </tr>
+            <tr>
+              <td><strong>6. Presentación</strong></td>
+              <td>Preparación y entrega de informes periciales comprensibles y legalmente admisibles.</td>
+              <td>Claridad técnica para jueces y directores.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- CONCEPTOS CLAVE OBLIGATORIOS -->
+      <div class="card">
+        <div class="card-title">📌 Conceptos Clave Obligatorios</div>
+
+        <div class="concept-box warning">
+          <span class="concept-title">1. Cadena de Custodia (Garantía de Integridad)</span>
+          <p>
+            Es la «secuencia lógica de recopilación de pruebas, ya sean físicas o electrónicas en casos legales». Si se rompe o no se registra con rigor, las pruebas pueden declararse <strong>inadmisibles en los tribunales</strong>.
+          </p>
+          <span class="example-tag">Ejemplo Concreto de Trazabilidad:</span>
+          <p>
+            Al incautar un disco o memoria en una investigación, la ficha de custodia debe registrar obligatoriamente:
+            <br>• <strong>Quién entrega (Recibido de):</strong> Juan Pérez (Administrador de Infraestructura).
+            <br>• <strong>Quién recibe (Recibido por):</strong> Carlos Soto (Analista Forense DFIR).
+            <br>• <strong>Cuándo (Fecha y Hora):</strong> 2026-09-15 14:32:10 UTC.
+            <br>• <strong>Cómo y con qué integridad:</strong> Disco embalado en bolsa antiestática con precinto Nº 45812, generando hash SHA-256 inicial: <code style="color:#38bdf8;">a3f5...d91e</code>.
+          </p>
+        </div>
+
+        <div class="concept-box">
+          <span class="concept-title">2. Evidencia Volátil vs. Evidencia No Volátil (RFC 3227)</span>
+          <p>
+            La fragilidad de la evidencia digital obliga al analista a seguir el <strong>Orden de Volatilidad</strong> para evitar la pérdida irreparable de datos al apagar o reiniciar el equipo.
+          </p>
+          <span class="example-tag">Ejemplo Concreto:</span>
+          <p>
+            • <strong>Datos Volátiles (Requieren energía constante):</strong> Memoria RAM, hora del sistema, usuarios con sesión activa, conexiones de red establecidas, mapeo de proceso a puerto, contenido del portapapeles y comandos en memoria. <em>Si se desenchufa el equipo de golpe, se destruyen para siempre.</em>
+            <br>
+            • <strong>Datos No Volátiles (Permanentes en almacenamiento secundario):</strong> Archivos en discos duros/SSD, registros de eventos (Event Logs), archivos de intercambio (swap), claves de Registro de Windows, clústeres no asignados y espacio libre (*slack space*). <em>Permanecen intactos con el equipo apagado.</em>
+          </p>
+        </div>
+
+        <div class="concept-box success">
+          <span class="concept-title">3. Roles Asociados en Seguridad Defensiva y SOC</span>
+          <p>
+            • <strong>Analista Nivel 1 (N1):</strong> Realiza el triaje preliminar de alertas del SIEM, descarta falsos positivos y escala eventos anómalos.
+            <br>• <strong>Analista Nivel 2 / Nivel 3 (N2/N3):</strong> Análisis profundo de intrusiones, correlación avanzada e investigación técnica de incidentes escalados.
+            <br>• <strong>Threat Hunter:</strong> Búsqueda proactiva e iterativa de amenazas ocultas en la red sin esperar alertas previas.
+            <br>• <strong>Analista Forense Digital / Incident Responder:</strong> Adquisición de imágenes bit a bit, análisis de memoria volátil y defensa de la cadena de custodia en auditorías o tribunales.
+          </p>
+        </div>
+      </div>
+
+      <!-- ESQUEMA VISUAL SEMANA 6 -->
+      <div class="schema-wrapper">
+        <h4 style="color:var(--primary); margin-bottom:1rem;">Esquema Visual: Proceso DFIR y Cadena de Custodia</h4>
+        <svg viewBox="0 0 900 240" style="width: 100%; max-width: 850px; height: auto;">
+          <rect x="20" y="30" width="130" height="70" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="85" y="60" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">1. ADQUISICIÓN</text>
+          <text x="85" y="80" fill="#94a3b8" font-size="11" text-anchor="middle">Copia bit a bit</text>
+
+          <path d="M 150 65 L 180 65" stroke="#38bdf8" stroke-width="2"/>
+
+          <rect x="180" y="30" width="130" height="70" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="245" y="60" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">2. PRESERVACIÓN</text>
+          <text x="245" y="80" fill="#94a3b8" font-size="11" text-anchor="middle">Hash SHA-256</text>
+
+          <path d="M 310 65 L 340 65" stroke="#38bdf8" stroke-width="2"/>
+
+          <rect x="340" y="30" width="130" height="70" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="405" y="60" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">3. ANÁLISIS</text>
+          <text x="405" y="80" fill="#94a3b8" font-size="11" text-anchor="middle">RAM / Discos</text>
+
+          <path d="M 470 65 L 500 65" stroke="#38bdf8" stroke-width="2"/>
+
+          <rect x="500" y="30" width="130" height="70" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="565" y="60" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">4. INTERPRETACIÓN</text>
+          <text x="565" y="80" fill="#94a3b8" font-size="11" text-anchor="middle">Reconstrucción</text>
+
+          <path d="M 630 65 L 660 65" stroke="#38bdf8" stroke-width="2"/>
+
+          <rect x="660" y="30" width="220" height="70" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+          <text x="770" y="58" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">5. DOC &amp; PRESENTACIÓN</text>
+          <text x="770" y="78" fill="#a7f3d0" font-size="11" text-anchor="middle">Informe legalmente admisible</text>
+
+          <rect x="20" y="140" width="860" height="60" rx="8" fill="#132337" stroke="#ffb703" stroke-width="2" stroke-dasharray="6,4"/>
+          <text x="450" y="165" fill="#ffb703" font-size="13" font-weight="bold" text-anchor="middle">CADENA DE CUSTODIA CONTINUA (Traza Ininterrumpida)</text>
+          <text x="450" y="185" fill="#cbd5e1" font-size="11" text-anchor="middle">Control de: Recibido de ➜ Recibido por ➜ Fecha/Hora UTC ➜ Estado del precinto ➜ Verificación del Hash</text>
+        </svg>
+        <div class="schema-caption">Relación entre las etapas metodológicas y la transversalidad obligatoria de la Cadena de Custodia.</div>
+      </div>
+
+      <!-- CASO PRÁCTICO SEMANA 6 -->
+      <div class="practical-case">
+        <div class="practical-case-header">🏢 Caso Aplicado: "Soluciones Tecnológicas SPA" (Tech Solutions)</div>
+        <p>
+          Durante una auditoría de seguridad interna, el equipo de respuesta a incidentes detecta que un empleado descontento que presentó su renuncia conectó unidades extraíbles e intentó exfiltrar archivos corporativos protegidos mediante técnicas de ofuscación y esteganografía.
+        </p>
+        <p>
+          <strong>Actuación Forense:</strong> Siguiendo el protocolo, el analista <strong>no apaga el host de golpe</strong>. Procede a aislar la máquina de la red, realiza la extracción de la memoria RAM (evidencia volátil) para rescatar claves temporales y sesiones, y luego adquiere la imagen forense bit a bit del disco con bloqueador de escritura, sellando el acta de cadena de custodia con el hash SHA-256 inicial.
+        </p>
+      </div>
+
+      <!-- COMANDOS CLI OBLIGATORIOS SEMANA 6 -->
+      <div class="card">
+        <div class="card-title">💻 Comandos Esenciales de Terminal Forense (Kali Linux)</div>
+        <p>
+          En el laboratorio de la Semana 6 (Actividades 2.1.1 y 2.1.2), el analista utiliza utilidades nativas y de terminal para recuperar artefactos ocultos, auditar metadatos y garantizar la integridad de las pruebas:
+        </p>
+
+        <table class="cmd-table">
+          <thead>
+            <tr>
+              <th style="width: 25%;">Comando Terminal</th>
+              <th style="width: 35%;">Desglose de Parámetros</th>
+              <th style="width: 40%;">Explicación Técnica y Utilidad Forense</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>sha256sum evidencia.raw</code></td>
+              <td><code>evidencia.raw</code>: Archivo o imagen forense bit a bit de origen.</td>
+              <td>Genera el hash criptográfico SHA-256 de 64 caracteres. Si se altera un solo bit, el hash cambia completamente (efecto avalancha), demostrando alteración o preservación de integridad.</td>
+            </tr>
+            <tr>
+              <td><code>exiftool -all documento.pdf</code></td>
+              <td><code>-all</code>: Extrae todos los metadatos disponibles sin omitir etiquetas de autor o software.</td>
+              <td>Examina metadatos de documentos o imágenes: autor, software de creación, marcas temporales reales de modificación y geolocalización GPS.</td>
+            </tr>
+            <tr>
+              <td><code>steghide extract -sf imagen.jpg</code></td>
+              <td><code>-sf</code> (stego file): Especifica el archivo portador que oculta datos internos.</td>
+              <td>Permite extraer información secreta incrustada mediante esteganografía dentro de imágenes JPEG o pistas de audio WAV.</td>
+            </tr>
+            <tr>
+              <td><code>binwalk -e archivo_sospechoso.bin</code></td>
+              <td><code>-e</code> (extract): Extrae automáticamente cualquier archivo, firmware o código comprimido detectado.</td>
+              <td>Escanea el archivo en busca de firmas embebidas o ejecutables ocultos concatenados al final del archivo original.</td>
+            </tr>
+            <tr>
+              <td><code>fcrackzip -u -D -p rockyou.txt dump.zip</code></td>
+              <td><code>-u</code>: Valida contraseña real.<br><code>-D</code>: Modo diccionario.<br><code>-p</code>: Ruta del wordlist.</td>
+              <td>Ataque por diccionario para recuperar contraseñas de archivos comprimidos protegidos durante la investigación de exfiltración.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SIMULACIÓN INTERACTIVA SEMANA 6 -->
+      <div class="interactive-lab-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap;">
+          <h3 style="color:#38bdf8; margin:0;">🕹️ Simulación Interactiva: Triage Forense y Análisis de Artefactos (Kali Linux)</h3>
+          <span class="badge" style="background:#0284c7; padding:0.25rem 0.6rem; border-radius:4px;">Semana 6 - Laboratorio Práctico</span>
+        </div>
+        <p style="color:#cbd5e1; font-size:0.95rem;">
+          <strong>Escenario:</strong> En <em>Soluciones Tecnológicas SPA</em>, has incautado una unidad USB con el archivo <code>confidencial_export.jpg</code>. Ejecuta los comandos en el orden forense correcto para verificar integridad y extraer la evidencia oculta:
+        </p>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;">
+          <button class="lab-step-btn" id="s6-btn-1" onclick="runSimSemana6(1)">
+            <span>1️⃣ <code>sha256sum confidencial_export.jpg</code></span>
+          </button>
+          <button class="lab-step-btn" id="s6-btn-2" onclick="runSimSemana6(2)">
+            <span>2️⃣ <code>exiftool confidencial_export.jpg</code></span>
+          </button>
+          <button class="lab-step-btn" id="s6-btn-3" onclick="runSimSemana6(3)">
+            <span>3️⃣ <code>binwalk -e confidencial_export.jpg</code></span>
+          </button>
+          <button class="lab-step-btn" id="s6-btn-4" onclick="runSimSemana6(4)">
+            <span>4️⃣ <code>steghide extract -sf ...</code></span>
+          </button>
+        </div>
+
+        <div class="terminal-box">
+          <div class="terminal-header">
+            <div class="terminal-dots">
+              <div class="terminal-dot red"></div>
+              <div class="terminal-dot yellow"></div>
+              <div class="terminal-dot green"></div>
+            </div>
+            <span>analista-dfir@kali-duoc:~/casos/tech_solutions</span>
+            <span>BASH</span>
+          </div>
+          <div class="terminal-body" id="s6-term-body">
+            <span class="terminal-prompt">kali@dfir-duoc:~$</span> <span class="terminal-output">Esperando comando inicial... Haz clic en el paso 1 para iniciar la preservación.</span>
+          </div>
+        </div>
+
+        <div id="s6-feedback" class="sim-feedback"></div>
+        <div style="text-align:right; margin-top:0.75rem;">
+          <button class="quiz-toggle-btn" onclick="resetSimSemana6()">Reiniciar Laboratorio S6</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: SEMANA 7 -->
+    <section id="sec-semana7" class="module-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <h2>Semana 7: Investigación de Evidencias de Red</h2>
+        <span class="badge" style="background:#0369a1; padding:0.3rem 0.6rem; border-radius:4px;">Network Forensics &amp; IoCs</span>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🌐 Objetivos del Análisis Forense de Red</div>
+        <p>
+          Consiste en el análisis de eventos de seguridad de red para determinar las <strong>causas del incidente</strong> (técnicas de intrusión, camino recorrido por el atacante, origen) y <strong>reunir pruebas legalmente válidas</strong> para presentarlas ante un tribunal.
+        </p>
+
+        <h3>Categorías de Análisis de Registros de Red</h3>
+        <p>
+          • <strong>Análisis Post Mortem:</strong> Estudio exhaustivo de registros y capturas de red una vez ocurrido el incidente para reconstruir los hechos con precisión y emitir el informe final.
+          <br>
+          • <strong>Análisis en Tiempo Real:</strong> Inspección continua del flujo de tráfico para detectar y contener intrusiones en curso.
+        </p>
+
+        <h3>Tipos de Evidencia Basada en Red</h3>
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Tipo de Evidencia</th>
+              <th>Descripción Técnica</th>
+              <th>Herramientas Asociadas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Datos de Contenido Completo</strong></td>
+              <td>Captura y almacenamiento íntegro de todos los paquetes sin filtrar. Permite la reconstrucción exacta post mortem.</td>
+              <td><code>tcpdump</code>, <code>Wireshark</code>, <code>tshark</code></td>
+            </tr>
+            <tr>
+              <td><strong>Datos de Sesión</strong></td>
+              <td>Resumen de conversaciones entre dos dispositivos (IP origen/destino, puerto origen/destino, duración y marcas de tiempo).</td>
+              <td>Metadatos de NetFlow / Registros de sesión</td>
+            </tr>
+            <tr>
+              <td><strong>Datos de Alerta</strong></td>
+              <td>Eventos generados por herramientas basadas en firmas al detectar patrones anómalos. <em>Precaución con falsos positivos</em>.</td>
+              <td><code>Snort</code>, <code>Suricata</code></td>
+            </tr>
+            <tr>
+              <td><strong>Datos Estadísticos</strong></td>
+              <td>Métricas del perfil de tráfico general: tamaño promedio de paquetes, protocolos empleados, tasa de transferencia.</td>
+              <td>Módulos estadísticos de red</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- CONCEPTOS CLAVE OBLIGATORIOS -->
+      <div class="card">
+        <div class="card-title">📌 Indicadores de Compromiso (IoCs) y Correlación</div>
+
+        <div class="concept-box danger">
+          <span class="concept-title">Indicadores de Compromiso (IoCs) Comunes</span>
+          <p>
+            Artefactos forenses digitales que señalan que una intrusión ha ocurrido o se encuentra en curso en la infraestructura.
+          </p>
+          <span class="example-tag">Ejemplos Obligatorios:</span>
+          <p>
+            • <strong>URLs Maliciosas:</strong> Peticiones web a dominios de comando y control (C2) recién registrados o alojados en la nube pública.
+            <br>
+            • <strong>Tráfico Saliente Inusual:</strong> Transferencias masivas de datos en gigabytes hacia IPs externas con mala reputación o a través de puertos no estándar (ej. puerto 4444 o tráfico SSH inverso).
+            <br>
+            • <strong>Anomalías de Login:</strong> Cientos de intentos fallidos seguidos de una autenticación exitosa (ataque de fuerza bruta de contraseñas) o conexiones en horarios fuera de jornada laboral.
+          </p>
+        </div>
+
+        <div class="concept-box">
+          <span class="concept-title">Los 4 Pasos de la Correlación de Eventos</span>
+          <p>
+            Proceso desarrollado habitualmente en un SIEM para otorgar un nuevo significado a múltiples eventos dispersos:
+            <br>1. <strong>Agregación (Deduplicación):</strong> Compila múltiples alertas idénticas o repetidas en un único evento consolidado.
+            <br>2. <strong>Enmascaramiento:</strong> Evita alertas secundarias generadas por la caída de sistemas dependientes tras un fallo crítico.
+            <br>3. <strong>Filtrado:</strong> Descarta eventos de ruido o irrelevantes según las reglas configuradas.
+            <br>4. <strong>Análisis de Causa Raíz:</strong> Clasifica entre <em>eventos de síntomas</em> (efectos colaterales) y el <em>evento de causa raíz</em> (origen de la falla o intrusión).
+          </p>
+        </div>
+      </div>
+
+      <!-- ESQUEMA VISUAL SEMANA 7 -->
+      <div class="schema-wrapper">
+        <h4 style="color:var(--primary); margin-bottom:1rem;">Esquema Visual: De la Telemetría de Red al Análisis de Causa Raíz</h4>
+        <svg viewBox="0 0 900 220" style="width: 100%; max-width: 850px; height: auto;">
+          <rect x="20" y="20" width="180" height="45" rx="6" fill="#1e293b" stroke="#38bdf8"/>
+          <text x="110" y="48" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Contenido Completo (.pcap)</text>
+
+          <rect x="20" y="75" width="180" height="45" rx="6" fill="#1e293b" stroke="#38bdf8"/>
+          <text x="110" y="103" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Datos de Sesión / Metadatos</text>
+
+          <rect x="20" y="130" width="180" height="45" rx="6" fill="#1e293b" stroke="#ef4444"/>
+          <text x="110" y="158" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Alertas (Snort / Suricata)</text>
+
+          <path d="M 200 42 L 280 95" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M 200 97 L 280 97" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M 200 152 L 280 100" stroke="#38bdf8" stroke-width="2"/>
+
+          <rect x="280" y="30" width="280" height="140" rx="8" fill="#0c2d48" stroke="#38bdf8" stroke-width="2"/>
+          <text x="420" y="60" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">MOTOR DE CORRELACIÓN</text>
+          <text x="420" y="85" fill="#f8fafc" font-size="12" text-anchor="middle">1. Agregación (Deduplicación)</text>
+          <text x="420" y="105" fill="#f8fafc" font-size="12" text-anchor="middle">2. Enmascaramiento</text>
+          <text x="420" y="125" fill="#f8fafc" font-size="12" text-anchor="middle">3. Filtrado de Eventos</text>
+          <text x="420" y="145" fill="#f8fafc" font-size="12" text-anchor="middle">4. Análisis de Causa Raíz</text>
+
+          <path d="M 560 100 L 640 100" stroke="#10b981" stroke-width="2"/>
+
+          <rect x="640" y="35" width="240" height="130" rx="8" fill="#132337" stroke="#10b981" stroke-width="2"/>
+          <text x="760" y="65" fill="#a7f3d0" font-size="13" font-weight="bold" text-anchor="middle">HALLAZGOS FORENSES</text>
+          <text x="760" y="95" fill="#f8fafc" font-size="11" text-anchor="middle">• Distinción Síntoma vs Causa</text>
+          <text x="760" y="120" fill="#f8fafc" font-size="11" text-anchor="middle">• IoCs confirmados (IPs, URLs)</text>
+          <text x="760" y="145" fill="#f8fafc" font-size="11" text-anchor="middle">• Descarte de Falsos Positivos</text>
+        </svg>
+        <div class="schema-caption">Flujo de correlación desde la evidencia cruda hasta la identificación de IoCs y causa raíz.</div>
+      </div>
+
+      <!-- CASO PRÁCTICO SEMANA 7 -->
+      <div class="practical-case">
+        <div class="practical-case-header">🏢 Caso Aplicado: "NetChile"</div>
+        <p>
+          Los sistemas de detección de <strong>NetChile</strong> levantan alertas por tráfico saliente continuo hacia una dirección IP externa no categorizada. El equipo de seguridad utiliza <code>tshark -r captura2.pcap</code> para examinar los paquetes sin alterar el entorno operativo.
+        </p>
+        <p>
+          <strong>Hallazgos del peritaje:</strong> El analista identifica múltiples peticiones DNS anómalas e intercambios de datos de sesión periódicos cada 60 segundos hacia un host remoto. Mediante correlación temporal post mortem, se confirma la presencia de una baliza de comando y control (C2) y se procede a extraer los IoCs para alimentar las reglas perimetrales.
+        </p>
+      </div>
+
+      <!-- COMANDOS CLI OBLIGATORIOS SEMANA 7 -->
+      <div class="card">
+        <div class="card-title">💻 Comandos de Inspección de Tráfico y Forense de Red</div>
+        <p>
+          En la Semana 7 (Actividades 2.2.1 y 2.2.2), el análisis de archivos de captura <code>.pcap</code> mediante <code>tshark</code> y <code>tcpdump</code> permite extraer IoCs sin requerir interfaz gráfica:
+        </p>
+
+        <table class="cmd-table">
+          <thead>
+            <tr>
+              <th style="width: 28%;">Comando Terminal</th>
+              <th style="width: 34%;">Desglose de Parámetros</th>
+              <th style="width: 38%;">Explicación Técnica y Objetivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>tshark -r captura2.pcap</code></td>
+              <td><code>-r captura2.pcap</code>: Lee (*read*) el archivo de volcado de tráfico almacenado.</td>
+              <td>Imprime el listado resumido de paquetes capturados (número de frame, marcas de tiempo, IPs origen/destino y protocolo involucrado).</td>
+            </tr>
+            <tr>
+              <td><code>tshark -r captura2.pcap -Y "dns" -T fields -e dns.qry.name | sort -u</code></td>
+              <td><code>-Y "dns"</code>: Filtro de visualización.<br><code>-T fields -e dns.qry.name</code>: Extrae solo el nombre consultado.<br><code>sort -u</code>: Deduplica.</td>
+              <td>Aísla todas las consultas de nombres de dominio solicitadas por los hosts. Fundamental para identificar dominios C2 o algoritmos de generación de dominios (DGA).</td>
+            </tr>
+            <tr>
+              <td><code>tshark -r captura2.pcap -Y "http.request.method == POST"</code></td>
+              <td><code>-Y "http.request.method == POST"</code>: Filtra solo envíos de datos hacia servidores web.</td>
+              <td>Detecta transferencias de datos salientes, envío de credenciales o peticiones de exfiltración hacia paneles de atacantes.</td>
+            </tr>
+            <tr>
+              <td><code>tcpdump -r captura2.pcap -n "icmp" -X</code></td>
+              <td><code>-n</code>: Sin resolución DNS.<br><code>-X</code>: Muestra contenido hexadecimal y ASCII.</td>
+              <td>Inspecciona paquetes ICMP buscando datos incrustados en el campo de datos del ping (túneles o canales encubiertos de comunicación).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SIMULACIÓN INTERACTIVA SEMANA 7 -->
+      <div class="interactive-lab-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap;">
+          <h3 style="color:#38bdf8; margin:0;">🕹️ Simulación Interactiva: Caza de IoC en PCAP de NetChile</h3>
+          <span class="badge" style="background:#0284c7; padding:0.25rem 0.6rem; border-radius:4px;">Semana 7 - Análisis de Tráfico</span>
+        </div>
+        <p style="color:#cbd5e1; font-size:0.95rem;">
+          <strong>Incidente en NetChile:</strong> Un servidor interno genera tráfico persistente. Utiliza las consultas de <code>tshark</code> para descubrir la IP de destino, el dominio sospechoso y el canal encubierto:
+        </p>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;">
+          <button class="lab-step-btn" id="s7-btn-1" onclick="runSimSemana7(1)">
+            <span>1️⃣ <code>tshark -r captura2.pcap -z conv,ip</code></span>
+          </button>
+          <button class="lab-step-btn" id="s7-btn-2" onclick="runSimSemana7(2)">
+            <span>2️⃣ <code>tshark -r ... -Y "dns.flags.response == 0"</code></span>
+          </button>
+          <button class="lab-step-btn" id="s7-btn-3" onclick="runSimSemana7(3)">
+            <span>3️⃣ <code>tcpdump -r captura2.pcap -n icmp -c 2 -X</code></span>
+          </button>
+        </div>
+
+        <div class="terminal-box">
+          <div class="terminal-header">
+            <div class="terminal-dots">
+              <div class="terminal-dot red"></div>
+              <div class="terminal-dot yellow"></div>
+              <div class="terminal-dot green"></div>
+            </div>
+            <span>analista-redes@kali:~/investigaciones/netchile</span>
+            <span>TSHARK v4.0</span>
+          </div>
+          <div class="terminal-body" id="s7-term-body">
+            <span class="terminal-prompt">kali@netchile:~$</span> <span class="terminal-output">Haz clic en el paso 1 para auditar las conversaciones IP de la captura...</span>
+          </div>
+        </div>
+
+        <div id="s7-feedback" class="sim-feedback"></div>
+        <div style="text-align:right; margin-top:0.75rem;">
+          <button class="quiz-toggle-btn" onclick="resetSimSemana7()">Reiniciar Laboratorio S7</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: SEMANA 8 -->
+    <section id="sec-semana8" class="module-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <h2>Semana 8: Análisis de Malware</h2>
+        <span class="badge" style="background:#0369a1; padding:0.3rem 0.6rem; border-radius:4px;">Static &amp; Dynamic Malware Analysis</span>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🦠 Tipologías de Malware y Laboratorio de Análisis</div>
+        <p>
+          El análisis forense de malware busca identificar, analizar e investigar las propiedades del código malicioso para descubrir sus métodos de propagación, impacto en el sistema, puertos empleados y autores del ataque.
+        </p>
+
+        <h3>Tipos de Malware en la Operación SOC</h3>
+        <p>
+          • <strong>Backdoor (Puerta trasera):</strong> Deja abierto un puerto conectado al shell para acceso remoto sin autorización.
+          <br>• <strong>Ransomware:</strong> Cifra archivos locales y demanda un rescate financiero para su liberación.
+          <br>• <strong>Virus:</strong> Posee capacidad de autorreplicación e infecta archivos locales para persistir.
+          <br>• <strong>Gusano (Worm):</strong> Se propaga automáticamente a través de la red de un host a otro (ejemplo: <em>WannaCry</em> explotando MS17-010).
+          <br>• <strong>Rootkit:</strong> Se camufla en el sistema otorgando privilegios del más alto nivel de autoridad.
+          <br>• <strong>RAT (Remote Access Trojan):</strong> Proporciona control administrativo total del dispositivo al atacante.
+          <br>• <strong>Adware / Spyware / Keylogger:</strong> Registro no autorizado de pulsaciones de teclado, robo de datos o despliegue de publicidad intrusiva.
+        </p>
+
+        <h3>Configuración Segura del Laboratorio de Análisis</h3>
+        <p>
+          Dado que los ejecutables maliciosos son dinámicos e interactúan con la red y el sistema, <strong>nunca deben analizarse en producción</strong>. Se requiere un entorno virtualizado y aislado mediante hipervisores como:
+          <br>• <em>VirtualBox</em>
+          <br>• <em>VMware vSphere</em>
+          <br>• <em>Virtualización de Microsoft Windows Server</em>
+        </p>
+      </div>
+
+      <!-- CONCEPTOS CLAVE OBLIGATORIOS -->
+      <div class="card">
+        <div class="card-title">📌 Análisis Estático vs. Análisis Dinámico de Malware</div>
+
+        <div class="concept-box">
+          <span class="concept-title">1. Análisis Estático (Inspección sin Ejecución)</span>
+          <p>
+            Consiste en examinar el binario o archivo <strong>sin ejecutar su código</strong> ni instrucciones. Recopila pistas técnicas básicas: nombres de archivo, sumas de verificación o hashes (MD5, SHA-256), tipos y tamaños de archivo.
+          </p>
+          <span class="example-tag">Componentes y Herramientas:</span>
+          <p>
+            • <strong>Herramientas:</strong> Desensambladores como <code>IDA Pro</code> y motores en línea como <code>VirusTotal</code>.
+            <br>
+            • <strong>Estructura PE (Portable Executable en Windows):</strong>
+            <br>&nbsp;&nbsp;- <code>.text</code>: Instrucciones de programa y código ejecutable de la CPU.
+            <br>&nbsp;&nbsp;- <code>.rdata</code>: Tablas de importación/exportación y cadenas de solo lectura.
+            <br>&nbsp;&nbsp;- <code>.data</code>: Variables y datos globales del programa.
+            <br>&nbsp;&nbsp;- <code>.rsrc</code>: Recursos utilizados por el binario (iconos, menús, imágenes).
+          </p>
+        </div>
+
+        <div class="concept-box warning">
+          <span class="concept-title">2. Análisis Dinámico (Comportamiento en Tiempo de Ejecución)</span>
+          <p>
+            Consiste en ejecutar el malware dentro de un entorno controlado (sandbox o máquina virtual) para monitorear su impacto real en los recursos del sistema y de la red.
+          </p>
+          <span class="example-tag">Comportamiento Observado y Herramientas:</span>
+          <p>
+            • <strong>Trazas reveladas:</strong> Conexiones a IPs/dominios externos, llamadas al sistema, creación de archivos temporales, inyección de DLLs y modificaciones en claves del Registro de Windows.
+            <br>
+            • <strong>Herramientas:</strong> Sandboxes en línea (<em>app.any.run</em>, <em>tria.ge</em>) y depuradores para análisis paso a paso en memoria (<code>GDB</code>, <code>OllyDbg</code>, <code>WinDbg</code>).
+          </p>
+        </div>
+      </div>
+
+      <!-- ESQUEMA VISUAL SEMANA 8 -->
+      <div class="schema-wrapper">
+        <h4 style="color:var(--primary); margin-bottom:1rem;">Esquema Visual: Enfoques Duales en el Análisis de Malware</h4>
+        <svg viewBox="0 0 900 240" style="width: 100%; max-width: 850px; height: auto;">
+          <rect x="360" y="15" width="180" height="50" rx="8" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+          <text x="450" y="45" fill="#fca5a5" font-size="13" font-weight="bold" text-anchor="middle">MUESTRA DE MALWARE (PE)</text>
+
+          <path d="M 360 40 L 220 90" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="40" y="90" width="360" height="130" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="220" y="115" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">ANÁLISIS ESTÁTICO (Sin Ejecutar)</text>
+          <text x="220" y="140" fill="#cbd5e1" font-size="11" text-anchor="middle">• Cálculo de Hashes (MD5 / SHA-256)</text>
+          <text x="220" y="160" fill="#cbd5e1" font-size="11" text-anchor="middle">• Análisis de cabeceras PE (.text, .rdata, .data, .rsrc)</text>
+          <text x="220" y="180" fill="#cbd5e1" font-size="11" text-anchor="middle">• Desensamblado con IDA Pro / CTI (VirusTotal)</text>
+          <text x="220" y="200" fill="#a7f3d0" font-size="11" text-anchor="middle">Objetivo: Extraer firmas e intención sin riesgo de infección</text>
+
+          <path d="M 540 40 L 680 90" stroke="#f59e0b" stroke-width="2"/>
+          <rect x="500" y="90" width="360" height="130" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+          <text x="680" y="115" fill="#f59e0b" font-size="14" font-weight="bold" text-anchor="middle">ANÁLISIS DINÁMICO (Ejecución Controlada)</text>
+          <text x="680" y="140" fill="#cbd5e1" font-size="11" text-anchor="middle">• Aislamiento en VM / Sandboxes (app.any.run, tria.ge)</text>
+          <text x="680" y="160" fill="#cbd5e1" font-size="11" text-anchor="middle">• Monitoreo de Procesos, DLLs y Claves de Registro</text>
+          <text x="680" y="180" fill="#cbd5e1" font-size="11" text-anchor="middle">• Depuración en memoria (GDB, OllyDbg, WinDbg)</text>
+          <text x="680" y="200" fill="#a7f3d0" font-size="11" text-anchor="middle">Objetivo: Evaluar conducta real y tráfico de red C2</text>
+        </svg>
+        <div class="schema-caption">Comparativa metodológica: inspección estática de código vs ejecución en sandbox.</div>
+      </div>
+
+      <!-- CASO PRÁCTICO SEMANA 8 -->
+      <div class="practical-case">
+        <div class="practical-case-header">🏢 Caso Aplicado: "TiburonsINC SPA"</div>
+        <p>
+          En la estación de un diseñador de <strong>TiburonsINC SPA</strong>, el EDR bloquea un archivo comprimido descargado mediante ingeniería social. El equipo de ciberseguridad toma el binario sospechoso para iniciar el proceso pericial.
+        </p>
+        <p>
+          <strong>Flujo de análisis:</strong> Primero se realiza un análisis estático en Kali Linux confirmando que el archivo tiene estructura Portable Executable (PE), con secciones <code>.text</code> y <code>.rdata</code> ofuscadas; el hash SHA-256 no registra coincidencias en VirusTotal por ser un artefacto nuevo. Luego, el analista traslada la muestra a una sandbox aislada (<em>app.any.run</em>) para su análisis dinámico, identificando la creación de un proceso hijo sospechoso y un intento de comunicación saliente al puerto 8080.
+        </p>
+      </div>
+
+      <!-- COMANDOS CLI OBLIGATORIOS SEMANA 8 -->
+      <div class="card">
+        <div class="card-title">💻 Comandos de Análisis Estático de Binarios (Kali Linux)</div>
+        <p>
+          En la Semana 8 (Actividades 2.3.1 y 2.3.2), antes de detonar un binario en una sandbox, el analista SOC efectúa el triage estático mediante utilitarios de consola:
+        </p>
+
+        <table class="cmd-table">
+          <thead>
+            <tr>
+              <th style="width: 25%;">Comando Terminal</th>
+              <th style="width: 35%;">Desglose de Parámetros</th>
+              <th style="width: 40%;">Explicación Técnica y Utilidad</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>file muestra_sospechosa.bin</code></td>
+              <td><code>muestra_sospechosa.bin</code>: Binario analizado.</td>
+              <td>Examina los números mágicos (*magic numbers*) en la cabecera del archivo. Determina si es un ejecutable PE de 32/64 bits (MZ / PE) independientemente de su extensión aparente.</td>
+            </tr>
+            <tr>
+              <td><code>strings -n 8 muestra.exe | grep -iE "http|https|powershell"</code></td>
+              <td><code>-n 8</code>: Cadenas de texto imprimibles de al menos 8 caracteres.<br><code>grep -iE</code>: Filtra URLs o comandos.</td>
+              <td>Extrae texto embebido sin ejecutar el archivo. Permite descubrir dominios embebidos, direcciones IP, claves de registro referenciadas o comandos del sistema.</td>
+            </tr>
+            <tr>
+              <td><code>sha256sum muestra.exe</code></td>
+              <td><code>sha256sum</code>: Cálculo de huella única.</td>
+              <td>Genera la huella única de la muestra para contrastarla en VirusTotal o bases de Cyber Threat Intelligence (CTI).</td>
+            </tr>
+            <tr>
+              <td><code>readpe -S muestra.exe</code></td>
+              <td><code>-S</code>: Muestra la tabla de secciones del binario Portable Executable.</td>
+              <td>Inspecciona el tamaño y entropía de las secciones <code>.text</code>, <code>.data</code>, <code>.rdata</code> y <code>.rsrc</code> para identificar si el archivo está empaquetado (*packed*) o cifrado con UPX.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SIMULACIÓN INTERACTIVA SEMANA 8 -->
+      <div class="interactive-lab-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap;">
+          <h3 style="color:#38bdf8; margin:0;">🕹️ Simulación Interactiva: Análisis Estático y Sandboxing de Muestra (EvilPutty / 7-zipPE)</h3>
+          <span class="badge" style="background:#0284c7; padding:0.25rem 0.6rem; border-radius:4px;">Semana 8 - Malware Lab</span>
+        </div>
+        <p style="color:#cbd5e1; font-size:0.95rem;">
+          <strong>Laboratorio TiburonsINC SPA:</strong> Se ha extraído un artefacto sospechoso <code>update_client.exe</code>. Completa el ciclo pericial estático y dinámico:
+        </p>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;">
+          <button class="lab-step-btn" id="s8-btn-1" onclick="runSimSemana8(1)">
+            <span>1️⃣ Identificar Tipo de Archivo (<code>file</code>)</span>
+          </button>
+          <button class="lab-step-btn" id="s8-btn-2" onclick="runSimSemana8(2)">
+            <span>2️⃣ Buscar Cadenas Críticas (<code>strings</code>)</span>
+          </button>
+          <button class="lab-step-btn" id="s8-btn-3" onclick="runSimSemana8(3)">
+            <span>3️⃣ Validar Hash en CTI (VirusTotal)</span>
+          </button>
+          <button class="lab-step-btn" id="s8-btn-4" onclick="runSimSemana8(4)">
+            <span>4️⃣ Detonación Dinámica (Sandboxing)</span>
+          </button>
+        </div>
+
+        <div class="terminal-box">
+          <div class="terminal-header">
+            <div class="terminal-dots">
+              <div class="terminal-dot red"></div>
+              <div class="terminal-dot yellow"></div>
+              <div class="terminal-dot green"></div>
+            </div>
+            <span>soc-analyst@sandbox-lab:~/malware_analysis</span>
+            <span>KALI / ANY.RUN</span>
+          </div>
+          <div class="terminal-body" id="s8-term-body">
+            <span class="terminal-prompt">analista@soc:~$</span> <span class="terminal-output">Haz clic en el paso 1 para examinar las cabeceras PE del binario.</span>
+          </div>
+        </div>
+
+        <div id="s8-feedback" class="sim-feedback"></div>
+        <div style="text-align:right; margin-top:0.75rem;">
+          <button class="quiz-toggle-btn" onclick="resetSimSemana8()">Reiniciar Laboratorio S8</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: SEMANA 9 -->
+    <section id="sec-semana9" class="module-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <h2>Semana 9: Respuesta a Incidentes en Windows y Linux</h2>
+        <span class="badge" style="background:#0369a1; padding:0.3rem 0.6rem; border-radius:4px;">Incident Response &amp; Triage</span>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚙️ Procedimiento de Respuesta a Incidentes</div>
+        <p>
+          El procedimiento estructurado de respuesta a incidentes permite mitigar el impacto, erradicar la presencia del adversario y retornar los activos a la operación normal bajo un ciclo formal:
+        </p>
+        <p>
+          1. <strong>Alerta:</strong> Generada por SIEM, IDS, IPS, EDR o WAF ante reglas de correlación.
+          <br>2. <strong>Analizar:</strong> El analista N1 evalúa preliminarmente la alerta para descartar falsos positivos.
+          <br>3. <strong>Investigar:</strong> Se determina el origen del ataque y el grado de avance del adversario.
+          <br>4. <strong>Evaluar el Impacto:</strong> Se identifican hosts y datos afectados (ej. alcance del cifrado o fuga).
+          <br>5. <strong>Contener:</strong> Aislamiento de red inmediato del host afectado para evitar propagación lateral <em>sin apagar el equipo</em>.
+          <br>6. <strong>Erradicar y Responder:</strong> Determinación de la causa raíz, limpieza de malware o rootkits, aplicación de parches y recuperación de sistemas.
+        </p>
+      </div>
+
+      <!-- LAS 3 PREGUNTAS CLAVE EN WINDOWS -->
+      <div class="card">
+        <div class="card-title">🔑 Las 3 Preguntas Clave del IR en Windows</div>
+        <p>
+          Al enfrentarse a un endpoint que ha sido o se sospecha que fue vulnerado, el analista debe responder obligatoriamente estas tres preguntas esenciales:
+        </p>
+
+        <div class="concept-box danger">
+          <span class="concept-title">1. ¿Existe algún malware activo en el sistema?</span>
+          <p>
+            Se verifica mediante el <strong>análisis de procesos en ejecución</strong>. Permite hacer un análisis retrospectivo para investigar cómo llegó al equipo.
+            <br>
+            <span class="example-tag">Ejemplo Concreto:</span> Un proceso hijo <code>powershell.exe</code> o <code>cmd.exe</code> ejecutándose anómalamente bajo un proceso padre <code>excel.exe</code> o <code>word.exe</code>.
+          </p>
+        </div>
+
+        <div class="concept-box warning">
+          <span class="concept-title">2. ¿Hay alguna comunicación interna o externa sospechosa?</span>
+          <p>
+            El atacante necesita interactuar para controlar el host o exfiltrar datos. Se determina analizando conexiones activas e históricas de red.
+            <br>
+            <span class="example-tag">Ejemplo Concreto:</span> Conexiones persistentes establecidas hacia una dirección IP de mala reputación, tráfico masivo inusual de datos en grandes GB, o conexiones salientes en puertos anormales.
+          </p>
+        </div>
+
+        <div class="concept-box success">
+          <span class="concept-title">3. ¿Hay alguna persistencia?</span>
+          <p>
+            Los atacantes configuran mecanismos para garantizar su permanencia en el sistema aun después de reinicios o cambios de sesión.
+            <br>
+            <span class="example-tag">Ejemplo Concreto:</span> Creación de <strong>Tareas Programadas</strong> sospechosas, instalación de nuevos servicios (<strong>ID de Evento 4697</strong>) con nombres que suplantan a servicios legales (ej. "Actualización de Chrome"), o modificación de claves de <strong>Registro (Run Keys)</strong> y carpetas de Inicio.
+          </p>
+        </div>
+
+        <h3>Herramientas Especializadas en Windows y Linux</h3>
+        <p>
+          • <strong>Herramientas Windows:</strong> <em>Process Hacker</em> (análisis detallado de procesos), <em>Autoruns</em> (detección de persistencia en tareas, registro y servicios), <em>FullEventLogView</em>, <em>LastActivityView</em>, <em>BrowsingHistoryView</em>, comandos de consola (<code>net user</code>, <code>tasklist</code>, <code>net start</code>, <code>netstat -an</code>) y PowerShell (<code>Get-Process</code>, <code>Get-NetTCPConnection</code>, <code>Get-LocalUser</code>, <code>Get-EventLog</code>).
+          <br>
+          • <strong>IDs de Evento Críticos en Windows:</strong> <code>4624</code> (Inicio de sesión exitoso), <code>4625</code> (Inicio de sesión fallido), <code>4697</code> (Se instaló un servicio en el sistema), <code>4720</code> (Se creó una cuenta de usuario), <code>4732</code> (Se agregó un miembro a un grupo local de seguridad).
+          <br>
+          • <strong>Incident Response en Linux:</strong> Monitoreo de autenticación en <code>/var/log/auth.log</code>, análisis de usuarios autorizados, revisión de servicios activos y estados de procesos en el kernel: <em>En ejecución</em>, <em>En espera</em>, <em>Detenido</em> y <em>Zombie</em> (proceso finalizado cuya estructura <code>task_struct</code> aún reside en memoria).
+        </p>
+      </div>
+
+      <!-- COMANDOS CLI OBLIGATORIOS SEMANA 9 -->
+      <div class="card">
+        <div class="card-title">💻 Comandos de Consola para Incident Response en Windows y Linux</div>
+        <p>
+          Durante el triage en vivo de hosts comprometidos, el respondedor de incidentes utiliza utilitarios nativos de PowerShell y Bash para responder las 3 preguntas clave sin alterar el entorno:
+        </p>
+
+        <h4 style="color:#7dd3fc; margin:0.8rem 0 0.4rem;">Comandos para Windows (CMD / PowerShell):</h4>
+        <table class="cmd-table">
+          <thead>
+            <tr>
+              <th style="width: 30%;">Comando</th>
+              <th style="width: 32%;">Finalidad Operativa</th>
+              <th style="width: 38%;">Pregunta Clave del IR que Responde</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Get-NetTCPConnection -State Listen</code></td>
+              <td>Muestra todos los puertos TCP locales que se encuentran a la escucha y el PID asociado.</td>
+              <td><strong>¿Comunicación sospechosa?</strong> Detecta backdoors o puertas traseras a la espera de conexiones entrantes.</td>
+            </tr>
+            <tr>
+              <td><code>Get-EventLog -LogName Security -InstanceId 4697</code></td>
+              <td>Filtra los eventos del sistema donde se instaló o registró un nuevo servicio en Windows.</td>
+              <td><strong>¿Hay persistencia?</strong> Identifica servicios creados maliciosamente para sobrevivir a reinicios.</td>
+            </tr>
+            <tr>
+              <td><code>tasklist /v /fo csv</code></td>
+              <td>Lista todos los procesos activos con usuario ejecutor, tiempo de CPU y nombre de ventana.</td>
+              <td><strong>¿Malware activo?</strong> Descubre procesos camuflados o instancias anómalas (ej. <code>powershell.exe</code> bajo usuarios estándar).</td>
+            </tr>
+            <tr>
+              <td><code>net user</code> / <code>lusrmgr.msc</code></td>
+              <td>Enumera todas las cuentas locales registradas en el host Windows.</td>
+              <td><strong>¿Persistencia / Escalación?</strong> Revela usuarios trampa creados por el atacante (ID de Evento 4720).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h4 style="color:#7dd3fc; margin:1.2rem 0 0.4rem;">Comandos para Linux (Bash):</h4>
+        <table class="cmd-table">
+          <thead>
+            <tr>
+              <th style="width: 30%;">Comando</th>
+              <th style="width: 32%;">Finalidad Operativa</th>
+              <th style="width: 38%;">Uso Forense en Triage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>tail -n 50 /var/log/auth.log</code></td>
+              <td>Visualiza las últimas 50 líneas del registro de autenticación del sistema.</td>
+              <td>Detecta ataques de fuerza bruta SSH, accesos con elevación <code>sudo</code> o sesiones de usuario no autorizadas.</td>
+            </tr>
+            <tr>
+              <td><code>last -F -n 10</code></td>
+              <td>Muestra las últimas 10 sesiones con fechas, horas y terminales exactas.</td>
+              <td>Identifica desde qué dirección IP remota y en qué horario se conectaron los usuarios activos.</td>
+            </tr>
+            <tr>
+              <td><code>kill -SIGKILL [PID]</code> (o <code>kill -9</code>)</td>
+              <td>Envía la señal de terminación forzada no interceptable al proceso malicioso.</td>
+              <td><strong>Erradicación inmediata:</strong> Finaliza el proceso del malware activo una vez capturada la memoria RAM.</td>
+            </tr>
+            <tr>
+              <td><code>service --status-all</code></td>
+              <td>Lista el estado de todos los daemons y servicios del sistema (<code>+</code> activo, <code>-</code> inactivo).</td>
+              <td>Detecta servicios sospechosos o no reconocidos configurados para ejecutarse en segundo plano.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ESQUEMA VISUAL SEMANA 9 -->
+      <div class="schema-wrapper">
+        <h4 style="color:var(--primary); margin-bottom:1rem;">Esquema Visual: Tríada de Inspección en Host Comprometido</h4>
+        <svg viewBox="0 0 900 240" style="width: 100%; max-width: 850px; height: auto;">
+          <circle cx="450" cy="120" r="55" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+          <text x="450" y="115" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">TRIAGE</text>
+          <text x="450" y="135" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">ENDPOINT</text>
+
+          <path d="M 405 90 L 250 50" stroke="#ef4444" stroke-width="2"/>
+          <rect x="50" y="20" width="220" height="75" rx="8" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+          <text x="160" y="42" fill="#fca5a5" font-size="12" font-weight="bold" text-anchor="middle">1. ¿MALWARE ACTIVO?</text>
+          <text x="160" y="62" fill="#cbd5e1" font-size="10" text-anchor="middle">Árbol de procesos / Inyecciones</text>
+          <text x="160" y="80" fill="#94a3b8" font-size="10" text-anchor="middle">Ej: powershell.exe bajo excel.exe</text>
+
+          <path d="M 495 90 L 650 50" stroke="#f59e0b" stroke-width="2"/>
+          <rect x="630" y="20" width="220" height="75" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+          <text x="740" y="42" fill="#fde68a" font-size="12" font-weight="bold" text-anchor="middle">2. ¿COMUNICACIÓN SOSPECHOSA?</text>
+          <text x="740" y="62" fill="#cbd5e1" font-size="10" text-anchor="middle">Conexiones IP anómalas / C2</text>
+          <text x="740" y="80" fill="#94a3b8" font-size="10" text-anchor="middle">netstat -an / Sockets TCP activos</text>
+
+          <path d="M 450 175 L 450 190" stroke="#10b981" stroke-width="2"/>
+          <rect x="300" y="170" width="300" height="60" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+          <text x="450" y="192" fill="#a7f3d0" font-size="12" font-weight="bold" text-anchor="middle">3. ¿HAY PERSISTENCIA?</text>
+          <text x="450" y="212" fill="#cbd5e1" font-size="10" text-anchor="middle">Tareas programadas / Autoruns / ID 4697 / Registry</text>
+        </svg>
+        <div class="schema-caption">Interrogantes clave que rigen la investigación de host antes de contener y erradicar.</div>
+      </div>
+
+      <!-- SIMULACIÓN INTERACTIVA OBLIGATORIA -->
+      <div class="sim-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap;">
+          <h3 style="color:#38bdf8; margin:0;">🕹️ Simulación Interactiva: Triaje de Alerta SIEM (Nivel N1)</h3>
+          <span class="badge" style="background:#0284c7; padding:0.25rem 0.6rem; border-radius:4px;">Paso a Paso Obligatorio</span>
+        </div>
+
+        <p style="color:#cbd5e1; font-size:0.95rem;">
+          <strong>Escenario:</strong> Eres un <strong>Analista Nivel 1 (N1)</strong> en el SOC de la organización. La consola de SIEM acaba de disparar una alerta crítica de severidad alta:
+        </p>
+
+        <div class="sim-terminal">
+          [ALERTA SIEM - CORRELACIÓN RULE ID #8921]<br>
+          TIMESTAMP: 2026-09-28 21:14:02 UTC<br>
+          MENSAJE: POSIBLE FUERZA BRUTA SSH Y ACCESO NO AUTORIZADO<br>
+          HOST AFECTADO: srv-db-core01 (192.168.10.45)<br>
+          DIRECCIÓN IP ORIGEN: 203.0.113.88 (Ubicación Geográfica: Desconocida)<br>
+          ESTADO ACTUAL: Pendiente de Triaje por Analista N1
+        </div>
+
+        <p style="font-weight:700; color:#f8fafc; margin-bottom:0.75rem;">
+          Selecciona la acción secuencial que corresponde ejecutar según el procedimiento oficial:
+        </p>
+
+        <div class="sim-actions" id="sim-action-container">
+          <button class="sim-btn" id="btn-action-logs" onclick="handleSimStep('logs')">
+            <span>📄</span> 1. Revisar logs (/var/log/auth.log)
+          </button>
+          <button class="sim-btn" id="btn-action-fp" onclick="handleSimStep('fp')">
+            <span>🔍</span> 2. Descartar falso positivo
+          </button>
+          <button class="sim-btn" id="btn-action-escalate" onclick="handleSimStep('escalate')">
+            <span>📞</span> 3. Escalar a Nivel 2 (N2)
+          </button>
+          <button class="sim-btn" id="btn-action-isolate" onclick="handleSimStep('isolate')">
+            <span>🔌</span> 4. Aislar endpoint de la red
+          </button>
+        </div>
+
+        <div id="sim-feedback-box" class="sim-feedback"></div>
+
+        <div style="margin-top:1rem; text-align:right;">
+          <button class="quiz-toggle-btn" onclick="resetSimulation()">Reiniciar Simulación</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: AUTOEVALUACIÓN (10 PREGUNTAS) -->
+    <section id="sec-quiz" class="module-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <h2>Autoevaluación Formativa EA2</h2>
+        <span class="badge" style="background:#0369a1; padding:0.3rem 0.6rem; border-radius:4px;">10 Preguntas Clave</span>
+      </div>
+
+      <p style="color:#cbd5e1; margin-bottom:1.5rem;">
+        Pon a prueba tu dominio técnico de los temas clave vistos entre las Semanas 6 y 9. Pulsa en cada pregunta para desplegar u ocultar la solución explicada.
+      </p>
+
+      <div class="quiz-item">
+        <div class="quiz-question">1. ¿Por qué es inadmisible en un juicio que un perito forense trabaje directamente sobre el disco original incautado?</div>
+        <button class="quiz-toggle-btn" onclick="toggleAnswer('ans-1')">Mostrar / Ocultar Respuesta</button>
+        <div id="ans-1" class="quiz-answer">
+          <strong>Respuesta:</strong> Porque cualquier interacción con el dispositivo original altera metadatos críticos (como marcas de tiempo de acceso y registros temporales), violando la <em>regla de la mejor evidencia</em> y la integridad forense. La regla de oro es realizar siempre una <strong>copia forense exacta bit a bit</strong> utilizando bloqueadores de escritura y validar su integridad mediante un hash SHA-256 coincidente.
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. ¿Qué datos mínimos debe consignar obligatoriamente un formulario de Cadena de Custodia al transferir una prueba digital?</div>
+        <button class="quiz-toggle-btn" onclick="toggleAnswer('ans-2')">Mostrar / Ocultar Respuesta</button>
+        <div id="ans-2" class="quiz-answer">
+          <strong>Respuesta:</strong> Debe registrar obligatoriamente: <strong>Recibido de</strong> (quién entrega), <strong>Recibido por</strong> (quién recibe), <strong>Fecha y Hora</strong> exacta (preferentemente en formato UTC), identificación única de la evidencia, condiciones de embalaje (precinto de seguridad) y el <strong>hash criptográfico</strong> de verificación.
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. ¿Cuál es la diferencia crítica entre la evidencia volátil y la no volátil según el orden del RFC 3227?</div>
+        <button class="quiz-toggle-btn" onclick="toggleAnswer('ans-3')">Mostrar / Ocultar Respuesta</button>
+        <div id="ans-3" class="quiz-answer">
+          <strong>Respuesta:</strong> La evidencia <strong>volátil</strong> requiere suministro eléctrico continuo para existir (memoria RAM, sockets de red, procesos activos, tiempo del sistema) y se destruye si el equipo se desconecta. La evidencia <strong>no volátil</strong> reside en medios de almacenamiento secundario (discos duros, particiones, registros de eventos) y permanece intacta aunque el sistema se apague.
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">4. En el análisis forense de red, ¿cuál es la diferencia entre los datos de contenido completo y los datos de sesión?</div>
+        <button class="quiz-toggle-btn" onclick="toggleAnswer('ans-4')">Mostrar / Ocultar Respuesta</button>
+        <div id="ans-4" class="quiz-answer">
+          <strong>Respuesta:</strong> Los datos de <strong>contenido completo</strong> capturan el payload y todos los paquetes íntegros que cruzan la red (archivos PCAP analizados en Wireshark/tcpdump), permitiendo una reconstrucción post mortem exacta. Los datos de <strong>sesión</strong> son metadatos resumidos de la conversación (IP origen/destino, puertos y marcas de tiempo), menos detallados pero más livianos de almacenar.
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">5. ¿Qué etapas componen el proceso de correlación de eventos en un sistema de monitoreo SIEM?</div>
+        <button class="quiz-toggle-btn" onclick="toggleAnswer('ans-5')">Mostrar / Ocultar Respuesta</button>
+        <div id="ans-5" class="quiz-answer">
+          <strong>Respuesta:</strong> Consta de cuatro pasos: <strong>1. Agregación</strong> (deduplicación de eventos repetidos), <strong>2. Enmascaramiento</strong> (ocultar eventos secundarios originados por fallas previas), <strong>3. Filtrado</strong> (descarte de ruido irrelevante) y <strong>4. Análisis de Causa Raíz</strong> (distinguir entre eventos síntomas y la causa raíz del incidente).
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">6. ¿En qué se diferencia fundamentalmente el análisis estático de malware del análisis dinámico?</div>
+        <button class="quiz-toggle-btn" onclick="toggleAnswer('ans-6')">Mostrar / Ocultar Respuesta</button>
+        <div id="ans-6" class="quiz-answer">
+          <strong>Respuesta:</strong> El análisis <strong>estático</strong> examina las propiedades del archivo binario (hashes, cabeceras PE, cadenas, desensamblado con IDA Pro) <strong>sin ejecutar el código</strong>. El análisis <strong>dinámico</strong> implica <strong>ejecutar el malware</strong> en una máquina virtual o sandbox para observar su conducta real en tiempo de ejecución (comunicaciones C2, creación de archivos, claves de registro modificadas).
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">7. Dentro del formato Portable Executable (PE) de Windows, ¿qué función cumple la sección .text y la sección .rdata?</div>
+        <button class="quiz-toggle-btn" onclick="toggleAnswer('ans-7')">Mostrar / Ocultar Respuesta</button>
+        <div id="ans-7" class="quiz-answer">
+          <strong>Respuesta:</strong> La sección <code>.text</code> contiene las instrucciones de código ejecutable que procesa directamente la CPU. La sección <code>.rdata</code> almacena información de importación y exportación de funciones (APIs requeridas) y cadenas de solo lectura utilizadas por el ejecutable.
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">8. Durante el procedimiento de respuesta a incidentes en Windows, ¿cuáles son las 3 preguntas clave que debe responder el analista?</div>
+        <button class="quiz-toggle-btn" onclick="toggleAnswer('ans-8')">Mostrar / Ocultar Respuesta</button>
+        <div id="ans-8" class="quiz-answer">
+          <strong>Respuesta:</strong>
+          1. <em>¿Existe algún malware activo en el sistema?</em> (inspección de procesos).
+          <br>2. <em>¿Hay alguna comunicación interna o externa sospechosa?</em> (inspección de tráfico de red y sockets).
+          <br>3. <em>¿Hay alguna persistencia?</em> (inspección de tareas programadas, servicios y registro).
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">9. En un endpoint Windows, ¿qué herramienta de Sysinternals se utiliza específicamente para detectar persistencia y qué ID de evento revela la instalación de un nuevo servicio?</div>
+        <button class="quiz-toggle-btn" onclick="toggleAnswer('ans-9')">Mostrar / Ocultar Respuesta</button>
+        <div id="ans-9" class="quiz-answer">
+          <strong>Respuesta:</strong> Se utiliza la herramienta <strong>Autoruns</strong> de Sysinternals (pestañas de Tareas Programadas, Servicios y Registro). El registro con <strong>ID 4697</strong> ("Se instaló un servicio en el sistema") permite detectar si el atacante intentó persistir creando un servicio malicioso.
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">10. En un sistema Linux, ¿qué representa un proceso en estado 'Zombie' y en qué archivo de log se auditan los intentos de inicio de sesión por SSH?</div>
+        <button class="quiz-toggle-btn" onclick="toggleAnswer('ans-10')">Mostrar / Ocultar Respuesta</button>
+        <div id="ans-10" class="quiz-answer">
+          <strong>Respuesta:</strong> Un proceso <strong>Zombie</strong> es aquel que ha finalizado su ejecución pero su estructura descriptora de datos (<code>task_struct</code>) aún permanece en la tabla de procesos del kernel. Los intentos de login SSH se auditan en <code>/var/log/auth.log</code> (o <code>/var/log/secure</code> en distribuciones derivadas de Red Hat).
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p><strong>OCY1105 Ciberseguridad Defensiva</strong> • Duoc UC • Experiencia de Aprendizaje 2</p>
+    <p style="font-size:0.8rem; margin-top:0.3rem;">Material docente de apoyo pedagógico para estudiantes de Ingeniería y Técnico en Ciberseguridad.</p>
+  </footer>
+
+  <!-- LÓGICA DE INTERACCIÓN Y SIMULACIÓN -->
+  <script>
+    function showSection(sectionId) {
+      const sections = document.querySelectorAll('.module-section');
+      sections.forEach(sec => sec.classList.remove('active'));
+
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.classList.add('active');
+      }
+
+      const buttons = document.querySelectorAll('.nav-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+
+      const activeBtn = Array.from(buttons).find(b => b.getAttribute('onclick')?.includes(sectionId));
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleAnswer(ansId) {
+      const el = document.getElementById(ansId);
+      if (el) {
+        el.classList.toggle('show');
+      }
+    }
+
+    // SIMULADOR SEMANA 6: DFIR Y CADENA DE CUSTODIA
+    let s6Step = 1;
+    function runSimSemana6(step) {
+      const term = document.getElementById('s6-term-body');
+      const feedback = document.getElementById('s6-feedback');
+
+      if (step !== s6Step) {
+        feedback.className = 'sim-feedback show wrong';
+        feedback.innerHTML = `⚠️ <strong>Secuencia incorrecta:</strong> Debes seguir el orden de recolección y análisis forense. Realiza primero el paso ${s6Step}.`;
+        return;
+      }
+
+      if (step === 1) {
+        term.innerHTML = `<span class="terminal-prompt">kali@dfir-duoc:~$</span> <span class="terminal-cmd">sha256sum confidencial_export.jpg</span>\n` +
+          `<span class="terminal-output">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  confidencial_export.jpg</span>\n` +
+          `<span class="terminal-output" style="color:#10b981;">[+] HASH REGISTRADO EN EL ACTA DE CADENA DE CUSTODIA (PRESERVACIÓN GARANTIZADA).</span>`;
+        document.getElementById('s6-btn-1').classList.add('completed');
+        feedback.className = 'sim-feedback show correct';
+        feedback.innerHTML = '✅ <strong>Paso 1 Completado:</strong> Se calculó el hash SHA-256 inicial y se documentó en el acta. Si la defensa argumenta que el archivo fue modificado, este hash probará su inmutabilidad.';
+        s6Step = 2;
+      } else if (step === 2) {
+        term.innerHTML += `\n\n<span class="terminal-prompt">kali@dfir-duoc:~$</span> <span class="terminal-cmd">exiftool confidencial_export.jpg</span>\n` +
+          `<span class="terminal-output">File Name           : confidencial_export.jpg\n` +
+          `File Size           : 482 kB\n` +
+          `Camera Model        : Canon EOS 80D\n` +
+          `Software            : Steghide v0.5.1 / Adobe Photoshop\n` +
+          `Warning             : [Minor] Corrupt JPEG data: 1248 bytes trailing payload detected</span>`;
+        document.getElementById('s6-btn-2').classList.add('completed');
+        feedback.className = 'sim-feedback show correct';
+        feedback.innerHTML = '✅ <strong>Paso 2 Completado:</strong> Exiftool revela un detalle crítico: la etiqueta de Software menciona <em>Steghide</em> y hay bytes extras al final de la cabecera JPEG. ¡Hay datos ocultos!';
+        s6Step = 3;
+      } else if (step === 3) {
+        term.innerHTML += `\n\n<span class="terminal-prompt">kali@dfir-duoc:~$</span> <span class="terminal-cmd">binwalk -e confidencial_export.jpg</span>\n` +
+          `<span class="terminal-output">DECIMAL       HEXADECIMAL     DESCRIPTION\n` +
+          `--------------------------------------------------------------------\n` +
+          `0             0x0             JPEG image data, JFIF standard 1.01\n` +
+          `493824        0x78900         Zip archive data, at least v2.0 to extract, compressed size: 412, name: lista_clientes.txt.enc\n` +
+          `[+] Extracción automática completada en ./_confidencial_export.jpg.extracted</span>`;
+        document.getElementById('s6-btn-3').classList.add('completed');
+        feedback.className = 'sim-feedback show correct';
+        feedback.innerHTML = '✅ <strong>Paso 3 Completado:</strong> Binwalk detectó y extrajo un archivo ZIP embebido con el archivo <code>lista_clientes.txt.enc</code>. Se confirma intento de exfiltración de propiedad intelectual.';
+        s6Step = 4;
+      } else if (step === 4) {
+        term.innerHTML += `\n\n<span class="terminal-prompt">kali@dfir-duoc:~$</span> <span class="terminal-cmd">steghide extract -sf confidencial_export.jpg -p "Soluciones2026"</span>\n` +
+          `<span class="terminal-output">anotó los datos extraídos en "passwords_db.kdbx".\n` +
+          `[+] Éxito: Contraseña esteganográfica validada. Archivo maestro recuperado sin alterar la prueba original.</span>`;
+        document.getElementById('s6-btn-4').classList.add('completed');
+        feedback.className = 'sim-feedback show completed';
+        feedback.innerHTML = '🏆 <strong>¡Peritaje Forense S6 Finalizado con Éxito!</strong> Respetaste la regla de oro: cálculo de hash inicial, examen no destructivo de metadatos, inspección de firmas con binwalk y extracción de la evidencia probatoria para el caso "Soluciones Tecnológicas SPA".';
+        s6Step = 5;
+      }
+    }
+
+    function resetSimSemana6() {
+      s6Step = 1;
+      const term = document.getElementById('s6-term-body');
+      term.innerHTML = '<span class="terminal-prompt">kali@dfir-duoc:~$</span> <span class="terminal-output">Laboratorio reiniciado. Haz clic en el paso 1 para iniciar la preservación.</span>';
+      const feedback = document.getElementById('s6-feedback');
+      feedback.className = 'sim-feedback';
+      feedback.innerHTML = '';
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`s6-btn-${i}`);
+        if (btn) btn.classList.remove('completed');
+      }
+    }
+
+    // SIMULADOR SEMANA 7: FORENSE DE RED Y PCAP
+    let s7Step = 1;
+    function runSimSemana7(step) {
+      const term = document.getElementById('s7-term-body');
+      const feedback = document.getElementById('s7-feedback');
+
+      if (step !== s7Step) {
+        feedback.className = 'sim-feedback show wrong';
+        feedback.innerHTML = `⚠️ <strong>Secuencia de Red:</strong> Ejecuta primero el análisis del paso ${s7Step} para proceder con orden metodológico.`;
+        return;
+      }
+
+      if (step === 1) {
+        term.innerHTML = `<span class="terminal-prompt">kali@netchile:~$</span> <span class="terminal-cmd">tshark -r captura2.pcap -z conv,ip -q</span>\n` +
+          `<span class="terminal-output">================================================================================\n` +
+          `IPv4 Conversations\n` +
+          `Filter:&lt;No Filter&gt;\n` +
+          `                                |       &lt;-      | |       -&gt;      | |     Total     |    Relative    |   Duration   |\n` +
+          `                                | Frames  Bytes | | Frames  Bytes | | Frames  Bytes |   Start Time   |              |\n` +
+          `192.168.1.105   &lt;-&gt; 185.220.101.4   485    1.2 MB     490   12.4 MB     975   13.6 MB     0.000000000        62.45 s\n` +
+          `192.168.1.105   &lt;-&gt; 8.8.8.8          14     1.1 kB      14    1.4 kB      28    2.5 kB     1.240000000         0.05 s\n` +
+          `================================================================================</span>`;
+        document.getElementById('s7-btn-1').classList.add('completed');
+        feedback.className = 'sim-feedback show correct';
+        feedback.innerHTML = '✅ <strong>Paso 1 (Datos de Sesión):</strong> Se detecta un volumen anómalo de tráfico saliente de más de 12 MB hacia la IP externa no confiable <code>185.220.101.4</code>. ¡Primer Indicador de Compromiso (IoC)!';
+        s7Step = 2;
+      } else if (step === 2) {
+        term.innerHTML += `\n\n<span class="terminal-prompt">kali@netchile:~$</span> <span class="terminal-cmd">tshark -r captura2.pcap -Y "dns.flags.response == 0" -T fields -e dns.qry.name | sort -u</span>\n` +
+          `<span class="terminal-output">api.google.com\n` +
+          `c2-beacon-update.evil-darknet-domain.ru\n` +
+          `time.windows.com</span>`;
+        document.getElementById('s7-btn-2').classList.add('completed');
+        feedback.className = 'sim-feedback show correct';
+        feedback.innerHTML = '✅ <strong>Paso 2 (Extracción de IoC DNS):</strong> Se descubre la consulta periódica al dominio <code>c2-beacon-update.evil-darknet-domain.ru</code>. Se trata de la baliza de comando y control (C2).';
+        s7Step = 3;
+      } else if (step === 3) {
+        term.innerHTML += `\n\n<span class="terminal-prompt">kali@netchile:~$</span> <span class="terminal-cmd">tcpdump -r captura2.pcap -n "icmp" -c 2 -X</span>\n` +
+          `<span class="terminal-output">reading from file captura2.pcap, link-type EN10MB (Ethernet)\n` +
+          `21:14:02.124501 IP 192.168.1.105 &gt; 185.220.101.4: ICMP echo request, id 1, seq 1, length 64\n` +
+          `  0x0000:  4500 0054 b219 0000 4001 547f c0a8 0169  E..T....@.T....i\n` +
+          `  0x0010:  b9dc 6504 0800 e754 0001 0001 6164 6d69  ..e....T....admi\n` +
+          `  0x0020:  6e3a 5375 7065 7253 6563 7265 7450 6173  n:SuperSecretPas\n` +
+          `  0x0030:  7377 6f72 6432 3032 3621 0000 0000 0000  sword2026!......</span>`;
+        document.getElementById('s7-btn-3').classList.add('completed');
+        feedback.className = 'sim-feedback show completed';
+        feedback.innerHTML = '🏆 <strong>¡Investigación de Red Completada!</strong> El comando <code>tcpdump -X</code> reveló un canal encubierto ICMP exfiltrando credenciales corporativas en texto claro en el campo de datos del ping: <code>admin:SuperSecretPassword2026!</code>.';
+        s7Step = 4;
+      }
+    }
+
+    function resetSimSemana7() {
+      s7Step = 1;
+      const term = document.getElementById('s7-term-body');
+      term.innerHTML = '<span class="terminal-prompt">kali@netchile:~$</span> <span class="terminal-output">Laboratorio reiniciado. Haz clic en el paso 1 para auditar las conversaciones IP...</span>';
+      const feedback = document.getElementById('s7-feedback');
+      feedback.className = 'sim-feedback';
+      feedback.innerHTML = '';
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.getElementById(`s7-btn-${i}`);
+        if (btn) btn.classList.remove('completed');
+      }
+    }
+
+    // SIMULADOR SEMANA 8: ANÁLISIS DE MALWARE
+    let s8Step = 1;
+    function runSimSemana8(step) {
+      const term = document.getElementById('s8-term-body');
+      const feedback = document.getElementById('s8-feedback');
+
+      if (step !== s8Step) {
+        feedback.className = 'sim-feedback show wrong';
+        feedback.innerHTML = `⚠️ <strong>Metodología de Malware:</strong> Ejecuta primero el paso de análisis ${s8Step}.`;
+        return;
+      }
+
+      if (step === 1) {
+        term.innerHTML = `<span class="terminal-prompt">analista@soc:~$</span> <span class="terminal-cmd">file update_client.exe</span>\n` +
+          `<span class="terminal-output">update_client.exe: PE32 executable (GUI) Intel 80386, for MS Windows, UPX compressed [Subsystem: Win32 GUI]</span>`;
+        document.getElementById('s8-btn-1').classList.add('completed');
+        feedback.className = 'sim-feedback show correct';
+        feedback.innerHTML = '✅ <strong>Paso 1 (Estructura PE):</strong> El comando <code>file</code> confirma que es un binario Portable Executable de 32 bits de Windows, pero está empaquetado (*packed*) con <strong>UPX</strong> para evadir la detección de antivirus tradicional.';
+        s8Step = 2;
+      } else if (step === 2) {
+        term.innerHTML += `\n\n<span class="terminal-prompt">analista@soc:~$</span> <span class="terminal-cmd">strings -n 8 update_client.exe | grep -iE "cmd|http|reg"</span>\n` +
+          `<span class="terminal-output">http://bad-c2-server.org/gate.php\n` +
+          `cmd.exe /c vssadmin.exe delete shadows /all /quiet\n` +
+          `Software\\Microsoft\\Windows\\CurrentVersion\\Run</span>`;
+        document.getElementById('s8-btn-2').classList.add('completed');
+        feedback.className = 'sim-feedback show correct';
+        feedback.innerHTML = '✅ <strong>Paso 2 (Análisis Estático):</strong> Las cadenas revelan la URL del C2, un comando típico de <strong>Ransomware</strong> para borrar copias de seguridad de sombra (<em>Volume Shadow Copies</em>) y una clave de persistencia en el Registro de Windows.';
+        s8Step = 3;
+      } else if (step === 3) {
+        term.innerHTML += `\n\n<span class="terminal-prompt">analista@soc:~$</span> <span class="terminal-cmd">sha256sum update_client.exe</span>\n` +
+          `<span class="terminal-output">7d2f8e12a4b56c389100fae2b101c5908234abde71829034afc3b8891234abcd  update_client.exe\n` +
+          `[+] Consulta CTI en VirusTotal: Detección 58/72 motores (Etiquetas: Trojan.Ransom.BlackCrypt, Backdoor.RAT)</span>`;
+        document.getElementById('s8-btn-3').classList.add('completed');
+        feedback.className = 'sim-feedback show correct';
+        feedback.innerHTML = '✅ <strong>Paso 3 (Inteligencia CTI):</strong> VirusTotal identifica la cepa como <strong>BlackCrypt</strong>, vinculada al actor malicioso <em>BlackShadow</em> del caso corporativo.';
+        s8Step = 4;
+      } else if (step === 4) {
+        term.innerHTML += `\n\n<span class="terminal-prompt">analista@soc:~$</span> <span class="terminal-cmd">anyrun-cli --submit update_client.exe --os "win7_sp1" --network-isolate</span>\n` +
+          `<span class="terminal-output">[SANDBOX EXECUTION REPORT - ID #48192]\n` +
+          `- Proceso padre: update_client.exe (PID 3840)\n` +
+          `- Proceso hijo anómalo: powershell.exe -enc JABjAGwAaQBl... (PID 4012)\n` +
+          `- Intento de conexión de red: 198.51.100.23:8080 (TCP SYN_SENT)\n` +
+          `- Registro modificado: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater</span>`;
+        document.getElementById('s8-btn-4').classList.add('completed');
+        feedback.className = 'sim-feedback show completed';
+        feedback.innerHTML = '🏆 <strong>¡Análisis de Malware Completado!</strong> Contrastaste el análisis estático (PE, cadenas y hash) con el dinámico en sandbox aislada, identificando el proceso hijo y el intento de comunicación C2 sin infectar equipos de producción de TiburonsINC SPA.';
+        s8Step = 5;
+      }
+    }
+
+    function resetSimSemana8() {
+      s8Step = 1;
+      const term = document.getElementById('s8-term-body');
+      term.innerHTML = '<span class="terminal-prompt">analista@soc:~$</span> <span class="terminal-output">Laboratorio reiniciado. Haz clic en el paso 1 para examinar las cabeceras PE del binario.</span>';
+      const feedback = document.getElementById('s8-feedback');
+      feedback.className = 'sim-feedback';
+      feedback.innerHTML = '';
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`s8-btn-${i}`);
+        if (btn) btn.classList.remove('completed');
+      }
+    }
+
+    // SIMULADOR DE TRIAJE N1 (SEMANA 9)
+    let simCurrentStep = 1;
+
+    const simStepData = {
+      1: {
+        correct: 'logs',
+        name: 'Revisar logs',
+        feedbackOk: '✅ ¡Excelente acción inicial! Como Analista N1, lo primero es abrir /var/log/auth.log en el servidor o revisar los logs de autenticación en el SIEM. Confirmas más de 1.400 intentos de login fallidos con contraseñas aleatorias seguidos de una sesión abierta con la cuenta "app_admin".',
+        feedbackError: '❌ Incorrecto. No puedes descartar, escalar ni aislar un servidor a ciegas sin antes verificar la evidencia directa en los logs de autenticación.'
+      },
+      2: {
+        correct: 'fp',
+        name: 'Descartar falso positivo',
+        feedbackOk: '✅ ¡Muy bien! Verificas la IP 203.0.113.88 con el equipo de TI y la lista blanca de activos autorizados. Se descarta que sea un escaneo programado o una prueba de estrés interna: es una intrusión externa ilegítima.',
+        feedbackError: '❌ Error de procedimiento. Antes de escalar o aplicar medidas drásticas que afecten la producción, el Analista N1 debe confirmar si el evento es un falso positivo o un verdadero positivo.'
+      },
+      3: {
+        correct: 'escalate',
+        name: 'Escalar a N2',
+        feedbackOk: '✅ ¡Paso fundamental cumplido! Como se confirmó que la alerta no es un falso positivo y existe un compromiso real con credenciales válidas, el Analista N1 documenta el ticket con los IoCs y escala de inmediato al Analista Nivel 2 (N2) / Incident Responder para liderar la respuesta técnica.',
+        feedbackError: '❌ Paso incorrecto. Antes de proceder con la contención que altere servicios corporativos, el Analista N1 debe transferir el ticket documentado con los IoCs al equipo de investigación N2.'
+      },
+      4: {
+        correct: 'isolate',
+        name: 'Aislar endpoint',
+        feedbackOk: '🎯 ¡Triaje completado con éxito! Siguiendo las directrices de contención del equipo de respuesta a incidentes, se aísla el servidor de la red de inmediato para evitar movimientos laterales del atacante, pero manteniéndolo encendido para preservar intacta la memoria RAM (evidencia volátil).',
+        feedbackError: '❌ Este no es el orden lógico. Primero debes haber documentado la causa y escalado formalmente la intrusión.'
+      }
+    };
+
+    function handleSimStep(actionKey) {
+      const currentConfig = simStepData[simCurrentStep];
+      const feedbackBox = document.getElementById('sim-feedback-box');
+
+      if (actionKey === currentConfig.correct) {
+        feedbackBox.className = 'sim-feedback show correct';
+        feedbackBox.innerHTML = currentConfig.feedbackOk;
+
+        const pressedBtn = document.getElementById('btn-action-' + actionKey);
+        if (pressedBtn) {
+          pressedBtn.disabled = true;
+          pressedBtn.style.borderColor = 'var(--accent)';
+          pressedBtn.style.color = '#a7f3d0';
+        }
+
+        simCurrentStep++;
+
+        if (simCurrentStep > 4) {
+          feedbackBox.className = 'sim-feedback show completed';
+          feedbackBox.innerHTML = '🏆 <strong>¡FELICITACIONES! Procedimiento de Triaje N1 finalizado con éxito.</strong><br>Cumpliste fielmente con la secuencia técnica: <em>Revisar logs ➜ Descartar falso positivo ➜ Escalar a N2 ➜ Aislar endpoint preservando memoria volátil</em>.';
+        }
+      } else {
+        feedbackBox.className = 'sim-feedback show wrong';
+        feedbackBox.innerHTML = currentConfig.feedbackError;
+      }
+    }
+
+    function resetSimulation() {
+      simCurrentStep = 1;
+      const feedbackBox = document.getElementById('sim-feedback-box');
+      feedbackBox.className = 'sim-feedback';
+      feedbackBox.innerHTML = '';
+
+      const buttons = ['logs', 'fp', 'escalate', 'isolate'];
+      buttons.forEach(k => {
+        const btn = document.getElementById('btn-action-' + k);
+        if (btn) {
+          btn.disabled = false;
+          btn.style.borderColor = '#334155';
+          btn.style.color = 'var(--text-main)';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

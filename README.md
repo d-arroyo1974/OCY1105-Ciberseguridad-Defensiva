@@ -13,6 +13,10 @@ Portal educativo interactivo estilo consola SOC / Blue Team para la asignatura *
 | `ea2_ocy1105.html` | **EA2: Forense Digital y Respuesta a Incidentes** (Semanas 6–9) | Simulador de Orden de Volatilidad y Cadena de Custodia, Consola Simulada PCAP (`tshark`/`tcpdump`), Checklist/Simulador de Laboratorio de Malware (formato PE y sandbox CTI), Buscador DFIR Windows/Linux y Autoevaluación EP2. |
 | `ea3_ocy1105.html` | **EA3: Monitoreo y Detección Proactiva de Amenazas Cibernéticas** (Semanas 11–14) | Simulador OSINT (caso *FormatC Ltda.*), Correlacionador y Clasificador de Logs (Host vs. Red), Explorador SIEM y Módulos Wazuh, Laboratorio de Integración Suricata → Wazuh (`eve.json`, `jq`, `ossec.conf`) y Autoevaluación EP3. |
 | `presentaciones/index.html` | **Presentaciones Interactivas de Clases** (12 semanas · 174 láminas) | Portal estudiantil sanitizado con las 12 presentaciones animadas paso a paso (`presentaciones/EA1/`, `EA2/`, `EA3/`), guion narrativo breve (`G`), temario (`M`) e hitos evaluativos (Sem 5, 10 y 15). |
+| `plataformas/plataforma_interactiva_ea1.html` | **Plataforma de Estudio EA1** (Semanas 1–4) | Esquemas SVG, Triaje SOC N1, Calculadora SLE/ARO/ALE, Playbook de Ransomware y autoevaluación de 10 preguntas. |
+| `plataformas/plataforma_interactiva_ea2.html` | **Plataforma de Estudio EA2** (Semanas 6–9) | Forense Digital (Kali), Evidencias de Red (`tshark`/`tcpdump`), Análisis de Malware, Respuesta a Incidentes y autoevaluación de 10 preguntas. |
+| `plataformas/simulador_analista_soc_dfir.html` | **Simulador de Analista SOC/DFIR** (Caso *TiburonsINC SPA*) | 11 misiones secuenciales con control de integridad forense, diagnóstico del syllabus y certificado descargable. |
+| `plataformas/plataforma_interactiva_ea3.html` | **Plataforma de Estudio EA3** (Semanas 11–14) | Comandos reales (`recon-ng`, Google Dorks, `grep/cut/sort/uniq`, `wazuh-install.sh`, `suricata-update`, `jq`), 4 simuladores de consola y autoevaluación de 10 preguntas. |
 
 ## Características Técnicas
 

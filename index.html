@@ -642,6 +642,58 @@
         </div>
       </section>
 
+      <!-- PLATAFORMAS DE ESTUDIO INTERACTIVAS (EA1-EA3) Y SIMULADOR SOC/DFIR -->
+      <section class="card">
+        <h2>&#129514; Plataformas de Estudio Interactivas (EA1–EA3) y Simulador SOC/DFIR</h2>
+        <p>Guías interactivas autocontenidas con esquemas SVG, tablas de comandos reales, laboratorios guiados paso a paso, autoevaluaciones desplegables de 10 preguntas y simulador de rol Analista N1 con certificación.</p>
+        <div class="grid-3" style="margin-top:14px;">
+          <article class="ea-card">
+            <div>
+              <div class="ea-card-head">
+                <span class="mini-pill cyan">Plataforma EA1</span>
+                <span class="mini-pill">Sem 1–4</span>
+              </div>
+              <h3>Estudio Interactivo EA1: Fundamentos, SOC y Riesgos</h3>
+              <p>Tríada CIA, Defensa en Profundidad, Triaje SOC Tier 1, Calculadora SLE/ARO/ALE, Playbook de Ransomware y 10 preguntas de repaso.</p>
+            </div>
+            <a class="btn btn-primary" href="plataformas/plataforma_interactiva_ea1.html" target="_top">Abrir Plataforma EA1 &rarr;</a>
+          </article>
+
+          <article class="ea-card ea2">
+            <div>
+              <div class="ea-card-head">
+                <span class="mini-pill amber">Plataforma EA2</span>
+                <span class="mini-pill">Sem 6–9</span>
+              </div>
+              <h3>Estudio Interactivo EA2: Forense Digital, Red y Malware</h3>
+              <p>Cadena de Custodia, RFC 3227, labs CLI de Kali/tshark/PE/Sysinternals, simulador de triaje N1 y 10 preguntas de repaso.</p>
+            </div>
+            <a class="btn btn-primary" href="plataformas/plataforma_interactiva_ea2.html" target="_top">Abrir Plataforma EA2 &rarr;</a>
+          </article>
+
+          <article class="ea-card ea3">
+            <div>
+              <div class="ea-card-head">
+                <span class="mini-pill green">Plataforma EA3</span>
+                <span class="mini-pill">Sem 11–14</span>
+              </div>
+              <h3>Estudio Interactivo EA3: OSINT, Logs, Wazuh y Suricata</h3>
+              <p>Comandos reales (<code>recon-ng</code>, Dorks, <code>grep/cut/sort/uniq</code>, <code>wazuh-install.sh</code>, <code>suricata-update</code>, <code>jq</code>) y 4 labs guiados.</p>
+            </div>
+            <a class="btn btn-primary" href="plataformas/plataforma_interactiva_ea3.html" target="_top">Abrir Plataforma EA3 &rarr;</a>
+          </article>
+        </div>
+
+        <div class="callout" style="margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; border-left-color:var(--purple);">
+          <div style="max-width:740px;">
+            <span class="mini-pill purple" style="margin-right:6px;">SIMULADOR DE ROL · EA2</span>
+            <strong>Simulador de Analista SOC / DFIR — Caso TiburonsINC SPA (11 Misiones):</strong>
+            Evalúa tu toma de decisiones bajo presión en 3 niveles (Forense, Red/Malware y Respuesta en Windows) con barra de integridad forense, diagnóstico del syllabus y certificado descargable.
+          </div>
+          <a class="btn btn-primary" href="plataformas/simulador_analista_soc_dfir.html" target="_top" style="white-space:nowrap;">Iniciar Simulador SOC/DFIR &rarr;</a>
+        </div>
+      </section>
+
       <!-- BUSCADOR RÁPIDO DE TEMAS Y HERRAMIENTAS -->
       <section class="card interactive-box">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
@@ -649,7 +701,7 @@
             <h2 style="margin-bottom:2px;">&#128269; Buscador Rápido de Temas, Herramientas y Casos</h2>
             <p style="margin:0; font-size:0.86rem;">Encuentra al instante cualquier concepto, comando o laboratorio del curso y salta directo a su experiencia de aprendizaje.</p>
           </div>
-          <span class="score-pill" id="search-count-pill">Temas visibles: <strong>16 / 16</strong></span>
+          <span class="score-pill" id="search-count-pill">Temas visibles: <strong>20 / 20</strong></span>
         </div>
 
         <div class="search-bar-row">
@@ -760,6 +812,26 @@
           ea: 'all', badge: 'CLASES · 12 SEM', color: 'purple', href: 'presentaciones/index.html',
           title: 'Presentaciones Interactivas de Clases (EA1, EA2 y EA3)',
           desc: 'Portal estudiantil con las 12 presentaciones animadas (174 láminas), guion breve (G), temario (M) y calendario de evaluaciones.'
+        },
+        {
+          ea: 'ea1', badge: 'PLATAFORMA · EA1', color: 'cyan', href: 'plataformas/plataforma_interactiva_ea1.html',
+          title: 'Plataforma de Estudio Interactiva EA1 (Sem 1–4)',
+          desc: 'Principios Defensivos, Triaje SOC, Calculadora SLE/ARO/ALE, Playbook de Ransomware y Autoevaluación de 10 preguntas.'
+        },
+        {
+          ea: 'ea2', badge: 'PLATAFORMA · EA2', color: 'amber', href: 'plataformas/plataforma_interactiva_ea2.html',
+          title: 'Plataforma de Estudio Interactiva EA2 (Sem 6–9)',
+          desc: 'Forense Digital, Cadena de Custodia, Red PCAP, Análisis de Malware, Respuesta Win/Linux y 10 preguntas.'
+        },
+        {
+          ea: 'ea2', badge: 'SIMULADOR · DFIR', color: 'purple', href: 'plataformas/simulador_analista_soc_dfir.html',
+          title: 'Simulador de Analista SOC/DFIR (Caso TiburonsINC SPA)',
+          desc: '11 misiones por niveles con métrica de integridad forense, diagnóstico de syllabus y certificado de analista N1.'
+        },
+        {
+          ea: 'ea3', badge: 'PLATAFORMA · EA3', color: 'green', href: 'plataformas/plataforma_interactiva_ea3.html',
+          title: 'Plataforma de Estudio Interactiva EA3 (Sem 11–14)',
+          desc: 'OSINT/Recon-ng/Dorks, Logs CLI, Wazuh SIEM, Suricata NIDS + jq y Autoevaluación de 10 preguntas.'
         }
       ];
 
