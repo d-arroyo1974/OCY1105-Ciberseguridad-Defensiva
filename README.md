@@ -12,6 +12,7 @@ Portal educativo interactivo estilo consola SOC / Blue Team para la asignatura *
 | `ea1_ocy1105.html` | **EA1: Fundamentos de la Ciberseguridad Defensiva** (Semanas 1–4) | Clasificador de controles de seguridad, Stepper SOC de 5 etapas, Calculadora SLE/ARO/ALE (caso *NetChile*), Visor del Playbook de Ransomware y Autoevaluación EP1. |
 | `ea2_ocy1105.html` | **EA2: Forense Digital y Respuesta a Incidentes** (Semanas 6–9) | Simulador de Orden de Volatilidad y Cadena de Custodia, Consola Simulada PCAP (`tshark`/`tcpdump`), Checklist/Simulador de Laboratorio de Malware (formato PE y sandbox CTI), Buscador DFIR Windows/Linux y Autoevaluación EP2. |
 | `ea3_ocy1105.html` | **EA3: Monitoreo y Detección Proactiva de Amenazas Cibernéticas** (Semanas 11–14) | Simulador OSINT (caso *FormatC Ltda.*), Correlacionador y Clasificador de Logs (Host vs. Red), Explorador SIEM y Módulos Wazuh, Laboratorio de Integración Suricata → Wazuh (`eve.json`, `jq`, `ossec.conf`) y Autoevaluación EP3. |
+| `presentaciones/index.html` | **Presentaciones Interactivas de Clases** (12 semanas · 174 láminas) | Portal estudiantil sanitizado con las 12 presentaciones animadas paso a paso (`presentaciones/EA1/`, `EA2/`, `EA3/`), guion narrativo breve (`G`), temario (`M`) e hitos evaluativos (Sem 5, 10 y 15). |
 
 ## Características Técnicas
 

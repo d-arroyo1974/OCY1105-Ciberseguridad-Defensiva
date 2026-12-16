@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="Mgs. Dennis Arroyo Marín">
+<title>OCY1105 · Principios de la Ciberseguridad Defensiva — Mgs. Dennis Arroyo Marín</title>
+<style>
+@font-face {
+  font-family: Inter;
+  src: local("Inter"), local("Inter Regular");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fira Code";
+  src: local("Fira Code"), local("FiraCode-Regular");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #080e16;
+  --panel: rgba(20, 34, 49, .68);
+  --panel-solid: #101e2c;
+  --border: rgba(151, 186, 215, .18);
+  --text: #ecf3fa;
+  --muted: #96aabd;
+  --cyan: #63dfec;
+  --cyan-dim: rgba(99, 223, 236, .14);
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --emerald: #10b981;
+  --purple: #a78bfa;
+  --steel: #a7bfd4;
+  --sans: Inter, "Segoe UI", Arial, sans-serif;
+  --mono: "Fira Code", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; }
+body {
+  overflow: hidden;
+  background: #03070c;
+  color: var(--text);
+  font-family: var(--sans);
+}
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+button:disabled { opacity: .32; cursor: default; }
+[hidden] { display: none !important; }
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #03070c;
+}
+#viewport:fullscreen { width: 100%; height: 100%; }
+
+#canvas {
+  position: absolute;
+  width: 1280px;
+  height: 720px;
+  transform-origin: top left;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 88% 12%, #153143 0%, transparent 48%),
+    radial-gradient(ellipse at 14% 92%, #102534 0%, transparent 45%),
+    var(--bg);
+}
+#canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .22;
+  background-image:
+    linear-gradient(rgba(157, 194, 222, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(157, 194, 222, .08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000);
+}
+#canvas::after {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border: 1px solid rgba(147, 183, 210, .07);
+  pointer-events: none;
+}
+
+.mono { font-family: var(--mono); }
+.eyebrow {
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+}
+
+.header {
+  position: absolute;
+  top: 30px;
+  left: 48px;
+  right: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--steel);
+  font: 11px var(--mono);
+  letter-spacing: 1.6px;
+}
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(99, 223, 236, .5);
+  border-radius: 9px;
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  background: rgba(99, 223, 236, .06);
+}
+.prof-pill {
+  padding: 5px 10px;
+  border: 1px solid rgba(99, 223, 236, .25);
+  border-radius: 999px;
+  background: rgba(99, 223, 236, .06);
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: .4px;
+}
+.header-actions { display: flex; gap: 10px; align-items: center; }
+.control {
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: rgba(16, 29, 42, .82);
+  color: var(--steel);
+  transition: border-color .2s, background .2s, color .2s;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 11px var(--mono);
+}
+.control:hover:not(:disabled) {
+  border-color: rgba(99, 223, 236, .55);
+  background: rgba(27, 47, 62, .95);
+  color: var(--text);
+}
+.control.is-active {
+  border-color: var(--cyan);
+  background: rgba(99, 223, 236, .14);
+  color: var(--cyan);
+}
+#menuButton {
+  min-width: 175px;
+  justify-content: space-between;
+}
+#fullscreenButton {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+#fullscreenButton svg { width: 16px; height: 16px; }
+
+main {
+  position: absolute;
+  top: 84px;
+  left: 48px;
+  right: 48px;
+  bottom: 132px;
+}
+.slide {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  animation: slideIn .32s ease both;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+h1 {
+  margin: 14px 0;
+  font-size: 50px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1.08;
+}
+h2 {
+  margin: 6px 0 8px;
+  font-size: 31px;
+  letter-spacing: -1px;
+  font-weight: 650;
+  line-height: 1.15;
+}
+h3 { font-size: 16.5px; font-weight: 600; }
+.lead {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.48;
+  max-width: 960px;
+}
+.accent { color: var(--cyan); }
+.accent-amber { color: var(--amber); }
+.accent-rose { color: var(--rose); }
+.accent-emerald { color: var(--emerald); }
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .18);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 1px solid rgba(99, 223, 236, .24);
+  border-radius: 6px;
+  color: var(--steel);
+  background: rgba(99, 223, 236, .06);
+  font: 11px var(--mono);
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px rgba(99, 223, 236, .7);
+}
+
+.step-item {
+  opacity: 0.16;
+  transform: translateY(6px) scale(0.99);
+  filter: grayscale(0.5);
+  transition: opacity .42s cubic-bezier(.16,1,.3,1), transform .42s cubic-bezier(.16,1,.3,1), filter .42s ease, border-color .35s ease, box-shadow .35s ease;
+}
+.step-item.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: none;
+}
+.step-item.is-current {
+  border-color: rgba(99, 223, 236, .65) !important;
+  box-shadow: 0 0 0 1px rgba(99, 223, 236, .25), 0 12px 32px rgba(99, 223, 236, .09);
+}
+.step-item.is-current.tone-rose {
+  border-color: rgba(244, 63, 94, .7) !important;
+  box-shadow: 0 0 0 1px rgba(244, 63, 94, .25), 0 12px 32px rgba(244, 63, 94, .12);
+}
+.step-item.is-current.tone-amber {
+  border-color: rgba(245, 158, 11, .7) !important;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, .25), 0 12px 32px rgba(245, 158, 11, .12);
+}
+.step-item.is-current.tone-emerald {
+  border-color: rgba(16, 185, 129, .7) !important;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, .25), 0 12px 32px rgba(16, 185, 129, .12);
+}
+
+@keyframes dashFlow {
+  to { stroke-dashoffset: -24; }
+}
+.flow-line {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 1.1s linear infinite;
+}
+.svg-node {
+  opacity: 0.2;
+  transition: opacity .45s ease, transform .45s ease;
+}
+.svg-node.is-revealed {
+  opacity: 1;
+}
+
+.stage-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-top: 10px;
+  min-height: 0;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+.grid-hero { display: grid; grid-template-columns: 1.45fr 1fr; gap: 34px; align-items: center; height: 100%; }
+
+.box { padding: 16px 18px; }
+.box-sm { padding: 12px 15px; }
+.box-num {
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: 1.3px;
+  margin-bottom: 6px;
+}
+.box p, .box li {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.46;
+}
+.box ul {
+  margin: 7px 0 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.box strong { color: var(--text); font-weight: 600; }
+
+.identity-card {
+  padding: 26px;
+  position: relative;
+  overflow: hidden;
+}
+.identity-card::before {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  right: -70px;
+  top: -70px;
+  background: var(--cyan);
+  opacity: .09;
+  filter: blur(45px);
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  margin: 22px auto;
+  border: 1px solid rgba(99, 223, 236, .45);
+  outline: 1px solid rgba(99, 223, 236, .14);
+  outline-offset: 10px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(99, 223, 236, .11), transparent);
+  color: var(--cyan);
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -2px;
+}
+
+.pyramid-row, .flow-step-row {
+  display: grid;
+  grid-template-columns: 205px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 13px;
+  color: var(--muted);
+}
+.pyramid-row strong, .flow-step-row strong { color: var(--text); }
+.pyramid-badge, .flow-step-badge {
+  padding: 5px 10px;
+  border-radius: 7px;
+  font: 11px var(--mono);
+  font-weight: 600;
+  text-align: center;
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font: 12px var(--mono);
+  text-align: center;
+}
+.matrix-table th {
+  padding: 7px 8px;
+  background: rgba(16, 30, 44, .9);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--steel);
+  font-weight: 600;
+}
+.matrix-table td {
+  padding: 8px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.r-low { background: rgba(16, 185, 129, .18); color: #6ee7b7; }
+.r-med { background: rgba(99, 223, 236, .18); color: #63dfec; }
+.r-high { background: rgba(245, 158, 11, .24); color: #fcd34d; }
+.r-crit { background: rgba(244, 63, 94, .28); color: #fda4af; }
+
+.formula-box {
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(99, 223, 236, .35);
+  background: rgba(99, 223, 236, .08);
+  font: 15px var(--mono);
+  color: var(--cyan);
+  text-align: center;
+  font-weight: 600;
+}
+
+#captionBar {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 72px;
+  height: 50px;
+  padding: 0 18px;
+  border: 1px solid rgba(99, 223, 236, .24);
+  border-radius: 12px;
+  background: rgba(11, 22, 34, .92);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 18;
+}
+#captionText {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text);
+  flex: 1;
+}
+.step-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.step-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(151, 186, 215, .25);
+  transition: background .25s, transform .25s;
+}
+.step-pip.is-done { background: rgba(99, 223, 236, .55); }
+.step-pip.is-now { background: var(--cyan); transform: scale(1.35); box-shadow: 0 0 8px var(--cyan); }
+
+#menuScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: rgba(2, 7, 12, .52);
+}
+#outline {
+  position: absolute;
+  top: 76px;
+  right: 48px;
+  width: 560px;
+  max-height: 560px;
+  overflow-y: auto;
+  z-index: 30;
+  padding: 22px;
+  border: 1px solid rgba(157, 194, 222, .26);
+  border-radius: 18px;
+  background: rgba(10, 20, 31, .96);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .6);
+}
+.outline-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.outline-section + .outline-section { margin-top: 16px; }
+.outline-section-label {
+  color: var(--cyan);
+  font: 10px var(--mono);
+  letter-spacing: 1.8px;
+  margin-bottom: 4px;
+}
+.outline-section-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.outline-circles { display: flex; flex-wrap: wrap; gap: 8px; }
+.slide-dot {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(151, 186, 215, .32);
+  border-radius: 8px;
+  color: var(--muted);
+  background: rgba(151, 186, 215, .03);
+  font: 11px var(--mono);
+}
+.slide-dot:hover { border-color: var(--cyan); color: var(--cyan); }
+.slide-dot[aria-current="step"] {
+  border-color: var(--cyan);
+  background: rgba(99, 223, 236, .18);
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.footer {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font: 10px var(--mono);
+  letter-spacing: .8px;
+}
+.anim-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-step-primary {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--cyan);
+  border-radius: 9px;
+  background: rgba(99, 223, 236, .16);
+  color: var(--cyan);
+  font: 11px var(--mono);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background .2s, transform .1s;
+}
+.btn-step-primary:hover:not(:disabled) {
+  background: rgba(99, 223, 236, .28);
+}
+.footer-right { display: flex; align-items: center; gap: 10px; }
+#pageCount { color: var(--steel); font: 12px var(--mono); min-width: 56px; text-align: center; }
+.nav-arrow { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 16px; }
+kbd {
+  display: inline-block;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--steel);
+  font: 10px var(--mono);
+}
+
+.progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(151, 186, 215, .09);
+}
+#progress {
+  height: 100%;
+  background: var(--cyan);
+  box-shadow: 0 0 14px rgba(99, 223, 236, .5);
+  transition: width .3s ease;
+}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="canvas">
+
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">DA</span>
+        <span>OCY1105 · SEMANA 01 · ACT 1.1.1</span>
+        <span class="prof-pill">👨‍🏫 Prof. Mgs. Dennis Arroyo Marín</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="captionToggleButton" class="control is-active" type="button" title="Mostrar/Ocultar guion en pantalla (G)">
+          <span>💬 Guion: ON</span>
+        </button>
+        <button id="menuButton" class="control" type="button" aria-haspopup="dialog" aria-controls="outline" aria-expanded="false" title="Temario de la clase (M)">
+          <span id="sectionLabel">TEMA 01 · 01/23</span>
+          <span aria-hidden="true">⌄</span>
+        </button>
+        <button id="fullscreenButton" class="control" type="button" aria-label="Pantalla completa" title="Pantalla completa (F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Slides Container -->
+    <main aria-label="Presentación Principios de Ciberseguridad Defensiva">
+
+      <!-- SLIDE 01 -->
+      <section class="slide" data-section="1" data-title="Portada y Agenda de Clase"
+        data-cues='[
+          "Bienvenidos a OCY1105 Ciberseguridad Defensiva. Hoy abordaremos los principios fundamentales del Blue Team.",
+          "En esta clase revisaremos 4 ejes: Fundamentos CIA, Operaciones SOC/CSIRT, Gestión de Alertas y Estrategias de Protección."
+        ]'>
+        <div class="grid-hero">
+          <div>
+            <div class="eyebrow">OCY1105 · SEMANA 01 · ACT 1.1.1</div>
+            <h1>Principios de la<br><span class="accent">Ciberseguridad Defensiva.</span></h1>
+            <p class="lead">Arquitectura de protección, operaciones de seguridad (SOC/CSIRT), gestión estructurada de alertas y estrategias de defensa en profundidad.</p>
+            <div class="step-item" data-step="1" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:22px;">
+              <span class="tag"><span class="dot"></span>01 · Fundamentos y Tríada CIA</span>
+              <span class="tag">02 · Operaciones SOC &amp; CSIRT</span>
+              <span class="tag">03 · Gestión de Alertas</span>
+              <span class="tag">04 · Estrategias y Marcos</span>
+            </div>
+          </div>
+          <div class="card identity-card step-item" data-step="1">
+            <div style="display:flex; justify-content:space-between; font:11px var(--mono); color:var(--muted);">
+              <span>DUOC UC · ESCUELA DE INFORMÁTICA</span>
+              <span class="accent">BLUE TEAM</span>
+            </div>
+            <div class="monogram">DA</div>
+            <div style="border-top:1px solid var(--border); padding-top:14px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong style="font-size:15px;">Mgs. Dennis Arroyo Marín</strong><br>
+                <span style="font:11px var(--mono); color:var(--muted);">DOCENTE · SENIOR SECURITY ARCHITECT</span>
+              </div>
+              <span class="dot"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 02 -->
+      <section class="slide" hidden data-section="1" data-title="¿Qué es y por qué importa?"
+        data-cues='[
+          "La ciberseguridad defensiva protege activos, redes y datos mediante prevención, detección y respuesta.",
+          "Pilar 1 y 2: Resguardo de datos sensibles frente a fugas y garantía de continuidad operativa del negocio.",
+          "Pilar 3 y 4: Cumplimiento normativo (Ley 21.663, ISO 27001, GDPR) y preservación de la confianza del cliente."
+        ]'>
+        <div class="eyebrow">01 · INTRODUCCIÓN A LA CIBERSEGURIDAD DEFENSIVA</div>
+        <h2>¿Qué es y por qué es <span class="accent">crítica hoy?</span></h2>
+        <p class="lead">Conjunto de prácticas, arquitecturas y operaciones destinadas a proteger sistemas, redes y datos frente a accesos no autorizados, interrupciones o destrucción.</p>
+        <div class="stage-body">
+          <div class="grid-4">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">01 / ACTIVOS</div>
+              <h3>Protección de Datos Sensibles</h3>
+              <p style="margin-top:8px;">Resguarda información financiera, credenciales, propiedad intelectual y datos personales frente a exfiltración o cifrado malicioso.</p>
+            </article>
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">02 / OPERACIÓN</div>
+              <h3>Continuidad del Negocio</h3>
+              <p style="margin-top:8px;">Asegura que los servicios críticos permanezcan disponibles incluso durante intentos de ataque o contingencias técnicas.</p>
+            </article>
+            <article class="card box step-item" data-step="2">
+              <div class="box-num">03 / REGULACIÓN</div>
+              <h3>Cumplimiento Normativo</h3>
+              <p style="margin-top:8px;">Permite cumplir exigencias legales y sectoriales (Ley Marco 21.663 en Chile, ISO/IEC 27001, PCI-DSS y GDPR).</p>
+            </article>
+            <article class="card box step-item" data-step="2">
+              <div class="box-num">04 / REPUTACIÓN</div>
+              <h3>Confianza del Cliente</h3>
+              <p style="margin-top:8px;">Una brecha destruye el valor de marca; una defensa madura sostiene la credibilidad ante usuarios y socios.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 03 -->
+      <section class="slide" hidden data-section="1" data-title="La Tríada CIA"
+        data-cues='[
+          "Todo control defensivo busca preservar al menos uno de los tres pilares de la Tríada CIA.",
+          "Confidencialidad: Solo entidades autorizadas acceden a la información (cifrado, IAM, MFA).",
+          "Integridad: Los datos se mantienen exactos y sin alteraciones no autorizadas (hashes SHA-256, firmas digitales).",
+          "Disponibilidad: Los sistemas y datos están accesibles cuando se requieren (redundancia, backups, anti-DDoS)."
+        ]'>
+        <div class="eyebrow">01 · PRINCIPIOS FUNDAMENTALES</div>
+        <h2>La Tríada <span class="accent">CIA</span> (Confidencialidad, Integridad, Disponibilidad)</h2>
+        <p class="lead">Modelo base para evaluar el impacto de cualquier amenaza y diseñar controles técnicos proporcionados.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">PILAR C · CONFIDENTIALITY</div>
+              <h3>Confidencialidad</h3>
+              <p style="margin-top:8px;">Garantiza que la información no sea divulgada a personas, procesos o dispositivos no autorizados.</p>
+              <ul>
+                <li><strong>Controles:</strong> Cifrado en tránsito (TLS) y en reposo (AES-256 / BitLocker), control de acceso (RBAC) y MFA.</li>
+                <li><strong>Amenaza típica:</strong> Sniffing, phishing de credenciales, fuga de bases de datos.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">PILAR I · INTEGRITY</div>
+              <h3>Integridad</h3>
+              <p style="margin-top:8px;">Asegura la exactitud, completitud y autenticidad de los datos durante todo su ciclo de vida.</p>
+              <ul>
+                <li><strong>Controles:</strong> Funciones hash criptográficas (SHA-256), firmas digitales, FIM (File Integrity Monitoring).</li>
+                <li><strong>Amenaza típica:</strong> Inyección SQL, alteración de logs, ataques Man-in-the-Middle.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="3">
+              <div class="box-num" style="color:var(--amber);">PILAR A · AVAILABILITY</div>
+              <h3>Disponibilidad</h3>
+              <p style="margin-top:8px;">Garantiza el acceso oportuno y confiable a los sistemas e información por parte de usuarios legítimos.</p>
+              <ul>
+                <li><strong>Controles:</strong> Alta disponibilidad (HA), mitigación DDoS, respaldos inmutables y planes DRP.</li>
+                <li><strong>Amenaza típica:</strong> Ataques DDoS volumétricos, cifrado por Ransomware, sabotaje.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 04 -->
+      <section class="slide" hidden data-section="1" data-title="Defensa en Profundidad"
+        data-cues='[
+          "La Defensa en Profundidad (Defense in Depth) protege los activos críticos mediante múltiples anillos independientes.",
+          "Anillos externos (Perímetro y Red): Firewalls perimetrales, DMZ seguras, WAF, NAC y filtrado IDS/IPS.",
+          "Anillos internos (Endpoint, Aplicación y Datos): EDR, parches, validación de código, IAM y cifrado de datos.",
+          "Transversal: Gobernanza/Prevención y Monitoreo SOC 24/7 + Respuesta."
+        ]'>
+        <div class="eyebrow">01 · ESTRATEGIAS DE CIBERSEGURIDAD DEFENSIVA</div>
+        <h2>Defensa en <span class="accent">Profundidad</span> (Capas Concéntricas)</h2>
+        <p class="lead">Si una barrera falla o es evadida, las capas sucesivas detienen o retrasan al adversario y generan telemetría.</p>
+        <div class="stage-body">
+          <div style="display:grid; grid-template-columns: 1.35fr 1fr; gap:20px; align-items:center;">
+            <div class="card" style="padding:14px; display:grid; place-items:center;">
+              <svg viewBox="0 0 620 360" width="100%" height="330" aria-label="Diagrama animado de Defensa en Profundidad">
+                <g class="svg-node" data-step="1">
+                  <rect x="20" y="16" width="580" height="328" rx="22" fill="rgba(167,139,250,0.08)" stroke="#a78bfa" stroke-width="1.5"/>
+                  <text x="310" y="39" text-anchor="middle" fill="#c4b5fd" font-family="Fira Code, monospace" font-size="11" font-weight="600">CAPA 1 · PERÍMETRO (Firewall Perimetral · DMZ · Anti-DDoS · Honeypots)</text>
+                </g>
+                <g class="svg-node" data-step="1">
+                  <rect x="52" y="54" width="516" height="274" rx="18" fill="rgba(99,223,236,0.08)" stroke="#63dfec" stroke-width="1.5"/>
+                  <text x="310" y="76" text-anchor="middle" fill="#63dfec" font-family="Fira Code, monospace" font-size="11" font-weight="600">CAPA 2 · RED (IDS/IPS · NAC · Segmentación VLAN · Proxy/DLP)</text>
+                </g>
+                <g class="svg-node" data-step="2">
+                  <rect x="86" y="92" width="448" height="220" rx="16" fill="rgba(245,158,11,0.09)" stroke="#f59e0b" stroke-width="1.5"/>
+                  <text x="310" y="114" text-anchor="middle" fill="#fcd34d" font-family="Fira Code, monospace" font-size="11" font-weight="600">CAPA 3 · ENDPOINT (EDR · Hardening · Gestión de Parches · HIDS)</text>
+                </g>
+                <g class="svg-node" data-step="2">
+                  <rect x="122" y="130" width="376" height="166" rx="14" fill="rgba(244,63,94,0.10)" stroke="#f43f5e" stroke-width="1.5"/>
+                  <text x="310" y="152" text-anchor="middle" fill="#fda4af" font-family="Fira Code, monospace" font-size="11" font-weight="600">CAPA 4 · APLICACIÓN (WAF · SAST/DAST · Validación Input)</text>
+                </g>
+                <g class="svg-node" data-step="3">
+                  <rect x="162" y="168" width="296" height="112" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.8"/>
+                  <text x="310" y="191" text-anchor="middle" fill="#6ee7b7" font-family="Fira Code, monospace" font-size="11" font-weight="600">CAPA 5 · DATOS (Cifrado · PKI · IAM/RBAC)</text>
+                  <rect x="210" y="206" width="200" height="56" rx="10" fill="#080e16" stroke="#63dfec" stroke-width="2"/>
+                  <text x="310" y="232" text-anchor="middle" fill="#ecf3fa" font-family="Inter, sans-serif" font-size="13" font-weight="700">ACTIVOS CRÍTICOS</text>
+                  <text x="310" y="249" text-anchor="middle" fill="#63dfec" font-family="Fira Code, monospace" font-size="10">MISSION CRITICAL ASSETS</text>
+                </g>
+              </svg>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="card box-sm step-item" data-step="1">
+                <div class="box-num">CAPAS EXTERNAS · PERÍMETRO Y RED</div>
+                <p>Filtran tráfico malicioso antes de alcanzar servidores internos mediante <strong>Firewalls NGFW, DMZ, IDS/IPS y NAC</strong>.</p>
+              </div>
+              <div class="card box-sm step-item tone-amber" data-step="2">
+                <div class="box-num" style="color:var(--amber);">CAPAS INTERNAS · ENDPOINT Y APP</div>
+                <p>Protegen el sistema operativo y el software con <strong>EDR, parches de seguridad, WAF y análisis de código</strong>.</p>
+              </div>
+              <div class="card box-sm step-item tone-emerald" data-step="3">
+                <div class="box-num" style="color:var(--emerald);">NÚCLEO Y OPERACIÓN TRANSVERSAL</div>
+                <p>Resguardan los <strong>datos críticos</strong> con cifrado y RBAC, apoyados por gobernanza preventiva y monitoreo <strong>SOC/SIEM 24/7</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 05 -->
+      <section class="slide" hidden data-section="1" data-title="Riesgos y Mínimo Privilegio"
+        data-cues='[
+          "Dos principios rectores complementan la defensa en profundidad: Seguridad Basada en Riesgos y Mínimo Privilegio.",
+          "Seguridad Basada en Riesgos: Prioriza recursos según criticidad de activos, amenazas reales y vulnerabilidades.",
+          "Principio del Mínimo Privilegio (PoLP): Cada usuario o proceso recibe solo los permisos estrictamente necesarios."
+        ]'>
+        <div class="eyebrow">01 · ESTRATEGIAS DE CIBERSEGURIDAD DEFENSIVA</div>
+        <h2>Seguridad Basada en Riesgos y <span class="accent">Mínimo Privilegio</span></h2>
+        <p class="lead">Los recursos defensivos son finitos: se asignan donde el impacto es mayor y se restringe la superficie de ataque por defecto.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">ESTRATEGIA 01 · RISK-BASED SECURITY</div>
+              <h3>Seguridad Basada en el Riesgo</h3>
+              <p style="margin-top:8px;">Enfoca la inversión y controles en los escenarios de mayor probabilidad e impacto para la organización.</p>
+              <ul>
+                <li><strong>Identificación de activos críticos:</strong> Inventario y valoración de sistemas esenciales.</li>
+                <li><strong>Evaluación de amenazas y vulnerabilidades:</strong> Determinar exposición real frente a adversarios.</li>
+                <li><strong>Controles proporcionados:</strong> El costo del control nunca debe superar el valor del activo protegido.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">ESTRATEGIA 02 · LEAST PRIVILEGE (PoLP)</div>
+              <h3>Principio del Mínimo Privilegio</h3>
+              <p style="margin-top:8px;">Limita los derechos de acceso de usuarios, cuentas de servicio y aplicaciones al mínimo indispensable para su función.</p>
+              <ul>
+                <li><strong>Reducción de superficie de ataque:</strong> Evita el uso cotidiano de cuentas <span class="mono">root</span> o <span class="mono">Domain Admin</span>.</li>
+                <li><strong>Contención de brechas:</strong> Si una cuenta es comprometida vía phishing, el atacante queda confinado sin capacidad de movimiento lateral masivo.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 06 -->
+      <section class="slide" hidden data-section="1" data-title="Amenazas: Familia de Malware"
+        data-cues='[
+          "Comprender al adversario es esencial para defender: revisemos las 4 familias principales de amenazas.",
+          "Primera familia (Malware): Software malicioso diseñado para infiltrarse, espiar, dañar o secuestrar sistemas.",
+          "Incluye Virus, Gusanos, Troyanos, Spyware, Adware, Rootkits y Ransomware (como WannaCry o NotPetya)."
+        ]'>
+        <div class="eyebrow">01 · AMENAZAS COMUNES EN EL ENTORNO CIBERNÉTICO</div>
+        <h2>Panorama de Amenazas (I): <span class="accent-rose">Familia de Malware</span></h2>
+        <p class="lead">Programas maliciosos diseñados para comprometer la confidencialidad, integridad o disponibilidad de los endpoints.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item tone-rose" data-step="1">
+              <div class="box-num" style="color:var(--rose);">PROPAGACIÓN</div>
+              <h3>Virus y Gusanos (Worms)</h3>
+              <ul>
+                <li><strong>Virus:</strong> Se adjunta a programas o documentos legítimos y se propaga al ejecutarse el archivo infectado.</li>
+                <li><strong>Gusanos:</strong> No requieren programa anfitrión; se replican automáticamente explotando vulnerabilidades de red.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-rose" data-step="2">
+              <div class="box-num" style="color:var(--rose);">OCULTAMIENTO Y ESPIONAJE</div>
+              <h3>Troyanos, Spyware y Rootkits</h3>
+              <ul>
+                <li><strong>Troyanos:</strong> Se disfrazan de software útil mientras ejecutan puertas traseras en segundo plano.</li>
+                <li><strong>Spyware / Adware:</strong> Recolectan pulsaciones, credenciales o hábitos de navegación sin consentimiento.</li>
+                <li><strong>Rootkits:</strong> Ocultan procesos maliciosos otorgando acceso privilegiado persistente.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">IMPACTO CRÍTICO</div>
+              <h3>Ransomware</h3>
+              <ul>
+                <li><strong>Mecanismo:</strong> Cifra archivos críticos y unidades compartidas exigiendo rescate económico (ej. <em>WannaCry, NotPetya</em>).</li>
+                <li><strong>Doble extorsión:</strong> Exfiltración previa de datos antes del cifrado para amenazar con su publicación.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 07 -->
+      <section class="slide" hidden data-section="1" data-title="Amenazas: Tipos de Phishing"
+        data-cues='[
+          "Segunda familia: Ingeniería Social y variantes de Phishing que explotan la confianza humana.",
+          "Phishing y Spear Phishing: Correos masivos o altamente personalizados dirigidos a un individuo específico.",
+          "Whaling, Vishing, Smishing y Pharming: Ataques a ejecutivos, llamadas de voz, SMS y redirección DNS."
+        ]'>
+        <div class="eyebrow">01 · AMENAZAS COMUNES EN EL ENTORNO CIBERNÉTICO</div>
+        <h2>Panorama de Amenazas (II): <span class="accent-amber">Tipos de Phishing</span></h2>
+        <p class="lead">Técnicas de ingeniería social que manipulan la urgencia o autoridad para robar credenciales o distribuir malware.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item tone-amber" data-step="1">
+              <div class="box-num" style="color:var(--amber);">CORREO ELECTRÓNICO</div>
+              <h3>Phishing y Spear Phishing</h3>
+              <ul>
+                <li><strong>Phishing masivo:</strong> Envíos genéricos suplantando bancos, couriers o servicios cloud.</li>
+                <li><strong>Spear Phishing:</strong> Ataques dirigidos a un colaborador o área específica usando OSINT previo.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-rose" data-step="2">
+              <div class="box-num" style="color:var(--rose);">ALTO PERFIL Y CANALES MÓVILES</div>
+              <h3>Whaling, Vishing y Smishing</h3>
+              <ul>
+                <li><strong>Whaling:</strong> Dirigido a altos ejecutivos (CEO/CFO) para autorizar transferencias fraudulentas.</li>
+                <li><strong>Vishing:</strong> Engaño mediante llamadas telefónicas o voz sintética (IA).</li>
+                <li><strong>Smishing:</strong> Mensajes SMS con enlaces acortados maliciosos.</li>
+              </ul>
+            </article>
+            <article class="card box step-item" data-step="2">
+              <div class="box-num">MANIPULACIÓN DE INFRAESTRUCTURA</div>
+              <h3>Pharming</h3>
+              <ul>
+                <li><strong>Redirección silenciosa:</strong> Redirige tráfico web legítimo hacia sitios fraudulentos idénticos.</li>
+                <li><strong>Vector técnico:</strong> Envenenamiento de caché DNS o modificación del archivo local <span class="mono">hosts</span> sin requerir clic en un correo.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 08 -->
+      <section class="slide" hidden data-section="1" data-title="DDoS y Explotación"
+        data-cues='[
+          "Tercera y cuarta familia: Ataques de Denegación de Servicio (DDoS) y Explotación de Vulnerabilidades.",
+          "DDoS (Volumen, Protocolo, Aplicación y Botnets): Saturan ancho de banda o recursos de servidor.",
+          "Explotación de Vulnerabilidades: Zero-Day, Inyección SQL, XSS, CSRF y Buffer Overflow."
+        ]'>
+        <div class="eyebrow">01 · AMENAZAS COMUNES EN EL ENTORNO CIBERNÉTICO</div>
+        <h2>Panorama de Amenazas (III): <span class="accent-rose">DDoS y Explotación</span></h2>
+        <p class="lead">Ataques orientados a interrumpir servicios críticos o tomar control técnico aprovechando fallos de software.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item tone-amber" data-step="1">
+              <div class="box-num" style="color:var(--amber);">DENEGACIÓN DE SERVICIO DISTRIBUIDA</div>
+              <h3>Ataques DDoS y Botnets</h3>
+              <ul>
+                <li><strong>Volumétricos:</strong> Sobrecargan el ancho de banda (ej. ataques de amplificación DNS con IP falsificada).</li>
+                <li><strong>De Protocolo:</strong> Agotan tablas de estado de firewalls/servidores (ej. <em>SYN Flood</em>).</li>
+                <li><strong>De Aplicación:</strong> Saturan capa 7 con peticiones legítimas aparentes (ej. <em>HTTP Flood</em>).</li>
+                <li><strong>Botnets:</strong> Redes de miles de dispositivos IoT/PC comprometidos coordinados por un C2.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-rose" data-step="2">
+              <div class="box-num" style="color:var(--rose);">FALLOS DE SOFTWARE Y WEB</div>
+              <h3>Explotación de Vulnerabilidades</h3>
+              <ul>
+                <li><strong>Zero-Day:</strong> Vulnerabilidades desconocidas por el fabricante explotadas antes de existir parche.</li>
+                <li><strong>Inyección SQL (SQLi):</strong> Inserción de consultas maliciosas para leer o alterar bases de datos.</li>
+                <li><strong>XSS y CSRF:</strong> Ejecución de scripts en navegadores de víctimas o envío de peticiones forzadas.</li>
+                <li><strong>Buffer Overflow:</strong> Desbordamiento de memoria para ejecutar código arbitrario.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 09 -->
+      <section class="slide" hidden data-section="2" data-title="Roles: SOC vs CSIRT"
+        data-cues='[
+          "Pasamos al segundo bloque de la clase: Componentes Esenciales de las Operaciones de Ciberseguridad.",
+          "Analistas SOC (N1, N2, N3): Monitoreo continuo 24/7, triaje de alertas y escalamiento.",
+          "Equipos CSIRT: Respuesta especializada ante incidentes mayores, análisis forense y mitigación estratégica."
+        ]'>
+        <div class="eyebrow">02 · COMPONENTES ESENCIALES DE LAS OPERACIONES</div>
+        <h2>Roles Clave: <span class="accent">Analistas SOC</span> vs <span class="accent-emerald">Equipos CSIRT</span></h2>
+        <p class="lead">La defensa efectiva exige separación clara entre vigilancia continua y gestión especializada de crisis e incidentes.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">OPERACIÓN CONTINUA 24/7</div>
+              <h3>Analistas SOC (Security Operations Center)</h3>
+              <p style="margin-top:8px;">Primera línea de defensa encargada de la visibilidad permanente sobre la infraestructura.</p>
+              <ul>
+                <li><strong>Monitoreo y análisis:</strong> Supervisión de consolas SIEM, EDR, firewalls e IDS en tiempo real.</li>
+                <li><strong>Triaje y respuesta inicial (N1):</strong> Clasificación de alertas, descarte de falsos positivos y bloqueos inmediatos.</li>
+                <li><strong>Escalamiento estructurado (N2/N3):</strong> Elevación de eventos críticos con evidencia contextualizada y Threat Hunting.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">GESTIÓN DE CRISIS E INCIDENTES</div>
+              <h3>Equipos CSIRT (Incident Response Team)</h3>
+              <p style="margin-top:8px;">Equipo multidisciplinario que actúa ante incidentes confirmados de alto impacto.</p>
+              <ul>
+                <li><strong>Coordinación y respuesta:</strong> Lidera la contención, erradicación y recuperación siguiendo NIST SP 800-61.</li>
+                <li><strong>Investigación forense:</strong> Análisis de causa raíz, preservación de evidencia y cadena de custodia.</li>
+                <li><strong>Estrategias de mitigación:</strong> Diseño de contramedidas permanentes, lecciones aprendidas y reporte regulatorio (CSIRT Nacional).</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10 -->
+      <section class="slide" hidden data-section="2" data-title="Tecnologías: SIEM, EDR y NGFW"
+        data-cues='[
+          "Tres pilares tecnológicos sostienen la operación del Blue Team moderno.",
+          "Firewalls NGFW e IDS/IPS: Inspeccionan el tráfico perimetral e interno, bloqueando intrusiones en red.",
+          "EDR: Proporciona visibilidad profunda a nivel de procesos, memoria y aislamiento en cada endpoint.",
+          "SIEM: Centraliza y correlaciona todos los logs en tiempo real para detectar patrones de ataque."
+        ]'>
+        <div class="eyebrow">02 · HERRAMIENTAS Y TECNOLOGÍAS CLAVE</div>
+        <h2>Ecosistema Tecnológico: <span class="accent">SIEM, EDR, NGFW e IDS/IPS</span></h2>
+        <p class="lead">Integración de sensores de red y agentes de endpoint hacia una plataforma central de correlación.</p>
+        <div class="stage-body">
+          <div style="display:grid; grid-template-columns: 1.25fr 1fr; gap:18px; align-items:center;">
+            <div class="card" style="padding:14px;">
+              <svg viewBox="0 0 580 310" width="100%" height="295" aria-label="Flujo de telemetría hacia SIEM">
+                <g class="svg-node" data-step="1">
+                  <rect x="16" y="22" width="165" height="54" rx="10" fill="#101e2c" stroke="#a78bfa" stroke-width="1.5"/>
+                  <text x="98" y="45" text-anchor="middle" fill="#ecf3fa" font-size="12" font-weight="600">NGFW / Firewalls</text>
+                  <text x="98" y="62" text-anchor="middle" fill="#c4b5fd" font-family="Fira Code, monospace" font-size="10">Control Perimetral</text>
+
+                  <rect x="16" y="92" width="165" height="54" rx="10" fill="#101e2c" stroke="#f59e0b" stroke-width="1.5"/>
+                  <text x="98" y="115" text-anchor="middle" fill="#ecf3fa" font-size="12" font-weight="600">Sensores IDS / IPS</text>
+                  <text x="98" y="132" text-anchor="middle" fill="#fcd34d" font-family="Fira Code, monospace" font-size="10">Suricata / Snort</text>
+                </g>
+
+                <g class="svg-node" data-step="2">
+                  <rect x="16" y="164" width="165" height="54" rx="10" fill="#101e2c" stroke="#10b981" stroke-width="1.5"/>
+                  <text x="98" y="187" text-anchor="middle" fill="#ecf3fa" font-size="12" font-weight="600">Agentes EDR</text>
+                  <text x="98" y="204" text-anchor="middle" fill="#6ee7b7" font-family="Fira Code, monospace" font-size="10">Procesos y Memoria</text>
+
+                  <rect x="16" y="234" width="165" height="54" rx="10" fill="#101e2c" stroke="#63dfec" stroke-width="1.5"/>
+                  <text x="98" y="257" text-anchor="middle" fill="#ecf3fa" font-size="12" font-weight="600">Servidores &amp; Cloud</text>
+                  <text x="98" y="274" text-anchor="middle" fill="#63dfec" font-family="Fira Code, monospace" font-size="10">Syslog / Event Logs</text>
+                </g>
+
+                <g class="svg-node" data-step="3">
+                  <path d="M181 49 C 245 49, 245 145, 310 145" fill="none" stroke="#63dfec" stroke-width="2" class="flow-line"/>
+                  <path d="M181 119 C 245 119, 245 150, 310 150" fill="none" stroke="#63dfec" stroke-width="2" class="flow-line"/>
+                  <path d="M181 191 C 245 191, 245 160, 310 160" fill="none" stroke="#63dfec" stroke-width="2" class="flow-line"/>
+                  <path d="M181 261 C 245 261, 245 165, 310 165" fill="none" stroke="#63dfec" stroke-width="2" class="flow-line"/>
+
+                  <rect x="310" y="92" width="250" height="126" rx="18" fill="rgba(99,223,236,0.12)" stroke="#63dfec" stroke-width="2.2"/>
+                  <text x="435" y="128" text-anchor="middle" fill="#63dfec" font-family="Fira Code, monospace" font-size="16" font-weight="700">SIEM CENTRAL</text>
+                  <text x="435" y="149" text-anchor="middle" fill="#ecf3fa" font-size="12">Wazuh · Splunk · QRadar</text>
+                  <text x="435" y="172" text-anchor="middle" fill="#96aabd" font-family="Fira Code, monospace" font-size="10">Normalización + Correlación</text>
+                  <text x="435" y="190" text-anchor="middle" fill="#6ee7b7" font-family="Fira Code, monospace" font-size="10">Alertas Tiempo Real + MITRE</text>
+                </g>
+              </svg>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:11px;">
+              <div class="card box-sm step-item" data-step="1">
+                <div class="box-num">RED Y PERÍMETRO</div>
+                <p><strong>NGFW e IDS/IPS:</strong> Inspección profunda de paquetes (DPI), control de aplicaciones y bloqueo activo de firmas de ataque.</p>
+              </div>
+              <div class="card box-sm step-item tone-emerald" data-step="2">
+                <div class="box-num" style="color:var(--emerald);">VISIBILIDAD DE ENDPOINT</div>
+                <p><strong>EDR (CrowdStrike, SentinelOne, Defender):</strong> Monitorea árboles de procesos, contiene hosts aislándolos de la red y permite respuesta remota.</p>
+              </div>
+              <div class="card box-sm step-item" data-step="3">
+                <div class="box-num">CEREBRO ANALÍTICO</div>
+                <p><strong>SIEM (Wazuh, Splunk, Elastic):</strong> Centraliza registros evitando su borrado local y correlaciona eventos aislados en incidentes reales.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11 -->
+      <section class="slide" hidden data-section="2" data-title="Ciclo de Gestión de Riesgos"
+        data-cues='[
+          "La gestión de riesgos en ciberseguridad sigue un ciclo continuo de 4 etapas.",
+          "1. Identificación de Activos Críticos y 2. Evaluación de Vulnerabilidades técnicas y humanas.",
+          "3. Análisis de Amenazas potenciales y 4. Mitigación mediante controles técnicos y administrativos."
+        ]'>
+        <div class="eyebrow">02 · COMPONENTES ESENCIALES DE LAS OPERACIONES</div>
+        <h2>Ciclo Continuo de <span class="accent">Gestión de Riesgos</span></h2>
+        <p class="lead">Proceso sistemático para identificar qué proteger, qué fallos existen y qué controles reducen el riesgo a un nivel aceptable.</p>
+        <div class="stage-body">
+          <div class="grid-4">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">FASE 01</div>
+              <h3>Identificación de Activos Críticos</h3>
+              <p style="margin-top:8px;">Inventariar servidores, bases de datos, aplicaciones y procesos de negocio, clasificándolos según su criticidad.</p>
+            </article>
+            <article class="card box step-item tone-amber" data-step="1">
+              <div class="box-num" style="color:var(--amber);">FASE 02</div>
+              <h3>Evaluación de Vulnerabilidades</h3>
+              <p style="margin-top:8px;">Ejecutar escaneos periódicos (OpenVAS, Nessus) y revisiones de configuración para descubrir debilidades explotables.</p>
+            </article>
+            <article class="card box step-item tone-rose" data-step="2">
+              <div class="box-num" style="color:var(--rose);">FASE 03</div>
+              <h3>Análisis de Amenazas</h3>
+              <p style="margin-top:8px;">Evaluar actores maliciosos, vectores de ataque y probabilidad de explotación sobre cada activo expuesto.</p>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">FASE 04</div>
+              <h3>Mitigación de Riesgos</h3>
+              <p style="margin-top:8px;">Implementar parches, segmentación, controles compensatorios o planes de transferencia/aceptación documentados.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12 -->
+      <section class="slide" hidden data-section="2" data-title="Anomalías y UEBA"
+        data-cues='[
+          "Detectar amenazas modernas requiere observar tanto el tráfico de red como la conducta de usuarios y entidades.",
+          "Monitoreo de Tráfico de Red: Detecta escaneos, beaconing C2 y exfiltración fuera de línea base.",
+          "UEBA (User and Entity Behavior Analytics): Usa aprendizaje automático para alertar accesos o privilegios inusuales."
+        ]'>
+        <div class="eyebrow">02 · IDENTIFICACIÓN DE ANOMALÍAS E INCIDENTES</div>
+        <h2>Detección Conductual: <span class="accent">Tráfico de Red</span> y <span class="accent-amber">UEBA</span></h2>
+        <p class="lead">Combinar telemetría de paquetes con análisis estadístico de comportamiento permite descubrir intrusiones sin firmas previas.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">TELEMETRÍA DE RED</div>
+              <h3>Monitoreo de Tráfico de Red</h3>
+              <p style="margin-top:8px;">Inspección continua de flujos (NetFlow, PCAP, alertas Suricata) para detectar desviaciones operativas.</p>
+              <ul>
+                <li><strong>Indicadores clave:</strong> Conexiones periódicas (<em>beaconing</em>) hacia puertos no estándar, picos de tráfico saliente DNS/HTTP y escaneos horizontales internos.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">ANALÍTICA AVANZADA</div>
+              <h3>UEBA (User &amp; Entity Behavior Analytics)</h3>
+              <p style="margin-top:8px;">Plataformas que modelan la línea base normal de cada usuario y dispositivo mediante Machine Learning.</p>
+              <ul>
+                <li><strong>Detección de compromisos internos:</strong> Viajes imposibles, inicios de sesión fuera de horario habitual, escaladas súbitas de privilegios y acceso masivo a repositorios.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13 -->
+      <section class="slide" hidden data-section="2" data-title="Herramientas Forenses y Sandboxes"
+        data-cues='[
+          "Caja de herramientas práctica del analista SOC para investigar artefactos sospechosos sin comprometer producción.",
+          "Análisis en Endpoint: Process Hacker para inspeccionar procesos/hilos y FullEventLogView para registros Windows.",
+          "Reputación y Sandboxes Online: VirusTotal, Cisco Talos, Any.Run y Hybrid-Analysis."
+        ]'>
+        <div class="eyebrow">02 · HERRAMIENTAS DE MONITOREO Y ANÁLISIS</div>
+        <h2>Caja de Herramientas: <span class="accent">Forense, Reputación y Sandboxes</span></h2>
+        <p class="lead">Utilidades tácticas que emplean los analistas N1/N2/N3 durante el triaje de procesos, eventos y muestras maliciosas.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">ANÁLISIS LOCAL DE ENDPOINT</div>
+              <h3>Análisis Forense en Host</h3>
+              <ul>
+                <li><strong>Process Hacker:</strong> Inspección detallada de procesos activos, DLLs cargadas, conexiones TCP/UDP e inyección de memoria.</li>
+                <li><strong>FullEventLogView:</strong> Filtrado rápido y correlación cronológica de registros de eventos de Windows (Security, System, PowerShell).</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">INTELIGENCIA DE REPUTACIÓN</div>
+              <h3>Verificación de IoCs</h3>
+              <ul>
+                <li><strong>VirusTotal:</strong> Evaluación multi-motor de hashes SHA-256, URLs, dominios e IPs sospechosas.</li>
+                <li><strong>Cisco Talos Intelligence:</strong> Reputación global de correo, IPs y telemetría de amenazas emergentes.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">DETONACIÓN SEGURA AISLADA</div>
+              <h3>Sandboxes Online</h3>
+              <ul>
+                <li><strong>Any.Run:</strong> Sandbox interactivo en tiempo real que muestra árboles de procesos, cambios en registro y tráfico C2.</li>
+                <li><strong>Hybrid-Analysis:</strong> Análisis estático y dinámico automatizado de binarios y URLs con mapeo MITRE ATT&amp;CK.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 14 -->
+      <section class="slide" hidden data-section="3" data-title="Flujo de Gestión de Alertas"
+        data-cues='[
+          "Pasamos al tercer bloque de la clase: Gestión de Alertas y Eventos en el SOC.",
+          "Etapa 1 y 2 (Detección y Análisis): Recopilación de datos, clasificación y descarte de falsos positivos.",
+          "Etapa 3 y 4 (Escalamiento y Respuesta): Elevación de eventos críticos, contención inmediata y remediación."
+        ]'>
+        <div class="eyebrow">03 · GESTIÓN DE ALERTAS Y EVENTOS</div>
+        <h2>Proceso de <span class="accent">Gestión de Alertas</span> en 4 Etapas</h2>
+        <p class="lead">Flujo operativo estandarizado para transformar eventos crudos en acciones de contención verificables.</p>
+        <div class="stage-body">
+          <div class="card" style="padding:18px; margin-bottom:16px;">
+            <svg viewBox="0 0 1120 150" width="100%" height="135" aria-label="Flujo animado de Gestión de Alertas">
+              <g class="svg-node" data-step="1">
+                <rect x="10" y="15" width="240" height="118" rx="14" fill="#101e2c" stroke="#63dfec" stroke-width="2"/>
+                <text x="130" y="42" text-anchor="middle" fill="#63dfec" font-family="Fira Code, monospace" font-size="11">01 · DETECCIÓN</text>
+                <text x="130" y="66" text-anchor="middle" fill="#ecf3fa" font-size="15" font-weight="700">Identificación</text>
+                <text x="130" y="88" text-anchor="middle" fill="#96aabd" font-size="11.5">Recopilación de logs y disparo</text>
+                <text x="130" y="105" text-anchor="middle" fill="#96aabd" font-size="11.5">por reglas o anomalías</text>
+              </g>
+              <line x1="252" y1="74" x2="294" y2="74" stroke="#63dfec" stroke-width="2.5" class="flow-line svg-node" data-step="1"/>
+
+              <g class="svg-node" data-step="1">
+                <rect x="296" y="15" width="240" height="118" rx="14" fill="#101e2c" stroke="#f59e0b" stroke-width="2"/>
+                <text x="416" y="42" text-anchor="middle" fill="#fcd34d" font-family="Fira Code, monospace" font-size="11">02 · ANÁLISIS</text>
+                <text x="416" y="66" text-anchor="middle" fill="#ecf3fa" font-size="15" font-weight="700">Evaluación y Triaje</text>
+                <text x="416" y="88" text-anchor="middle" fill="#96aabd" font-size="11.5">Descarte de falsos positivos</text>
+                <text x="416" y="105" text-anchor="middle" fill="#96aabd" font-size="11.5">y correlación multi-fuente</text>
+              </g>
+              <line x1="538" y1="74" x2="580" y2="74" stroke="#f59e0b" stroke-width="2.5" class="flow-line svg-node" data-step="2"/>
+
+              <g class="svg-node" data-step="2">
+                <rect x="582" y="15" width="240" height="118" rx="14" fill="#101e2c" stroke="#f43f5e" stroke-width="2"/>
+                <text x="702" y="42" text-anchor="middle" fill="#fda4af" font-family="Fira Code, monospace" font-size="11">03 · ESCALAMIENTO</text>
+                <text x="702" y="66" text-anchor="middle" fill="#ecf3fa" font-size="15" font-weight="700">Elevación Crítica</text>
+                <text x="702" y="88" text-anchor="middle" fill="#96aabd" font-size="11.5">Escalar a N2/N3/CSIRT y</text>
+                <text x="702" y="105" text-anchor="middle" fill="#96aabd" font-size="11.5">notificar equipos clave</text>
+              </g>
+              <line x1="824" y1="74" x2="866" y2="74" stroke="#10b981" stroke-width="2.5" class="flow-line svg-node" data-step="2"/>
+
+              <g class="svg-node" data-step="2">
+                <rect x="868" y="15" width="242" height="118" rx="14" fill="#101e2c" stroke="#10b981" stroke-width="2"/>
+                <text x="989" y="42" text-anchor="middle" fill="#6ee7b7" font-family="Fira Code, monospace" font-size="11">04 · RESPUESTA</text>
+                <text x="989" y="66" text-anchor="middle" fill="#ecf3fa" font-size="15" font-weight="700">Contención y Remediación</text>
+                <text x="989" y="88" text-anchor="middle" fill="#96aabd" font-size="11.5">Bloqueo de IPs/hashes, aislamiento</text>
+                <text x="989" y="105" text-anchor="middle" fill="#96aabd" font-size="11.5">de endpoint y erradicación</text>
+              </g>
+            </svg>
+          </div>
+          <div class="grid-2">
+            <div class="card box-sm step-item" data-step="1">
+              <div class="box-num">OBJETIVO DEL TRIAJE (N1 → N2)</div>
+              <p>Separar rápidamente el ruido operativo (<strong>falsos positivos</strong>) de las amenazas reales (<strong>verdaderos positivos</strong>) mediante correlación de contexto.</p>
+            </div>
+            <div class="card box-sm step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">CONTENCIÓN Y REMEDIACIÓN</div>
+              <p>Ejecutar bloqueos inmediatos (IP, dominio, hash, cuarentena EDR) y eliminar la causa raíz para evitar recurrencias.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 15 -->
+      <section class="slide" hidden data-section="3" data-title="Técnicas de Detección y Correlación"
+        data-cues='[
+          "¿Cómo generan alertas los motores defensivos? Existen 4 técnicas complementarias de detección.",
+          "Firmas y Heurística: Detectan patrones conocidos y variantes sospechosas predefinidas.",
+          "Anomalías y UEBA: Identifican desviaciones frente al comportamiento normal.",
+          "La Correlación Temporal y Contextual une múltiples fuentes de logs para reconstruir la línea de tiempo."
+        ]'>
+        <div class="eyebrow">03 · TÉCNICAS DE DETECCIÓN E INTEGRACIÓN</div>
+        <h2>Técnicas de Detección y <span class="accent">Correlación de Eventos</span></h2>
+        <p class="lead">Combinar múltiples enfoques analíticos reduce los falsos negativos y reconstruye la historia completa del ataque.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">4 ENFOQUES DE DETECCIÓN</div>
+              <h3>Motores Analíticos</h3>
+              <ul>
+                <li><strong>Basada en Firmas (AV / IDS):</strong> Compara tráfico o archivos contra bases de patrones conocidos (rápida, pero ciega ante amenazas nuevas).</li>
+                <li><strong>Basada en Heurística:</strong> Evalúa reglas y características estructurales sospechosas en código o comandos.</li>
+                <li><strong>Basada en Anomalías:</strong> Alerta desviaciones estadísticas respecto a la línea base de red o sistema.</li>
+                <li><strong>Análisis de Comportamiento (UEBA):</strong> Machine Learning aplicado a hábitos de usuarios y entidades.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">FUSIÓN DE TELEMETRÍA EN EL SIEM</div>
+              <h3>Integración y Correlación de Datos</h3>
+              <ul>
+                <li><strong>Fuentes integradas:</strong> Logs de sistemas operativos, registros de red (NetFlow/PCAP) y alertas de seguridad (WAF, EDR, IDS).</li>
+                <li><strong>Correlación Temporal:</strong> Construcción de una <em>Timeline</em> sincronizada (UTC/NTP) para ordenar eventos encadenados.</li>
+                <li><strong>Correlación Contextual:</strong> Asociación por ubicación geográfica, cuenta de usuario, criticidad del activo y dirección IP pivote.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 16 -->
+      <section class="slide" hidden data-section="3" data-title="Ciclo de Respuesta a Incidentes"
+        data-cues='[
+          "Cuando se confirma un incidente, se activa el ciclo formal de Respuesta a Incidentes (NIST SP 800-61).",
+          "Fases 1 y 2: Preparación (políticas, herramientas, entrenamiento) y Detección/Análisis (origen e impacto).",
+          "Fases 3 y 4: Contención, Erradicación y Recuperación + Post-Incidencia (lecciones aprendidas y documentación)."
+        ]'>
+        <div class="eyebrow">03 · GESTIÓN DE INCIDENTES (ESTÁNDAR NIST SP 800-61)</div>
+        <h2>Ciclo de Vida de <span class="accent">Respuesta a Incidentes</span></h2>
+        <p class="lead">Metodología estructurada en 4 grandes bloques operativos para controlar contingencias sin improvisación.</p>
+        <div class="stage-body">
+          <div class="grid-4">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">ETAPA 01</div>
+              <h3>Preparación</h3>
+              <ul>
+                <li><strong>Planificación:</strong> Desarrollo de políticas, playbooks y matrices de escalamiento.</li>
+                <li><strong>Entrenamiento:</strong> Capacitación continua y disponibilidad de herramientas forenses y respaldos.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="1">
+              <div class="box-num" style="color:var(--amber);">ETAPA 02</div>
+              <h3>Detección y Análisis</h3>
+              <ul>
+                <li><strong>Monitoreo continuo:</strong> Vigilancia 24/7 para identificar vectores anómalos.</li>
+                <li><strong>Evaluación:</strong> Determinar alcance, origen, sistemas afectados e indicadores de compromiso.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-rose" data-step="2">
+              <div class="box-num" style="color:var(--rose);">ETAPA 03</div>
+              <h3>Contención, Erradicación y Recuperación</h3>
+              <ul>
+                <li><strong>Contención:</strong> Aislar hosts afectados para frenar propagación.</li>
+                <li><strong>Erradicación:</strong> Eliminar malware y persistencia.</li>
+                <li><strong>Recuperación:</strong> Restaurar servicios limpios en producción.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">ETAPA 04</div>
+              <h3>Post-Incidencia</h3>
+              <ul>
+                <li><strong>Lecciones Aprendidas:</strong> Revisión técnica sin búsqueda de culpables (<em>no-blame</em>).</li>
+                <li><strong>Documentación:</strong> Informe ejecutivo/técnico y mejora de controles.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 17 -->
+      <section class="slide" hidden data-section="4" data-title="MITRE ATT&CK y Ecosistema CTI"
+        data-cues='[
+          "Pasamos al cuarto bloque de la clase: Desarrollo de Estrategias de Protección proactivas.",
+          "Marco MITRE ATT&CK: Base de conocimiento global de Tácticas (el qué) y Técnicas (el cómo) de los atacantes.",
+          "Plataformas CTI: Comerciales (CrowdStrike, Mandiant), Código Abierto (MISP, OTX, TheHive), Comunitarias (VirusTotal, AbuseIPDB) y Agencias (CERT/CISA)."
+        ]'>
+        <div class="eyebrow">04 · DESARROLLO DE ESTRATEGIAS DE PROTECCIÓN</div>
+        <h2>Identificación de Amenazas: <span class="accent">MITRE ATT&amp;CK</span> y <span class="accent-emerald">Plataformas CTI</span></h2>
+        <p class="lead">Anticipar el comportamiento del adversario mediante inteligencia accionable y mapeo estandarizado de TTPs.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">COMPORTAMIENTO ADVERSARIAL</div>
+              <h3>Marco MITRE ATT&amp;CK</h3>
+              <p style="margin-top:8px;">Matriz estructurada que cataloga las tácticas, técnicas y procedimientos (TTPs) observados en intrusiones reales.</p>
+              <ul>
+                <li><strong>Tácticas (14 columnas):</strong> Desde <em>Reconnaissance</em> e <em>Initial Access</em> hasta <em>Exfiltration</em> e <em>Impact</em>.</li>
+                <li><strong>Uso defensivo:</strong> Mapeo de técnicas conocidas contra las reglas actuales del SIEM/EDR para descubrir brechas de visibilidad.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">ECOSISTEMA DE INTELIGENCIA (CTI)</div>
+              <h3>6 Categorías de Plataformas CTI</h3>
+              <ul>
+                <li><strong>Comerciales:</strong> FireEye/Mandiant, CrowdStrike Falcon X, Palo Alto Unit 42, Recorded Future.</li>
+                <li><strong>Código Abierto:</strong> MISP, AlienVault OTX, Yeti y TheHive.</li>
+                <li><strong>Comunitarias:</strong> VirusTotal, MalwareBazaar, AbuseIPDB, Hybrid-Analysis.</li>
+                <li><strong>Gobierno / Intercambio:</strong> CERT, CISA, ISACs sectoriales y protocolos <strong>STIX/TAXII</strong>.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 18 -->
+      <section class="slide" hidden data-section="4" data-title="Priorización de Riesgos"
+        data-cues='[
+          "Conociendo las amenazas, el siguiente paso estratégico es priorizar qué riesgos atender primero.",
+          "1. Clasificación de Activos: Inventario, valoración crítica y análisis de dependencias.",
+          "2. Evaluación de Impacto y Probabilidad: Matrices cualitativas y cuantitativas para enfocar recursos."
+        ]'>
+        <div class="eyebrow">04 · DESARROLLO DE ESTRATEGIAS DE PROTECCIÓN</div>
+        <h2>Priorización Estratégica: <span class="accent">Activos, Impacto y Probabilidad</span></h2>
+        <p class="lead">Enfocar el presupuesto y el esfuerzo operativo del equipo de seguridad en los escenarios más críticos.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">PASO 01 · VALORACIÓN DEL NEGOCIO</div>
+              <h3>Clasificación de Activos</h3>
+              <ul>
+                <li><strong>Inventarios actualizados:</strong> Hardware, software, identidades, APIs y repositorios de datos.</li>
+                <li><strong>Criticidad y sensibilidad:</strong> Clasificar información (Pública, Interna, Confidencial, Secreta).</li>
+                <li><strong>Análisis de dependencias:</strong> Identificar qué servicios de negocio caen si un servidor específico es comprometido.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">PASO 02 · CRITERIO DE DECISIÓN</div>
+              <h3>Evaluación de Impacto y Probabilidad</h3>
+              <ul>
+                <li><strong>Matrices de riesgo:</strong> Cruce entre frecuencia estimada de ocurrencia y severidad del daño operacional/financiero.</li>
+                <li><strong>Enfoque cualitativo y cuantitativo:</strong> Juicio experto combinado con métricas de exposición financiera (ALE).</li>
+                <li><strong>Resultado:</strong> Hoja de ruta clara de remediación ordenada de Riesgo Crítico a Bajo.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 19 -->
+      <section class="slide" hidden data-section="4" data-title="Pirámide: Playbook vs Runbook"
+        data-cues='[
+          "La respuesta a incidentes se gobierna mediante una pirámide de 4 niveles desde lo estratégico hasta lo técnico.",
+          "Nivel Estratégico (Política y Plan): Definen qué se debe cumplir y cómo se organiza la respuesta.",
+          "Nivel Operativo (Playbook y Runbook): Definen qué hacer ante un escenario y cómo ejecutarlo paso a paso."
+        ]'>
+        <div class="eyebrow">04 · ESTANDARIZACIÓN DE RESPUESTA A INCIDENTES</div>
+        <h2>Jerarquía Operativa: <span class="accent">Política, Plan, Playbook y Runbook</span></h2>
+        <p class="lead">Del lineamiento directivo a la ejecución técnica reproducible en consola.</p>
+        <div class="stage-body" style="gap:10px;">
+          <div class="pyramid-row step-item" data-step="1">
+            <div class="pyramid-badge" style="background:rgba(99,223,236,.15); color:var(--cyan); border:1px solid rgba(99,223,236,.4);">01 · POLÍTICA</div>
+            <div><strong>Nivel Estratégico · Principios y Lineamientos:</strong> Define <em>qué se debe cumplir</em> en toda la organización por mandato de la alta dirección.</div>
+          </div>
+          <div class="pyramid-row step-item tone-emerald" data-step="1">
+            <div class="pyramid-badge" style="background:rgba(16,185,129,.15); color:#6ee7b7; border:1px solid rgba(16,185,129,.4);">02 · PLAN</div>
+            <div><strong>Nivel Estratégico · Estrategia y Organización General:</strong> Define <em>cómo se organiza la respuesta</em>, roles del CSIRT/SOC, comunicación y recursos.</div>
+          </div>
+          <div class="pyramid-row step-item tone-amber" data-step="2">
+            <div class="pyramid-badge" style="background:rgba(245,158,11,.15); color:#fcd34d; border:1px solid rgba(245,158,11,.4);">03 · PLAYBOOK</div>
+            <div><strong>Nivel Operativo · Respuesta por Escenario / Incidente:</strong> Define <em>qué hacer ante un escenario específico</em> (ej. Phishing, Ransomware, DDoS), criterios de activación y flujo de decisión.</div>
+          </div>
+          <div class="pyramid-row step-item tone-rose" data-step="3">
+            <div class="pyramid-badge" style="background:rgba(244,63,94,.15); color:#fda4af; border:1px solid rgba(244,63,94,.4);">04 · RUNBOOK</div>
+            <div><strong>Nivel Operativo · Procedimientos Técnicos Paso a Paso:</strong> Define <em>cómo hacerlo técnicamente</em> con comandos exactos, consultas y validaciones para contener el evento.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 20 -->
+      <section class="slide" hidden data-section="4" data-title="Caso Aplicado: Phishing"
+        data-cues='[
+          "Veamos cómo se aplica la pirámide en un incidente real de Phishing corporativo.",
+          "Playbook de Phishing: Se activa al confirmar un correo malicioso con el objetivo de contener el incidente.",
+          "Runbook Técnico (4 pasos): Confirmar artefactos, identificar receptores, bloquear dominio/URL y purgar buzones.",
+          "Refuerzo preventivo: Simulacros periódicos y ejercicios tabletop para fortalecer al personal."
+        ]'>
+        <div class="eyebrow">04 · RESPUESTA A INCIDENTES EN ACCIÓN</div>
+        <h2>Caso Práctico: <span class="accent-amber">Playbook</span> y <span class="accent-rose">Runbook</span> de Phishing</h2>
+        <p class="lead">Coordinación táctica y entrenamiento humano para detener campañas de ingeniería social.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item tone-amber" data-step="1">
+              <div class="box-num" style="color:var(--amber);">DEFINICIÓN DEL PLAYBOOK</div>
+              <h3>Activación y Objetivo</h3>
+              <ul>
+                <li><strong>Escenario:</strong> Campaña de Phishing detectada por reporte de usuario o filtro gateway.</li>
+                <li><strong>Disparador (Trigger):</strong> Confirmación técnica de correo malicioso (cabeceras, URL o adjunto).</li>
+                <li><strong>Objetivo:</strong> Contener la propagación y evitar compromiso de credenciales.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-rose" data-step="2">
+              <div class="box-num" style="color:var(--rose);">EJECUCIÓN DEL RUNBOOK (4 PASOS)</div>
+              <h3>Procedimiento Técnico</h3>
+              <ul>
+                <li><strong>1. Confirmar:</strong> Auditar remitente, SPF/DKIM/DMARC, URLs (con <em>defang</em>) y hash del adjunto.</li>
+                <li><strong>2. Identificar:</strong> Buscar en logs del servidor de correo todos los buzones que recibieron el mensaje.</li>
+                <li><strong>3. Bloquear:</strong> Añadir dominio, URL e IP emisora en proxy, DNS y firewall.</li>
+                <li><strong>4. Purgar:</strong> Retirar/eliminar el correo de todas las bandejas afectadas.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">MEJORA CONTINUA</div>
+              <h3>Entrenamiento y Simulacros</h3>
+              <ul>
+                <li><strong>Simulacros de Phishing:</strong> Campañas controladas para medir tasa de clic y reporte.</li>
+                <li><strong>Tabletop Exercises:</strong> Ejercicios de mesa con SOC, TI y gerencia para poner a prueba los playbooks antes de una crisis real.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 21 -->
+      <section class="slide" hidden data-section="4" data-title="Tipos de Controles de Seguridad"
+        data-cues='[
+          "Para materializar la estrategia, implementamos tres categorías complementarias de controles de seguridad.",
+          "Controles Preventivos: Evitan que el incidente ocurra (Firewalls, MFA, BitLocker, políticas de contraseñas).",
+          "Controles de Detección: Identifican amenazas en curso (IDS/IPS, alertas SIEM, monitoreo continuo).",
+          "Controles de Respuesta y Recuperación: Minimizan impacto y restauran operación (Playbooks, BCP/DRP, backups)."
+        ]'>
+        <div class="eyebrow">04 · IMPLEMENTACIÓN DE CONTROLES DE SEGURIDAD</div>
+        <h2>Clasificación de <span class="accent">Controles Defensivos</span></h2>
+        <p class="lead">Equilibrio entre barreras antes del ataque, visibilidad durante la intrusión y resiliencia tras el incidente.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">ANTES DEL INCIDENTE</div>
+              <h3>Controles Preventivos</h3>
+              <p style="margin-top:8px;">Diseñados para reducir la probabilidad de que una amenaza logre explotar una vulnerabilidad.</p>
+              <ul>
+                <li><strong>Ejemplos:</strong> Firewalls NGFW, Autenticación Multifactor (MFA / Microsoft Authenticator), cifrado de disco (BitLocker) y políticas de contraseñas robustas.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">DURANTE EL INCIDENTE</div>
+              <h3>Controles de Detección</h3>
+              <p style="margin-top:8px;">Identifican y alertan actividades maliciosas o desviaciones de políticas en tiempo real.</p>
+              <ul>
+                <li><strong>Ejemplos:</strong> Sistemas de Detección de Intrusos (IDS), reglas de correlación SIEM, monitoreo continuo 24/7 y auditoría de logs.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">DESPUÉS DEL INCIDENTE</div>
+              <h3>Controles de Respuesta y Recuperación</h3>
+              <p style="margin-top:8px;">Contienen el daño, erradican la amenaza y devuelven el negocio a la normalidad.</p>
+              <ul>
+                <li><strong>Ejemplos:</strong> Playbooks y Runbooks de incidentes, planes de continuidad (BCP/DRP), aislamiento EDR y respaldos offline verificados.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 22 -->
+      <section class="slide" hidden data-section="4" data-title="Frameworks y Mejora Continua"
+        data-cues='[
+          "Integramos los estándares internacionales y la evaluación continua de la postura defensiva.",
+          "Marcos de Gestión y Controles: ISO/IEC 27001 y 27002, NIST CSF (5 funciones) y NIST 800-53, CIS Controls y COBIT.",
+          "Marcos Sectoriales y Web: PCI-DSS (tarjetas), GDPR / Ley 21.719 (datos personales) y OWASP Top 10.",
+          "Evaluación Continua: Auditorías periódicas, pentesting, KPIs (MTTD/MTTR) y lecciones aprendidas."
+        ]'>
+        <div class="eyebrow">04 · MARCOS DE REFERENCIA Y MEJORA CONTINUA</div>
+        <h2>Frameworks de Seguridad y <span class="accent">Evaluación Continua</span></h2>
+        <p class="lead">Estándares internacionales que estructuran la gobernanza, los controles técnicos y la medición de madurez.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">GESTIÓN Y CONTROLES</div>
+              <h3>ISO 27001, NIST y CIS</h3>
+              <ul>
+                <li><strong>ISO/IEC 27001 &amp; 27002:</strong> Sistema de Gestión de Seguridad de la Información (SGSI) y catálogo de controles.</li>
+                <li><strong>NIST CSF &amp; SP 800-53:</strong> Funciones <em>Identificar, Proteger, Detectar, Responder y Recuperar</em>.</li>
+                <li><strong>CIS Controls &amp; Benchmarks:</strong> Guías prácticas de hardening y priorización técnica.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">GOBIERNO, DATOS Y WEB</div>
+              <h3>COBIT, PCI-DSS, GDPR y OWASP</h3>
+              <ul>
+                <li><strong>COBIT:</strong> Gobierno y alineación estratégica de TI con el negocio.</li>
+                <li><strong>PCI-DSS &amp; GDPR:</strong> Protección de datos de tarjetas de pago y privacidad de datos personales.</li>
+                <li><strong>OWASP Top 10:</strong> Estándar de referencia para mitigar riesgos críticos en aplicaciones web.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">MEJORA CONTINUA</div>
+              <h3>Auditorías, KPIs y Lecciones</h3>
+              <ul>
+                <li><strong>Revisión periódica:</strong> Actualización de políticas frente a nuevas amenazas.</li>
+                <li><strong>Auditorías y Pentesting:</strong> Validación técnica interna y externa de controles.</li>
+                <li><strong>Métricas SOC (KPIs):</strong> Tiempo medio de detección (MTTD), respuesta (MTTR) e incidentes contenidos.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 23: Cierre Metacognitivo e Hilo Conductor -->
+      <section class="slide" hidden data-section="4" data-title="Síntesis, Metacognición e Hilo Conductor"
+        data-cues='[
+          "Cerramos la Semana 1 consolidando los aprendizajes clave y proyectando cómo se conectan con la próxima clase.",
+          "1. Síntesis: Tríada CIA, Defensa en Profundidad, amenazas clave y roles SOC/CSIRT.",
+          "2. Cierre Metacognitivo: Reflexionemos sobre qué criterio defensivo cambió nuestra visión hoy.",
+          "3. Hilo Conductor → Semana 2: De conocer las amenazas a operar el SOC por dentro (Niveles N1–N3 y Triaje)."
+        ]'>
+        <div class="eyebrow">04 · CIERRE DE CLASE · METACOGNICIÓN Y CONEXIÓN CURRICULAR</div>
+        <h2>Síntesis, <span class="accent">Reflexión Metacognitiva</span> e Hilo Conductor</h2>
+        <p class="lead">Consolidación de aprendizajes de la sesión y puente directo hacia la operación del SOC.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">01 · CONCLUSIONES DE HOY</div>
+              <h3>Ideas Fuerza de la Sesión</h3>
+              <ul>
+                <li><strong>Tríada CIA y Capas:</strong> Ningún control aislado basta; la defensa en profundidad retrasa y detecta al adversario.</li>
+                <li><strong>Conocer al Adversario:</strong> Malware, Phishing, DDoS y explotación exigen controles preventivos, detectivos y correctivos.</li>
+                <li><strong>Estandarización:</strong> MITRE ATT&amp;CK, Playbooks y marcos (ISO/NIST) ordenan la respuesta.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">02 · CIERRE METACOGNITIVO</div>
+              <h3>Preguntas para Reflexionar</h3>
+              <ul>
+                <li><strong>Transferencia:</strong> ¿Qué capa de Defensa en Profundidad suele ser la más descuidada en las empresas?</li>
+                <li><strong>Criterio técnico:</strong> ¿Por qué bloquear solo una IP o hash es insuficiente frente a los TTPs de un atacante?</li>
+                <li><strong>Autoevaluación:</strong> ¿Qué concepto de hoy necesito reforzar antes del taller práctico?</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">03 · HILO CONDUCTOR → SEMANA 2</div>
+              <h3>Conexión con la Próxima Clase</h3>
+              <p style="margin-top:8px;">Hoy identificamos <strong>qué amenazas existen</strong> y <strong>qué tecnologías las detectan</strong> (SIEM, EDR, IDS).</p>
+              <ul>
+                <li><strong>Próxima sesión (Act 1.2.1):</strong> Entraremos por dentro al <strong>Centro de Operaciones de Seguridad (SOC)</strong> para ver quién opera estas herramientas (Tier 1, 2, 3) y cómo fluye el <strong>triaje y escalamiento</strong> de un incidente real.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Live Narrative Caption Bar -->
+    <div id="captionBar" aria-live="polite">
+      <span id="captionText">Cargando guion narrativo...</span>
+      <div class="step-dots" id="stepPips" aria-label="Progreso de pasos de la lámina"></div>
+    </div>
+
+    <!-- Outline Popover -->
+    <div id="menuScrim" hidden aria-hidden="true"></div>
+    <aside id="outline" role="dialog" aria-modal="true" aria-labelledby="outlineTitle" hidden>
+      <div class="outline-heading">
+        <h3 id="outlineTitle" style="font-size:16px;">Temario · Principios de Ciberseguridad Defensiva (Act 1.1.1)</h3>
+        <button id="closeMenu" type="button" class="control" style="height:30px; padding:0 10px;">×</button>
+      </div>
+      <div id="outlineSections"></div>
+    </aside>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-left">
+        <span>OCY1105 · SEMANA 01 · ACT 1.1.1</span>
+        <span><kbd>Espacio</kbd> paso</span>
+        <span><kbd>←</kbd><kbd>→</kbd> lámina</span>
+        <span><kbd>M</kbd> temario</span>
+      </div>
+
+      <div class="anim-controls">
+        <button id="resetStepBtn" class="control" type="button" title="Reiniciar animación de esta lámina (R)">↺ Reiniciar</button>
+        <button id="nextStepBtn" class="btn-step-primary" type="button" title="Avanzar siguiente paso de animación (Espacio)">
+          <span id="nextStepLabel">Siguiente paso (1/2)</span>
+          <span>▶</span>
+        </button>
+      </div>
+
+      <div class="footer-right">
+        <span id="pageCount">01 / 23</span>
+        <button id="prevButton" class="control nav-arrow" type="button" aria-label="Lámina anterior">←</button>
+        <button id="nextButton" class="control nav-arrow" type="button" aria-label="Lámina siguiente">→</button>
+      </div>
+    </footer>
+
+    <div class="progress-track" aria-hidden="true">
+      <div id="progress"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const BASE_WIDTH = 1280;
+  const BASE_HEIGHT = 720;
+
+  const viewport = document.getElementById("viewport");
+  const canvas = document.getElementById("canvas");
+  const slides = Array.from(document.querySelectorAll(".slide"));
+
+  const menuButton = document.getElementById("menuButton");
+  const outline = document.getElementById("outline");
+  const scrim = document.getElementById("menuScrim");
+  const closeMenuButton = document.getElementById("closeMenu");
+  const outlineSections = document.getElementById("outlineSections");
+
+const captionToggleButton = document.getElementById("captionToggleButton");
+  const captionBar = document.getElementById("captionBar");
+  const captionText = document.getElementById("captionText");
+  const stepPips = document.getElementById("stepPips");
+
+  const nextStepBtn = document.getElementById("nextStepBtn");
+  const nextStepLabel = document.getElementById("nextStepLabel");
+  const resetStepBtn = document.getElementById("resetStepBtn");
+
+  const sectionLabel = document.getElementById("sectionLabel");
+  const pageCount = document.getElementById("pageCount");
+  const progress = document.getElementById("progress");
+  const prevButton = document.getElementById("prevButton");
+  const nextButton = document.getElementById("nextButton");
+  const fullscreenButton = document.getElementById("fullscreenButton");
+
+  const sectionTitles = {"1":"01 · Introducción a la Ciberseguridad Defensiva","2":"02 · Componentes Esenciales de las Operaciones","3":"03 · Gestión de Alertas y Eventos","4":"04 · Desarrollo de Estrategias de Protección"};
+
+  let currentSlide = 0;
+  let currentStep = 0;
+  let maxStepsForSlide = 0;
+  let menuOpen = false;
+  let captionsVisible = true;
+  let resizeFrame = 0;
+
+  const pad = n => String(n).padStart(2, "0");
+
+  function fitCanvas() {
+    const w = viewport.clientWidth;
+    const h = viewport.clientHeight;
+    if (!w || !h) return;
+    const scale = Math.min(w / BASE_WIDTH, h / BASE_HEIGHT);
+    canvas.style.left = `${(w - BASE_WIDTH * scale) / 2}px`;
+    canvas.style.top = `${(h - BASE_HEIGHT * scale) / 2}px`;
+    canvas.style.transform = `scale(${scale})`;
+  }
+
+  function scheduleFit() {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(fitCanvas);
+  }
+
+  function getSlideCues(slide) {
+    try { return JSON.parse(slide.dataset.cues || "[]"); } catch { return []; }
+  }
+
+  function getMaxStep(slide) {
+    const items = Array.from(slide.querySelectorAll("[data-step]"));
+    if (!items.length) return 0;
+    return Math.max(...items.map(el => Number(el.dataset.step) || 0));
+  }
+
+  function applyStepState() {
+    const slide = slides[currentSlide];
+    const items = Array.from(slide.querySelectorAll("[data-step]"));
+    const cues = getSlideCues(slide);
+
+    items.forEach(el => {
+      const stepNum = Number(el.dataset.step) || 0;
+      el.classList.toggle("is-revealed", stepNum <= currentStep);
+      el.classList.toggle("is-current", stepNum === currentStep && currentStep > 0);
+    });
+
+    const activeCue = cues[currentStep] || cues[cues.length - 1] || slide.dataset.title;
+    captionText.textContent = activeCue;
+
+    stepPips.innerHTML = "";
+    for (let s = 0; s <= maxStepsForSlide; s++) {
+      const pip = document.createElement("span");
+      pip.className = "step-pip";
+      if (s < currentStep) pip.classList.add("is-done");
+      if (s === currentStep) pip.classList.add("is-now");
+      stepPips.appendChild(pip);
+    }
+
+    if (maxStepsForSlide === 0) {
+      nextStepLabel.textContent = "Lámina completa";
+      nextStepBtn.disabled = true;
+    } else if (currentStep < maxStepsForSlide) {
+      nextStepLabel.textContent = `Siguiente paso (${currentStep + 1}/${maxStepsForSlide})`;
+      nextStepBtn.disabled = false;
+    } else {
+      nextStepLabel.textContent = "Animación completa ✓";
+      nextStepBtn.disabled = true;
+    }
+
+}
+
+function nextStep() {
+    if (currentStep < maxStepsForSlide) { currentStep++; applyStepState(); }
+    else if (currentSlide < slides.length - 1) { goToSlide(currentSlide + 1); }
+  }
+
+  function resetSteps() { currentStep = 0; applyStepState(); }
+
+  function goToSlide(index, revealAll = false) {
+    currentSlide = Math.max(0, Math.min(index, slides.length - 1));
+    slides.forEach((s, idx) => { s.hidden = idx !== currentSlide; });
+
+    const slide = slides[currentSlide];
+    maxStepsForSlide = getMaxStep(slide);
+    currentStep = revealAll ? maxStepsForSlide : 0;
+
+    const sec = slide.dataset.section;
+    sectionLabel.textContent = `TEMA ${pad(sec)} · ${pad(currentSlide + 1)}/${pad(slides.length)}`;
+    pageCount.textContent = `${pad(currentSlide + 1)} / ${pad(slides.length)}`;
+    progress.style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+
+    prevButton.disabled = currentSlide === 0;
+    nextButton.disabled = currentSlide === slides.length - 1;
+
+    document.querySelectorAll(".slide-dot").forEach(btn => {
+      if (Number(btn.dataset.index) === currentSlide) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
+    });
+
+    applyStepState();
+  }
+
+  function buildOutline() {
+    const sections = [...new Set(slides.map(s => s.dataset.section))];
+    sections.forEach(sec => {
+      const group = document.createElement("div");
+      group.className = "outline-section";
+
+      const label = document.createElement("div");
+      label.className = "outline-section-label";
+      label.textContent = `BLOQUE TEMÁTICO ${pad(sec)}`;
+
+      const title = document.createElement("div");
+      title.className = "outline-section-title";
+      title.textContent = sectionTitles[sec] || `Tema ${sec}`;
+
+      const row = document.createElement("div");
+      row.className = "outline-circles";
+
+      slides.forEach((slide, idx) => {
+        if (slide.dataset.section !== sec) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slide-dot";
+        btn.dataset.index = String(idx);
+        btn.title = `${pad(idx + 1)} · ${slide.dataset.title}`;
+        btn.textContent = pad(idx + 1);
+        btn.addEventListener("click", () => { goToSlide(idx); setMenu(false); });
+        row.appendChild(btn);
+      });
+
+      group.append(label, title, row);
+      outlineSections.appendChild(group);
+    });
+  }
+
+  function setMenu(open) {
+    menuOpen = open;
+    outline.hidden = !open;
+    scrim.hidden = !open;
+    menuButton.setAttribute("aria-expanded", String(open));
+  }
+
+  function toggleCaptions() {
+    captionsVisible = !captionsVisible;
+    captionBar.hidden = !captionsVisible;
+    captionToggleButton.classList.toggle("is-active", captionsVisible);
+    captionToggleButton.querySelector("span").textContent = captionsVisible ? "💬 Guion: ON" : "💬 Guion: OFF";
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (viewport.requestFullscreen) await viewport.requestFullscreen();
+    } catch {}
+    scheduleFit();
+  }
+
+  nextStepBtn.addEventListener("click", nextStep);
+  resetStepBtn.addEventListener("click", resetSteps);
+  prevButton.addEventListener("click", () => goToSlide(currentSlide - 1));
+  nextButton.addEventListener("click", () => goToSlide(currentSlide + 1));
+
+  menuButton.addEventListener("click", () => setMenu(!menuOpen));
+  closeMenuButton.addEventListener("click", () => setMenu(false));
+  scrim.addEventListener("click", () => setMenu(false));
+
+captionToggleButton.addEventListener("click", toggleCaptions);
+  fullscreenButton.addEventListener("click", toggleFullscreen);
+
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key === "escape") { if (menuOpen) setMenu(false); return; }
+    if (key === "m") { e.preventDefault(); setMenu(!menuOpen); return; }
+if (key === "g") { e.preventDefault(); toggleCaptions(); return; }
+    if (key === "f") { e.preventDefault(); toggleFullscreen(); return; }
+    if (key === "r") { e.preventDefault(); resetSteps(); return; }
+    if (e.code === "Space") { e.preventDefault(); nextStep(); return; }
+    if (key === "arrowright" || key === "pagedown") { e.preventDefault(); goToSlide(currentSlide + 1); }
+    else if (key === "arrowleft" || key === "pageup") { e.preventDefault(); goToSlide(currentSlide - 1); }
+    else if (key === "home") { e.preventDefault(); goToSlide(0); }
+    else if (key === "end") { e.preventDefault(); goToSlide(slides.length - 1); }
+  });
+
+  window.addEventListener("resize", scheduleFit);
+  document.addEventListener("fullscreenchange", scheduleFit);
+  if ("ResizeObserver" in window) new ResizeObserver(scheduleFit).observe(viewport);
+
+  buildOutline();
+  goToSlide(0);
+  fitCanvas();
+})();
+</script>
+</body>
+</html>

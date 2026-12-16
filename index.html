@@ -533,12 +533,12 @@
           <div class="val">12 Interactivos JS</div>
         </div>
         <div class="kpi-box">
-          <div class="lbl">Autoevaluaciones</div>
-          <div class="val">30 Preguntas EP1–EP3</div>
+          <div class="lbl">Presentaciones</div>
+          <div class="val">12 Clases · 174 Láminas</div>
         </div>
         <div class="kpi-box">
-          <div class="lbl">Despliegue</div>
-          <div class="val">Web &amp; Google Sites</div>
+          <div class="lbl">Autoevaluaciones</div>
+          <div class="val">30 Preguntas EP1–EP3</div>
         </div>
       </div>
     </header>
@@ -623,6 +623,25 @@
         </div>
       </section>
 
+      <!-- ACCESO DIRECTO A PRESENTACIONES DE CLASES INTERACTIVAS -->
+      <section class="card interactive-box">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+          <div style="max-width:740px;">
+            <div class="pill-row" style="margin-top:0; margin-bottom:8px;">
+              <span class="mini-pill cyan">EA1 · Sem 1–4</span>
+              <span class="mini-pill amber">EA2 · Sem 6–9</span>
+              <span class="mini-pill green">EA3 · Sem 11–14</span>
+              <span class="mini-pill purple">174 Láminas Animadas</span>
+            </div>
+            <h2 style="margin-bottom:6px;">&#128187; Presentaciones Interactivas de Clases (12 Semanas)</h2>
+            <p style="margin:0;">
+              Accede al repositorio completo de las 12 clases animadas paso a paso de la asignatura (edición estudiantil limpia, con guion narrativo breve, temario interactivo y calendario de hitos evaluativos en Semanas 5, 10 y 15).
+            </p>
+          </div>
+          <a class="btn btn-primary" href="presentaciones/index.html" target="_top" style="padding:11px 18px; white-space:nowrap;">Abrir Presentaciones (12 Clases) &rarr;</a>
+        </div>
+      </section>
+
       <!-- BUSCADOR RÁPIDO DE TEMAS Y HERRAMIENTAS -->
       <section class="card interactive-box">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
@@ -630,7 +649,7 @@
             <h2 style="margin-bottom:2px;">&#128269; Buscador Rápido de Temas, Herramientas y Casos</h2>
             <p style="margin:0; font-size:0.86rem;">Encuentra al instante cualquier concepto, comando o laboratorio del curso y salta directo a su experiencia de aprendizaje.</p>
           </div>
-          <span class="score-pill" id="search-count-pill">Temas visibles: <strong>15 / 15</strong></span>
+          <span class="score-pill" id="search-count-pill">Temas visibles: <strong>16 / 16</strong></span>
         </div>
 
         <div class="search-bar-row">
@@ -736,6 +755,11 @@
           ea: 'ea3', badge: 'EA3 · EP3', color: 'green', href: 'ea3_ocy1105.html',
           title: 'Autoevaluación Tipo Evaluación Parcial N° 3',
           desc: '10 preguntas sobre OSINT, logs de sistemas/red, SIEM Wazuh e integración con Suricata.'
+        },
+        {
+          ea: 'all', badge: 'CLASES · 12 SEM', color: 'purple', href: 'presentaciones/index.html',
+          title: 'Presentaciones Interactivas de Clases (EA1, EA2 y EA3)',
+          desc: 'Portal estudiantil con las 12 presentaciones animadas (174 láminas), guion breve (G), temario (M) y calendario de evaluaciones.'
         }
       ];
 
@@ -751,7 +775,7 @@
 
         for (var i = 0; i < TOPICS.length; i++) {
           var t = TOPICS[i];
-          var matchEa = (activeEa === 'all' || t.ea === activeEa);
+          var matchEa = (activeEa === 'all' || t.ea === activeEa || t.ea === 'all');
           var hay = (t.badge + ' ' + t.title + ' ' + t.desc).toLowerCase();
           var matchQ = (!q || hay.indexOf(q) !== -1);
           if (!matchEa || !matchQ) continue;

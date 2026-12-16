@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="Mgs. Dennis Arroyo Marín">
+<title>OCY1105 · Integración de un NIDS Suricata al SIEM — Mgs. Dennis Arroyo Marín</title>
+<style>
+@font-face {
+  font-family: Inter;
+  src: local("Inter"), local("Inter Regular");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fira Code";
+  src: local("Fira Code"), local("FiraCode-Regular");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #080e16;
+  --panel: rgba(20, 34, 49, .68);
+  --panel-solid: #101e2c;
+  --border: rgba(151, 186, 215, .18);
+  --text: #ecf3fa;
+  --muted: #96aabd;
+  --cyan: #63dfec;
+  --cyan-dim: rgba(99, 223, 236, .14);
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --emerald: #10b981;
+  --purple: #a78bfa;
+  --steel: #a7bfd4;
+  --sans: Inter, "Segoe UI", Arial, sans-serif;
+  --mono: "Fira Code", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; }
+body {
+  overflow: hidden;
+  background: #03070c;
+  color: var(--text);
+  font-family: var(--sans);
+}
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+button:disabled { opacity: .32; cursor: default; }
+[hidden] { display: none !important; }
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #03070c;
+}
+#viewport:fullscreen { width: 100%; height: 100%; }
+
+#canvas {
+  position: absolute;
+  width: 1280px;
+  height: 720px;
+  transform-origin: top left;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 88% 12%, #153143 0%, transparent 48%),
+    radial-gradient(ellipse at 14% 92%, #102534 0%, transparent 45%),
+    var(--bg);
+}
+#canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .22;
+  background-image:
+    linear-gradient(rgba(157, 194, 222, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(157, 194, 222, .08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000);
+}
+#canvas::after {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border: 1px solid rgba(147, 183, 210, .07);
+  pointer-events: none;
+}
+
+.mono { font-family: var(--mono); }
+.eyebrow {
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+}
+
+.header {
+  position: absolute;
+  top: 30px;
+  left: 48px;
+  right: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--steel);
+  font: 11px var(--mono);
+  letter-spacing: 1.6px;
+}
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(99, 223, 236, .5);
+  border-radius: 9px;
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  background: rgba(99, 223, 236, .06);
+}
+.prof-pill {
+  padding: 5px 10px;
+  border: 1px solid rgba(99, 223, 236, .25);
+  border-radius: 999px;
+  background: rgba(99, 223, 236, .06);
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: .4px;
+}
+.header-actions { display: flex; gap: 10px; align-items: center; }
+.control {
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: rgba(16, 29, 42, .82);
+  color: var(--steel);
+  transition: border-color .2s, background .2s, color .2s;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 11px var(--mono);
+}
+.control:hover:not(:disabled) {
+  border-color: rgba(99, 223, 236, .55);
+  background: rgba(27, 47, 62, .95);
+  color: var(--text);
+}
+.control.is-active {
+  border-color: var(--cyan);
+  background: rgba(99, 223, 236, .14);
+  color: var(--cyan);
+}
+#menuButton {
+  min-width: 175px;
+  justify-content: space-between;
+}
+#fullscreenButton {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+#fullscreenButton svg { width: 16px; height: 16px; }
+
+main {
+  position: absolute;
+  top: 84px;
+  left: 48px;
+  right: 48px;
+  bottom: 132px;
+}
+.slide {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  animation: slideIn .32s ease both;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+h1 {
+  margin: 14px 0;
+  font-size: 50px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1.08;
+}
+h2 {
+  margin: 6px 0 8px;
+  font-size: 31px;
+  letter-spacing: -1px;
+  font-weight: 650;
+  line-height: 1.15;
+}
+h3 { font-size: 16.5px; font-weight: 600; }
+.lead {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.48;
+  max-width: 980px;
+}
+.accent { color: var(--cyan); }
+.accent-amber { color: var(--amber); }
+.accent-rose { color: var(--rose); }
+.accent-emerald { color: var(--emerald); }
+.accent-purple { color: var(--purple); }
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .18);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 1px solid rgba(99, 223, 236, .24);
+  border-radius: 6px;
+  color: var(--steel);
+  background: rgba(99, 223, 236, .06);
+  font: 11px var(--mono);
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px rgba(99, 223, 236, .7);
+}
+
+.step-item {
+  opacity: 0.16;
+  transform: translateY(6px) scale(0.99);
+  filter: grayscale(0.5);
+  transition: opacity .42s cubic-bezier(.16,1,.3,1), transform .42s cubic-bezier(.16,1,.3,1), filter .42s ease, border-color .35s ease, box-shadow .35s ease;
+}
+.step-item.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: none;
+}
+.step-item.is-current {
+  border-color: rgba(99, 223, 236, .65) !important;
+  box-shadow: 0 0 0 1px rgba(99, 223, 236, .25), 0 12px 32px rgba(99, 223, 236, .09);
+}
+.step-item.is-current.tone-rose {
+  border-color: rgba(244, 63, 94, .7) !important;
+  box-shadow: 0 0 0 1px rgba(244, 63, 94, .25), 0 12px 32px rgba(244, 63, 94, .12);
+}
+.step-item.is-current.tone-amber {
+  border-color: rgba(245, 158, 11, .7) !important;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, .25), 0 12px 32px rgba(245, 158, 11, .12);
+}
+.step-item.is-current.tone-emerald {
+  border-color: rgba(16, 185, 129, .7) !important;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, .25), 0 12px 32px rgba(16, 185, 129, .12);
+}
+.step-item.is-current.tone-purple {
+  border-color: rgba(167, 139, 250, .7) !important;
+  box-shadow: 0 0 0 1px rgba(167, 139, 250, .25), 0 12px 32px rgba(167, 139, 250, .12);
+}
+
+@keyframes dashFlow {
+  to { stroke-dashoffset: -24; }
+}
+.flow-line {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 1.1s linear infinite;
+}
+.svg-node {
+  opacity: 0.2;
+  transition: opacity .45s ease, transform .45s ease;
+}
+.svg-node.is-revealed {
+  opacity: 1;
+}
+
+.stage-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-top: 10px;
+  min-height: 0;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+.grid-hero { display: grid; grid-template-columns: 1.45fr 1fr; gap: 34px; align-items: center; height: 100%; }
+
+.box { padding: 16px 18px; }
+.box-sm { padding: 12px 15px; }
+.box-num {
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: 1.3px;
+  margin-bottom: 6px;
+}
+.box p, .box li {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.46;
+}
+.box ul {
+  margin: 7px 0 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.box strong { color: var(--text); font-weight: 600; }
+
+.identity-card {
+  padding: 26px;
+  position: relative;
+  overflow: hidden;
+}
+.identity-card::before {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  right: -70px;
+  top: -70px;
+  background: var(--cyan);
+  opacity: .09;
+  filter: blur(45px);
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  margin: 22px auto;
+  border: 1px solid rgba(99, 223, 236, .45);
+  outline: 1px solid rgba(99, 223, 236, .14);
+  outline-offset: 10px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(99, 223, 236, .11), transparent);
+  color: var(--cyan);
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -2px;
+}
+
+.cli-box {
+  background: #050a10;
+  border: 1px solid rgba(99, 223, 236, .25);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: 12px var(--mono);
+  color: #a5f3fc;
+  line-height: 1.52;
+  margin-top: 8px;
+}
+.cli-comment { color: #64748b; }
+.cli-cmd { color: #6ee7b7; font-weight: 600; }
+.cli-out { color: #cbd5e1; }
+
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 5px;
+  font-size: 12.5px;
+}
+.data-table th {
+  text-align: left;
+  padding: 6px 12px;
+  color: var(--cyan);
+  font: 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.data-table td {
+  padding: 8px 12px;
+  background: rgba(16, 30, 44, .75);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+.data-table td:first-child {
+  border-left: 1px solid var(--border);
+  border-radius: 8px 0 0 8px;
+  color: var(--text);
+  font-weight: 600;
+}
+.data-table td:last-child {
+  border-right: 1px solid var(--border);
+  border-radius: 0 8px 8px 0;
+}
+
+#captionBar {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 72px;
+  height: 50px;
+  padding: 0 18px;
+  border: 1px solid rgba(99, 223, 236, .24);
+  border-radius: 12px;
+  background: rgba(11, 22, 34, .92);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 18;
+}
+#captionText {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text);
+  flex: 1;
+}
+.step-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.step-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(151, 186, 215, .25);
+  transition: background .25s, transform .25s;
+}
+.step-pip.is-done { background: rgba(99, 223, 236, .55); }
+.step-pip.is-now { background: var(--cyan); transform: scale(1.35); box-shadow: 0 0 8px var(--cyan); }
+
+#menuScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: rgba(2, 7, 12, .52);
+}
+#outline {
+  position: absolute;
+  top: 76px;
+  right: 48px;
+  width: 560px;
+  max-height: 560px;
+  overflow-y: auto;
+  z-index: 30;
+  padding: 22px;
+  border: 1px solid rgba(157, 194, 222, .26);
+  border-radius: 18px;
+  background: rgba(10, 20, 31, .96);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .6);
+}
+.outline-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.outline-section + .outline-section { margin-top: 16px; }
+.outline-section-label {
+  color: var(--cyan);
+  font: 10px var(--mono);
+  letter-spacing: 1.8px;
+  margin-bottom: 4px;
+}
+.outline-section-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.outline-circles { display: flex; flex-wrap: wrap; gap: 8px; }
+.slide-dot {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(151, 186, 215, .32);
+  border-radius: 8px;
+  color: var(--muted);
+  background: rgba(151, 186, 215, .03);
+  font: 11px var(--mono);
+}
+.slide-dot:hover { border-color: var(--cyan); color: var(--cyan); }
+.slide-dot[aria-current="step"] {
+  border-color: var(--cyan);
+  background: rgba(99, 223, 236, .18);
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.footer {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font: 10px var(--mono);
+  letter-spacing: .8px;
+}
+.anim-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-step-primary {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--cyan);
+  border-radius: 9px;
+  background: rgba(99, 223, 236, .16);
+  color: var(--cyan);
+  font: 11px var(--mono);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background .2s, transform .1s;
+}
+.btn-step-primary:hover:not(:disabled) {
+  background: rgba(99, 223, 236, .28);
+}
+.footer-right { display: flex; align-items: center; gap: 10px; }
+#pageCount { color: var(--steel); font: 12px var(--mono); min-width: 56px; text-align: center; }
+.nav-arrow { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 16px; }
+kbd {
+  display: inline-block;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--steel);
+  font: 10px var(--mono);
+}
+
+.progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(151, 186, 215, .09);
+}
+#progress {
+  height: 100%;
+  background: var(--cyan);
+  box-shadow: 0 0 14px rgba(99, 223, 236, .5);
+  transition: width .3s ease;
+}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="canvas">
+
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">DA</span>
+        <span>OCY1105 · SEMANA 14 · ACT 3.4.1</span>
+        <span class="prof-pill">👨‍🏫 Prof. Mgs. Dennis Arroyo Marín</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="captionToggleButton" class="control is-active" type="button" title="Mostrar/Ocultar guion en pantalla (G)">
+          <span>💬 Guion: ON</span>
+        </button>
+        <button id="menuButton" class="control" type="button" aria-haspopup="dialog" aria-controls="outline" aria-expanded="false" title="Temario de la clase (M)">
+          <span id="sectionLabel">TEMA 01 · 01/11</span>
+          <span aria-hidden="true">⌄</span>
+        </button>
+        <button id="fullscreenButton" class="control" type="button" aria-label="Pantalla completa" title="Pantalla completa (F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Slides Container -->
+    <main aria-label="Presentación Integración de un NIDS Suricata al SIEM">
+
+      <!-- SLIDE 01 -->
+      <section class="slide" data-section="1" data-title="Portada y Puente Semana Anterior"
+        data-cues='[
+          "Bienvenidos a la Semana 14 de OCY1105: Integración de un NIDS Suricata al SIEM (Act 3.4.1).",
+          "Hoy conectamos la inspección profunda de paquetes de Suricata (eve.json) con Wazuh SIEM para cerrar el círculo defensivo."
+        ]'>
+        <div class="grid-hero">
+          <div>
+            <div class="eyebrow">OCY1105 · SEMANA 14 · ACT 3.4.1 · MÓDULO 3 (DETECCIÓN PROACTIVA)</div>
+            <h1>Integración de un NIDS<br><span class="accent">Suricata al SIEM.</span></h1>
+            <p class="lead">Sistemas de Detección de Intrusos (NIDS vs. HIDS), matriz TP/TN/FP/FN, configuración de <span class="mono">suricata.yaml</span>, rulesets, pruebas de detección e integración <span class="mono">eve.json</span>.</p>
+            <div class="step-item" data-step="1" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:22px;">
+              <span class="tag"><span class="dot"></span>01 · NIDS vs. HIDS y Métodos</span>
+              <span class="tag">02 · Matriz TP, TN, FP y FN</span>
+              <span class="tag">03 · Suricata: yaml y suricata-update</span>
+              <span class="tag">04 · Pruebas de Ataque e Integración SIEM</span>
+            </div>
+          </div>
+          <div class="card identity-card step-item" data-step="1">
+            <div style="display:flex; justify-content:space-between; font:11px var(--mono); color:var(--muted);">
+              <span>DUOC UC · CIBERSEGURIDAD DEFENSIVA</span>
+              <span class="accent">SURICATA + SIEM</span>
+            </div>
+            <div class="monogram">DA</div>
+            <div style="border-top:1px solid var(--border); padding-top:14px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong style="font-size:15px;">Mgs. Dennis Arroyo Marín</strong><br>
+                <span style="font:11px var(--mono); color:var(--muted);">DOCENTE · SENIOR SECURITY ARCHITECT</span>
+              </div>
+              <span class="dot"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 02 -->
+      <section class="slide" hidden data-section="1" data-title="Sistemas de Detección de Intrusos: NIDS vs. HIDS y Componentes"
+        data-cues='[
+          "Un Sistema de Detección de Intrusos (IDS) monitorea actividad de red o sistema en busca de patrones maliciosos y alerta al equipo.",
+          "NIDS (Network IDS): Analiza tráfico de red con tarjeta en modo promiscuo y port-mirror en el switch (Suricata, Snort, Zeek).",
+          "HIDS (Host IDS): Supervisa eventos locales en dispositivos específicos como acceso a archivos y configuración (Wazuh, OSSEC).",
+          "4 Componentes de un IDS: Sensores, Motor de Detección, Consola de Gestión y Base de Datos de Firmas."
+        ]'>
+        <div class="eyebrow">01 · SISTEMAS DE DETECCIÓN DE INTRUSOS (IDS)</div>
+        <h2>Tipos (<span class="accent">NIDS</span> vs <span class="accent-emerald">HIDS</span>) y Componentes de un IDS</h2>
+        <p class="lead">Ubicación estratégica en red (<span class="mono">port-mirror</span> + modo promiscuo) frente a supervisión en endpoint.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">SENSOR DE RED · NIDS</div>
+              <h3>IDS Basados en Red</h3>
+              <ul>
+                <li><strong>Despliegue:</strong> Puntos estratégicos de red con interfaz en <strong>modo promiscuo</strong> y <em>port-mirror</em> en switch.</li>
+                <li><strong>Herramientas:</strong> <strong>Suricata</strong>, Snort, Zeek.</li>
+                <li>Inspecciona paquetes en tránsito sin bloquear el flujo.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">SENSOR DE ENDPOINT · HIDS</div>
+              <h3>IDS Basados en Host</h3>
+              <ul>
+                <li><strong>Despliegue:</strong> Agente instalado en servidores y estaciones de trabajo.</li>
+                <li><strong>Herramientas:</strong> <strong>Wazuh</strong>, OSSEC.</li>
+                <li>Monitorea accesos a archivos, registros locales y cambios de configuración.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="3">
+              <div class="box-num" style="color:var(--amber);">ARQUITECTURA INTERNA</div>
+              <h3>4 Componentes de un IDS</h3>
+              <ul>
+                <li><strong>Sensores:</strong> Recopilan datos de red o host.</li>
+                <li><strong>Motor de Detección:</strong> Evalúa firmas, reglas y anomalías.</li>
+                <li><strong>Base de Datos de Firmas:</strong> Patrones conocidos actualizables.</li>
+                <li><strong>Consola de Gestión:</strong> Configuración y revisión de alertas.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 03 -->
+      <section class="slide" hidden data-section="1" data-title="Los 3 Métodos de Detección en IDS"
+        data-cues='[
+          "Los motores IDS utilizan tres enfoques analíticos complementarios para identificar intrusiones.",
+          "1. Detección Basada en Firmas: Compara tráfico contra patrones conocidos; rápida y eficiente, pero ciega ante ataques nuevos.",
+          "2. Detección Basada en Anomalías: Establece línea base de comportamiento normal y alerta desviaciones (detecta Zero-Days).",
+          "3. Detección Basada en Estado (Stateful): Monitorea secuencias completas de protocolo o estados del sistema."
+        ]'>
+        <div class="eyebrow">01 · SISTEMAS DE DETECCIÓN DE INTRUSOS (IDS)</div>
+        <h2>Los <span class="accent">3 Métodos de Detección</span> en un IDS</h2>
+        <p class="lead">Equilibrio entre velocidad de firmas conocidas, detección de comportamientos inéditos y análisis de protocolo.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">ENFOQUE 01 · PATRONES CONOCIDOS</div>
+              <h3>Detección Basada en Firmas</h3>
+              <p style="margin-top:8px;">Compara el tráfico de red contra una base de datos de firmas predefinidas de ataques conocidos.</p>
+              <ul>
+                <li><strong>Ventaja:</strong> Alta velocidad y bajo costo computacional.</li>
+                <li><strong>Limitación:</strong> No detecta ataques desconocidos o <em>Zero-Day</em> sin firma previa.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">ENFOQUE 02 · LÍNEA BASE</div>
+              <h3>Detección Basada en Anomalías</h3>
+              <p style="margin-top:8px;">Modela el comportamiento habitual de la red y dispara alertas ante desviaciones estadísticas.</p>
+              <ul>
+                <li><strong>Ventaja:</strong> Capaz de detectar ataques nuevos o variantes inéditas.</li>
+                <li><strong>Limitación:</strong> Mayor probabilidad de generar falsos positivos.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">ENFOQUE 03 · CONTEXTO DE SESIÓN</div>
+              <h3>Detección Basada en Estado</h3>
+              <p style="margin-top:8px;">Rastrea secuencias completas de eventos, handshakes y estados de protocolos de red.</p>
+              <ul>
+                <li><strong>Uso clave:</strong> Identifica anomalías en flujos TCP (ej. reenvíos SYN/ACK inválidos) o secuencias sospechosas de comandos.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 04 -->
+      <section class="slide" hidden data-section="1" data-title="Matriz de Evaluación: TP, TN, FP y FN"
+        data-cues='[
+          "¿Es o no es una intrusión? Todo evento evaluado por un IDS cae en uno de cuatro cuadrantes.",
+          "Verdadero Positivo (TP · Deseado): Actividad intrusiva y anómala detectada correctamente (ej. alerta ante ataque DoS).",
+          "Verdadero Negativo (TN · Deseado): Tráfico regular no intrusivo ni anómalo que fluye sin generar alertas.",
+          "Falso Positivo (FP · No deseado) vs. Falso Negativo (FN · Peligroso): Fatiga de alertas vs. compromiso silencioso."
+        ]'>
+        <div class="eyebrow">01 · EVALUACIÓN DE PRECISIÓN EN DETECCIÓN</div>
+        <h2>Matriz de Alertas: <span class="accent-emerald">TP / TN</span> vs <span class="accent-rose">FP / FN</span></h2>
+        <p class="lead">Impacto operativo de la fatiga de alertas (Falsos Positivos) y de los puntos ciegos (Falsos Negativos).</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item tone-emerald" data-step="1">
+              <div class="box-num" style="color:var(--emerald);">RESULTADOS DESEADOS · PRECISIÓN</div>
+              <h3>Verdadero Positivo (TP) y Verdadero Negativo (TN)</h3>
+              <ul>
+                <li><strong>Verdadero Positivo (TP):</strong> Actividad <em>intrusiva y anómala</em> detectada correctamente (ej. alerta ante ataque DoS real). Permite mitigar a tiempo.</li>
+                <li><strong>Verdadero Negativo (TN):</strong> Actividad <em>no intrusiva ni anómala</em>; tráfico normal sin generar ruido innecesario.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-rose" data-step="2">
+              <div class="box-num" style="color:var(--rose);">RESULTADOS NO DESEADOS · RIESGO OPERATIVO</div>
+              <h3>Falso Positivo (FP) y Falso Negativo (FN)</h3>
+              <ul>
+                <li><strong>Falso Positivo (FP):</strong> Tráfico legítimo pero anómalo (ej. auditoría interna) alertado como ataque → causa <strong>fatiga de alertas</strong>.</li>
+                <li><strong>Falso Negativo (FN):</strong> Ataque real (ej. SQLi sin firma) que pasa sin alerta → produce <strong>falsa sensación de seguridad</strong>.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 05 -->
+      <section class="slide" hidden data-section="2" data-title="Suricata NIDS/IPS: Evolución, Arquitectura Multihilo y Protocolos"
+        data-cues='[
+          "Iniciamos el segundo bloque: Arquitectura, Configuración y Uso Práctico de Suricata.",
+          "Suricata (desarrollado por OISF desde 2009) es un motor IDS/IPS open source de alta velocidad y soporte multihilo.",
+          "5 Salidas de Suricata: Alertas IDS, Transacciones de protocolo, Flujos de red, Grabaciones PCAP y Archivos extraídos.",
+          "Detección independiente del puerto: Identifica HTTP, TLS, DNS o SMB en cualquier puerto para hallar canales C2."
+        ]'>
+        <div class="eyebrow">02 · USANDO SURICATA NIDS / IPS</div>
+        <h2>Suricata (OISF): <span class="accent">Motor Multihilo</span> y Capacidades Avanzadas</h2>
+        <p class="lead">Inspección de varios gigabits, compatibilidad con reglas Snort y detección de protocolos en cualquier puerto.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">RENDIMIENTO Y PROTOCOLOS</div>
+              <h3>Características Clave de Suricata</h3>
+              <ul>
+                <li><strong>Soporte Multihilo:</strong> Distribuye el análisis entre múltiples núcleos CPU con aceleración <span class="mono">AF_PACKET</span> / <span class="mono">PF_RING</span>.</li>
+                <li><strong>Inspección Profunda:</strong> Decodifica nativamente HTTP, TLS, DNS, FTP y SMB, identificándolos incluso en <strong>puertos no estándar</strong> (canales C2).</li>
+                <li><strong>Compatibilidad de Reglas:</strong> Soporta <em>Emerging Threats</em> y reglas VRT de Snort.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">MÁS QUE UN IDS TRADICIONAL</div>
+              <h3>5 Productos que Genera Suricata</h3>
+              <ul>
+                <li><strong>1. Alertas IDS / IPS:</strong> Detección por firmas y anomalías de protocolo.</li>
+                <li><strong>2. Transacciones de Protocolo:</strong> Registros detallados HTTP, DNS, TLS, SSH.</li>
+                <li><strong>3. Flujos de Red (Network Flows):</strong> Metadatos completos de sesiones.</li>
+                <li><strong>4. Grabaciones PCAP</strong> y <strong>5. Extracción de Archivos</strong> transmitidos.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 06 -->
+      <section class="slide" hidden data-section="2" data-title="Salidas Estándar de Suricata en /var/log/suricata/"
+        data-cues='[
+          "Suricata almacena sus registros en /var/log/suricata/ con salida estándar de la industria en formato JSON.",
+          "1. eve.json: Registro unificado en JSON con alertas, flujos, SSH, HTTP, DNS y metadatos listo para SIEM/Logstash.",
+          "2. fast.log: Alertas resumidas en texto plano de una línea para lectura rápida en consola.",
+          "3. stats.log y 4. suricata.log: Métricas de rendimiento/paquetes del kernel y eventos operativos del servicio."
+        ]'>
+        <div class="eyebrow">02 · TELEMETRÍA DE SURICATA</div>
+        <h2>Archivos en <span class="accent">/var/log/suricata/</span> y Estructura <span class="accent-amber">eve.json</span></h2>
+        <p class="lead">Telemetría JSON estructurada lista para inspección con <span class="mono">jq</span> e ingestión directa en Wazuh SIEM.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">4 ARCHIVOS EN /var/log/suricata/</div>
+              <h3>Registros Generados por Suricata</h3>
+              <ul>
+                <li><span class="mono" style="color:var(--cyan);">eve.json</span>: Salida principal <strong>Extensible Event Format (JSON)</strong> con alertas, flujos, HTTP, DNS, TLS y SSH.</li>
+                <li><span class="mono">fast.log</span>: Resumen rápido en texto plano de alertas disparadas.</li>
+                <li><span class="mono">stats.log</span>: Contadores de paquetes capturados (<span class="mono">capture.kernel_packets</span>), descartes y uso de memoria.</li>
+                <li><span class="mono">suricata.log</span>: Logs operativos de inicio y estado del servicio.</li>
+              </ul>
+            </article>
+            <div class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">INSPECCIÓN DE eve.json CON jq</div>
+              <div class="cli-box">
+                <span class="cli-comment"># Filtrar eventos SSH en tiempo real desde eve.json</span><br>
+                <span class="cli-cmd">tail -f /var/log/suricata/eve.json | jq 'select(.event_type=="ssh")'</span><br><br>
+                <span class="cli-out">{ "timestamp": "2024-07-23T14:53:26.984+0000",</span><br>
+                <span class="cli-out">  "in_iface": "eth0", "event_type": "ssh",</span><br>
+                <span class="cli-out">  "src_ip": "170.64.227.239", "dest_port": 22,</span><br>
+                <span class="cli-out">  "ssh": { "client": {"software_version": "Go"},</span><br>
+                <span class="cli-out">           "server": {"software_version": "OpenSSH_9.6p1"} } }</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 07 -->
+      <section class="slide" hidden data-section="2" data-title="Instalación y Configuración de /etc/suricata/suricata.yaml"
+        data-cues='[
+          "Revisemos el paso a paso de instalación y configuración base en Ubuntu 22.04 / Debian.",
+          "1. Instalación: apt install suricata -y (requiere CPU multinúcleo; funciona desde 1–2 GB RAM en pruebas y 4+ GB en producción).",
+          "2. Red Protegida (HOME_NET): Definir segmento local en /etc/suricata/suricata.yaml (ej. [192.168.1.0/24]).",
+          "3. Interfaz y Reglas: Ajustar af-packet -> interface (ej. enp0s3 tras revisar ip a) y ruta /var/lib/suricata/rules."
+        ]'[192.168.1.0/24]\" y EXTERNAL_NET: \"!$HOME_NET\".
+  2) af-packet: cambiar interface: eth0 por interface: enp0s3.
+  3) default-rule-path: confirmar /var/lib/suricata/rules y rule-files: suricata.rules.">
+        <div class="eyebrow">02 · INSTALACIÓN Y CONFIGURACIÓN DE SURICATA</div>
+        <h2>Ajuste de <span class="accent">/etc/suricata/suricata.yaml</span> en Ubuntu</h2>
+        <p class="lead">Definición de <span class="mono">HOME_NET</span>, interfaz de captura <span class="mono">af-packet</span> y directorio de reglas.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <div class="card box step-item" data-step="1">
+              <div class="box-num">PASO 1 · INSTALACIÓN Y VERIFICACIÓN DE INTERFAZ</div>
+              <div class="cli-box">
+                <span class="cli-comment"># Instalar Suricata en Ubuntu / Debian</span><br>
+                <span class="cli-cmd">sudo apt install suricata -y</span><br><br>
+                <span class="cli-comment"># Identificar nombre real de interfaz y subred</span><br>
+                <span class="cli-cmd">ip a</span><br>
+                <span class="cli-out">2: enp0s3: ... inet 192.168.1.192/24 ...</span><br><br>
+                <span class="cli-comment"># Editar archivo principal de configuración</span><br>
+                <span class="cli-cmd">sudo nano /etc/suricata/suricata.yaml</span>
+              </div>
+            </div>
+            <div class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">PASO 2 · 3 BLOQUES CLAVE EN suricata.yaml</div>
+              <div class="cli-box">
+                <span class="cli-comment"># 1. Definir red interna y externa</span><br>
+                <span class="cli-cmd">HOME_NET: "[192.168.1.0/24]"</span><br>
+                <span class="cli-cmd">EXTERNAL_NET: "!$HOME_NET"</span><br><br>
+                <span class="cli-comment"># 2. Cambiar eth0 por la interfaz real en af-packet</span><br>
+                <span class="cli-cmd">af-packet:<br>  - interface: enp0s3</span><br><br>
+                <span class="cli-comment"># 3. Confirmar ruta y archivo unificado de reglas</span><br>
+                <span class="cli-cmd">default-rule-path: /var/lib/suricata/rules</span><br>
+                <span class="cli-cmd">rule-files: [suricata.rules]</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 08 -->
+      <section class="slide" hidden data-section="2" data-title="Gestión y Actualización de Reglas con suricata-update"
+        data-cues='[
+          "Suricata incluye la utilidad suricata-update para descubrir, habilitar y actualizar conjuntos de reglas (rulesets).",
+          "1. Listar fuentes disponibles: suricata-update list-sources (muestra et/open, oisf/trafficid, etnetera/aggressive, etc.).",
+          "2. Habilitar fuentes adicionales: suricata-update enable-source etnetera/aggressive y tgreen/hunting.",
+          "3. Compilar y validar: suricata-update descarga firmas, escribe suricata.rules (50.000+ reglas) y ejecuta suricata -T."
+        ]'>
+        <div class="eyebrow">02 · GESTIÓN DE FIRMAS Y RULESETS</div>
+        <h2>Carga y Actualización de Reglas con <span class="accent">suricata-update</span></h2>
+        <p class="lead">Descubrimiento de fuentes abiertas (<span class="mono">et/open</span>, <span class="mono">tgreen/hunting</span>), compilación y test <span class="mono">suricata -T</span>.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <div class="card box step-item" data-step="1">
+              <div class="box-num">COMANDOS DE GESTIÓN DE RULESETS</div>
+              <div class="cli-box">
+                <span class="cli-comment"># 1. Listar fuentes de reglas disponibles</span><br>
+                <span class="cli-cmd">sudo suricata-update list-sources</span><br><br>
+                <span class="cli-comment"># 2. Habilitar rulesets especializados</span><br>
+                <span class="cli-cmd">sudo suricata-update enable-source etnetera/aggressive</span><br>
+                <span class="cli-cmd">sudo suricata-update enable-source tgreen/hunting</span><br><br>
+                <span class="cli-comment"># 3. Descargar, compilar suricata.rules y validar (-T)</span><br>
+                <span class="cli-cmd">sudo suricata-update</span>
+              </div>
+            </div>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">RESULTADO DE COMPILACIÓN Y VALIDACIÓN</div>
+              <h3>Salida de <span class="mono">suricata-update</span></h3>
+              <ul>
+                <li><strong>Fuentes Open Source clave:</strong> <span class="mono">et/open</span> (Emerging Threats Open), <span class="mono">oisf/trafficid</span>, <span class="mono">etnetera/aggressive</span> y <span class="mono">tgreen/hunting</span>.</li>
+                <li><strong>Archivo maestro generado:</strong> Escribe más de <strong>50.700 reglas</strong> en <span class="mono">/var/lib/suricata/rules/suricata.rules</span>.</li>
+                <li><strong>Validación automática:</strong> Ejecuta <span class="mono">Testing with suricata -T</span> al finalizar antes de reiniciar el demonio.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 09 -->
+      <section class="slide" hidden data-section="2" data-title="Pruebas de Detección en Vivo (Parte 1: HTTP y Nmap)"
+        data-cues='[
+          "Validamos el funcionamiento de Suricata simulando ataques controlados y observando fast.log y eve.json.",
+          "Prueba 1 (Firma HTTP testmynids.org): curl http://testmynids.org/uid/index.html dispara «GPL ATTACK_RESPONSE id check returned root».",
+          "Prueba 2 (Escaneo Nmap desde Kali): nmap 192.168.1.192 -sV -sC dispara «ET SCAN Possible Nmap User-Agent Observed»."
+        ]'>
+        <div class="eyebrow">02 · VALIDACIÓN PRÁCTICA DE DETECCIONES (PARTE 1)</div>
+        <h2>Pruebas en Vivo: <span class="accent">Firma HTTP Root</span> y <span class="accent-amber">Escaneo Nmap</span></h2>
+        <p class="lead">Verificación en <span class="mono">fast.log</span> y <span class="mono">eve.json</span> mediante <span class="mono">jq 'select(.event_type=="alert")'</span>.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <div class="card box step-item" data-step="1">
+              <div class="box-num">PRUEBA 01 · TESTMYNIDS.ORG (SID 2100498)</div>
+              <div class="cli-box">
+                <span class="cli-comment"># Simular respuesta de ejecución root en HTTP</span><br>
+                <span class="cli-cmd">curl http://testmynids.org/uid/index.html</span><br>
+                <span class="cli-out">uid=0(root) gid=0(root) groups=0(root)</span><br><br>
+                <span class="cli-comment"># Alerta generada en fast.log y eve.json</span><br>
+                <span class="cli-cmd">tail -f /var/log/suricata/eve.json | jq 'select(.event_type=="alert")'</span><br>
+                <span class="cli-out">"signature": "GPL ATTACK_RESPONSE id check returned root"</span>
+              </div>
+            </div>
+            <div class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">PRUEBA 02 · ESCANEO CON NMAP (SID 2024364)</div>
+              <div class="cli-box">
+                <span class="cli-comment"># Desde Kali Linux ejecutar escaneo de versiones/scripts</span><br>
+                <span class="cli-cmd">nmap 192.168.1.192 -sV -sC</span><br><br>
+                <span class="cli-comment"># Monitorear detección en fast.log</span><br>
+                <span class="cli-cmd">tail -f /var/log/suricata/fast.log</span><br>
+                <span class="cli-out">[**] [1:2024364:4] ET SCAN Possible Nmap User-Agent Observed [**]</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10 -->
+      <section class="slide" hidden data-section="2" data-title="Pruebas de Detección (Parte 2: Kali DHCP, SYN Flood y PCAP)"
+        data-cues='[
+          "Completamos las pruebas de detección con anomalías de red, ataques DoS y análisis offline de archivos PCAP.",
+          "Prueba 3 (Detección de Kali Linux en red): Al iniciar una VM Kali, Suricata alerta «ET POLICY Possible Kali Linux hostname in DHCP Request Packet».",
+          "Prueba 4 (DoS SYN Flood con hping3): hping3 -S <IP> -p 80 --flood dispara alertas de anomalía en handshake TCP.",
+          "Análisis Offline de PCAP + Wazuh: suricata -c /etc/suricata/suricata.yaml -k none -r captura.pcap e ingesta JSON en Wazuh."
+        ]'>
+        <div class="eyebrow">02 · VALIDACIÓN PRÁCTICA (PARTE 2) E INTEGRACIÓN AL SIEM</div>
+        <h2>Kali DHCP, <span class="accent-rose">SYN Flood (hping3)</span>, <span class="accent">PCAP Offline</span> y Wazuh</h2>
+        <p class="lead">Detección de políticas, denegación de servicio, análisis forense de capturas e integración con el SIEM.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <div class="card box step-item tone-rose" data-step="1">
+              <div class="box-num" style="color:var(--rose);">PRUEBAS 03 Y 04 · DHCP KALI Y DOS SYN FLOOD</div>
+              <div class="cli-box">
+                <span class="cli-comment"># 3. Encender VM Kali en red → Firma DHCP Policy (SID 2022973)</span><br>
+                <span class="cli-out">"signature": "ET POLICY Possible Kali Linux hostname in DHCP Request Packet"</span><br><br>
+                <span class="cli-comment"># 4. Lanzar ataque SYN Flood con hping3</span><br>
+                <span class="cli-cmd">hping3 -S 172.31.0.235 -p 80 --flood</span><br>
+                <span class="cli-out">"signature": "SURICATA STREAM 3way handshake SYNACK resend with different ack"</span>
+              </div>
+            </div>
+            <div class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">ANÁLISIS OFFLINE PCAP E INTEGRACIÓN WAZUH</div>
+              <div class="cli-box">
+                <span class="cli-comment"># Procesar archivo PCAP existente (-k none ignora checksums)</span><br>
+                <span class="cli-cmd">suricata -c /etc/suricata/suricata.yaml -k none -r captura.pcap</span><br>
+                <span class="cli-cmd">cat eve.json | grep Nmap</span><br><br>
+                <span class="cli-comment"># Integración en Wazuh Agent (/var/ossec/etc/ossec.conf)</span><br>
+                <span class="cli-out">&lt;localfile&gt;&lt;log_format&gt;json&lt;/log_format&gt;&lt;location&gt;/var/log/suricata/eve.json&lt;/location&gt;&lt;/localfile&gt;</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: Cierre Metacognitivo e Hilo Conductor -->
+      <section class="slide" hidden data-section="2" data-title="Síntesis, Metacognición e Hilo Conductor Final"
+        data-cues='[
+          "Cerramos la Semana 14 y completamos todo el recorrido teórico de OCY1105 Ciberseguridad Defensiva.",
+          "1. Síntesis: NIDS vs. HIDS, matriz TP/TN/FP/FN, Suricata (suricata.yaml, suricata-update) e integración eve.json -> Wazuh.",
+          "2. Cierre Metacognitivo: Reflexionemos sobre cómo evitar la fatiga de alertas y sintonizar reglas en el SOC.",
+          "3. Hilo Conductor → Evaluación EA3 y Examen Transversal: Integración total de los 3 módulos del curso."
+        ]'>
+        <div class="eyebrow">02 · CIERRE DE MÓDULO 3 Y SÍNTESIS DEL CURSO · METACOGNICIÓN</div>
+        <h2>Síntesis, <span class="accent">Reflexión Metacognitiva</span> e Hilo Conductor</h2>
+        <p class="lead">Cierre de la Unidad 3 (Semanas 11–14) y proyección integral hacia EA3 y el Examen Transversal.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">01 · CONCLUSIONES DE HOY</div>
+              <h3>Ideas Fuerza de la Sesión</h3>
+              <ul>
+                <li><strong>Visibilidad Híbrida Total:</strong> Suricata (NIDS en red) + Wazuh (HIDS/SIEM en endpoint).</li>
+                <li><strong>Calidad de Detección:</strong> Maximizar TP/TN y sintonizar reglas para reducir FP y FN.</li>
+                <li><strong>Operación Suricata:</strong> <span class="mono">suricata.yaml</span> + <span class="mono">suricata-update</span> + salida <span class="mono">eve.json</span>.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">02 · CIERRE METACOGNITIVO</div>
+              <h3>Preguntas para Reflexionar</h3>
+              <ul>
+                <li><strong>Sintonización:</strong> ¿Por qué un Falso Negativo representa un riesgo ciego más grave que un Falso Positivo?</li>
+                <li><strong>Topología de red:</strong> ¿Qué ocurre si despliegas Suricata en un puerto normal de switch sin <em>port-mirroring</em>?</li>
+                <li><strong>Autoevaluación EA3:</strong> ¿Qué práctica del Módulo 3 (OSINT, Logs CLI, Wazuh o Suricata) necesito reforzar antes de EA3?</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">03 · HILO CONDUCTOR → EA3 Y EXAMEN</div>
+              <h3>Conexión con el Cierre del Curso</h3>
+              <p style="margin-top:8px;">Hemos completado la arquitectura defensiva de <strong>OCY1105</strong>:</p>
+              <ul>
+                <li><strong>Módulos 1 + 2 + 3:</strong> Gobernanza y Riesgos → Forense Digital (DFIR) → Monitoreo Proactivo (OSINT + Logs + Wazuh + Suricata).</li>
+                <li><strong>Próximos hitos:</strong> Evaluación EA3 (Semana 15) y Examen Transversal integrado.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Live Narrative Caption Bar -->
+    <div id="captionBar" aria-live="polite">
+      <span id="captionText">Cargando guion narrativo...</span>
+      <div class="step-dots" id="stepPips" aria-label="Progreso de pasos de la lámina"></div>
+    </div>
+
+    <!-- Outline Popover -->
+    <div id="menuScrim" hidden aria-hidden="true"></div>
+    <aside id="outline" role="dialog" aria-modal="true" aria-labelledby="outlineTitle" hidden>
+      <div class="outline-heading">
+        <h3 id="outlineTitle" style="font-size:16px;">Temario Completo · Integración Suricata NIDS al SIEM (Act 3.4.1)</h3>
+        <button id="closeMenu" type="button" class="control" style="height:30px; padding:0 10px;">×</button>
+      </div>
+      <div id="outlineSections"></div>
+    </aside>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-left">
+        <span>OCY1105 · SEMANA 14 · ACT 3.4.1</span>
+        <span><kbd>Espacio</kbd> paso</span>
+        <span><kbd>←</kbd><kbd>→</kbd> lámina</span>
+        <span><kbd>M</kbd> temario</span>
+      </div>
+
+      <div class="anim-controls">
+        <button id="resetStepBtn" class="control" type="button" title="Reiniciar animación de esta lámina (R)">↺ Reiniciar</button>
+        <button id="nextStepBtn" class="btn-step-primary" type="button" title="Avanzar siguiente paso de animación (Espacio)">
+          <span id="nextStepLabel">Siguiente paso (1/2)</span>
+          <span>▶</span>
+        </button>
+      </div>
+
+      <div class="footer-right">
+        <span id="pageCount">01 / 11</span>
+        <button id="prevButton" class="control nav-arrow" type="button" aria-label="Lámina anterior">←</button>
+        <button id="nextButton" class="control nav-arrow" type="button" aria-label="Lámina siguiente">→</button>
+      </div>
+    </footer>
+
+    <div class="progress-track" aria-hidden="true">
+      <div id="progress"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const BASE_WIDTH = 1280;
+  const BASE_HEIGHT = 720;
+
+  const viewport = document.getElementById("viewport");
+  const canvas = document.getElementById("canvas");
+  const slides = Array.from(document.querySelectorAll(".slide"));
+
+  const menuButton = document.getElementById("menuButton");
+  const outline = document.getElementById("outline");
+  const scrim = document.getElementById("menuScrim");
+  const closeMenuButton = document.getElementById("closeMenu");
+  const outlineSections = document.getElementById("outlineSections");
+
+const captionToggleButton = document.getElementById("captionToggleButton");
+  const captionBar = document.getElementById("captionBar");
+  const captionText = document.getElementById("captionText");
+  const stepPips = document.getElementById("stepPips");
+
+  const nextStepBtn = document.getElementById("nextStepBtn");
+  const nextStepLabel = document.getElementById("nextStepLabel");
+  const resetStepBtn = document.getElementById("resetStepBtn");
+
+  const sectionLabel = document.getElementById("sectionLabel");
+  const pageCount = document.getElementById("pageCount");
+  const progress = document.getElementById("progress");
+  const prevButton = document.getElementById("prevButton");
+  const nextButton = document.getElementById("nextButton");
+  const fullscreenButton = document.getElementById("fullscreenButton");
+
+  const sectionTitles = {"1":"01 · Introducción a los IDS (NIDS vs. HIDS), Métodos y Matriz TP/TN/FP/FN","2":"02 · Configuración de Suricata, Rulesets, Pruebas de Ataque e Integración SIEM"};
+
+  let currentSlide = 0;
+  let currentStep = 0;
+  let maxStepsForSlide = 0;
+  let menuOpen = false;
+  let captionsVisible = true;
+  let resizeFrame = 0;
+
+  const pad = n => String(n).padStart(2, "0");
+
+  function fitCanvas() {
+    const w = viewport.clientWidth;
+    const h = viewport.clientHeight;
+    if (!w || !h) return;
+    const scale = Math.min(w / BASE_WIDTH, h / BASE_HEIGHT);
+    canvas.style.left = `${(w - BASE_WIDTH * scale) / 2}px`;
+    canvas.style.top = `${(h - BASE_HEIGHT * scale) / 2}px`;
+    canvas.style.transform = `scale(${scale})`;
+  }
+
+  function scheduleFit() {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(fitCanvas);
+  }
+
+  function getSlideCues(slide) {
+    try { return JSON.parse(slide.dataset.cues || "[]"); } catch { return []; }
+  }
+
+  function getMaxStep(slide) {
+    const items = Array.from(slide.querySelectorAll("[data-step]"));
+    if (!items.length) return 0;
+    return Math.max(...items.map(el => Number(el.dataset.step) || 0));
+  }
+
+  function applyStepState() {
+    const slide = slides[currentSlide];
+    const items = Array.from(slide.querySelectorAll("[data-step]"));
+    const cues = getSlideCues(slide);
+
+    items.forEach(el => {
+      const stepNum = Number(el.dataset.step) || 0;
+      el.classList.toggle("is-revealed", stepNum <= currentStep);
+      el.classList.toggle("is-current", stepNum === currentStep && currentStep > 0);
+    });
+
+    const activeCue = cues[currentStep] || cues[cues.length - 1] || slide.dataset.title;
+    captionText.textContent = activeCue;
+
+    stepPips.innerHTML = "";
+    for (let s = 0; s <= maxStepsForSlide; s++) {
+      const pip = document.createElement("span");
+      pip.className = "step-pip";
+      if (s < currentStep) pip.classList.add("is-done");
+      if (s === currentStep) pip.classList.add("is-now");
+      stepPips.appendChild(pip);
+    }
+
+    if (maxStepsForSlide === 0) {
+      nextStepLabel.textContent = "Lámina completa";
+      nextStepBtn.disabled = true;
+    } else if (currentStep < maxStepsForSlide) {
+      nextStepLabel.textContent = `Siguiente paso (${currentStep + 1}/${maxStepsForSlide})`;
+      nextStepBtn.disabled = false;
+    } else {
+      nextStepLabel.textContent = "Animación completa ✓";
+      nextStepBtn.disabled = true;
+    }
+
+}
+
+function nextStep() {
+    if (currentStep < maxStepsForSlide) { currentStep++; applyStepState(); }
+    else if (currentSlide < slides.length - 1) { goToSlide(currentSlide + 1); }
+  }
+
+  function resetSteps() { currentStep = 0; applyStepState(); }
+
+  function goToSlide(index, revealAll = false) {
+    currentSlide = Math.max(0, Math.min(index, slides.length - 1));
+    slides.forEach((s, idx) => { s.hidden = idx !== currentSlide; });
+
+    const slide = slides[currentSlide];
+    maxStepsForSlide = getMaxStep(slide);
+    currentStep = revealAll ? maxStepsForSlide : 0;
+
+    const sec = slide.dataset.section;
+    sectionLabel.textContent = `TEMA ${pad(sec)} · ${pad(currentSlide + 1)}/${pad(slides.length)}`;
+    pageCount.textContent = `${pad(currentSlide + 1)} / ${pad(slides.length)}`;
+    progress.style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+
+    prevButton.disabled = currentSlide === 0;
+    nextButton.disabled = currentSlide === slides.length - 1;
+
+    document.querySelectorAll(".slide-dot").forEach(btn => {
+      if (Number(btn.dataset.index) === currentSlide) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
+    });
+
+    applyStepState();
+  }
+
+  function buildOutline() {
+    const sections = [...new Set(slides.map(s => s.dataset.section))];
+    sections.forEach(sec => {
+      const group = document.createElement("div");
+      group.className = "outline-section";
+
+      const label = document.createElement("div");
+      label.className = "outline-section-label";
+      label.textContent = `BLOQUE TEMÁTICO ${pad(sec)}`;
+
+      const title = document.createElement("div");
+      title.className = "outline-section-title";
+      title.textContent = sectionTitles[sec] || `Tema ${sec}`;
+
+      const row = document.createElement("div");
+      row.className = "outline-circles";
+
+      slides.forEach((slide, idx) => {
+        if (slide.dataset.section !== sec) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slide-dot";
+        btn.dataset.index = String(idx);
+        btn.title = `${pad(idx + 1)} · ${slide.dataset.title}`;
+        btn.textContent = pad(idx + 1);
+        btn.addEventListener("click", () => { goToSlide(idx); setMenu(false); });
+        row.appendChild(btn);
+      });
+
+      group.append(label, title, row);
+      outlineSections.appendChild(group);
+    });
+  }
+
+  function setMenu(open) {
+    menuOpen = open;
+    outline.hidden = !open;
+    scrim.hidden = !open;
+    menuButton.setAttribute("aria-expanded", String(open));
+  }
+
+  function toggleCaptions() {
+    captionsVisible = !captionsVisible;
+    captionBar.hidden = !captionsVisible;
+    captionToggleButton.classList.toggle("is-active", captionsVisible);
+    captionToggleButton.querySelector("span").textContent = captionsVisible ? "💬 Guion: ON" : "💬 Guion: OFF";
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (viewport.requestFullscreen) await viewport.requestFullscreen();
+    } catch {}
+    scheduleFit();
+  }
+
+  nextStepBtn.addEventListener("click", nextStep);
+  resetStepBtn.addEventListener("click", resetSteps);
+  prevButton.addEventListener("click", () => goToSlide(currentSlide - 1));
+  nextButton.addEventListener("click", () => goToSlide(currentSlide + 1));
+
+  menuButton.addEventListener("click", () => setMenu(!menuOpen));
+  closeMenuButton.addEventListener("click", () => setMenu(false));
+  scrim.addEventListener("click", () => setMenu(false));
+
+captionToggleButton.addEventListener("click", toggleCaptions);
+  fullscreenButton.addEventListener("click", toggleFullscreen);
+
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key === "escape") { if (menuOpen) setMenu(false); return; }
+    if (key === "m") { e.preventDefault(); setMenu(!menuOpen); return; }
+if (key === "g") { e.preventDefault(); toggleCaptions(); return; }
+    if (key === "f") { e.preventDefault(); toggleFullscreen(); return; }
+    if (key === "r") { e.preventDefault(); resetSteps(); return; }
+    if (e.code === "Space") { e.preventDefault(); nextStep(); return; }
+    if (key === "arrowright" || key === "pagedown") { e.preventDefault(); goToSlide(currentSlide + 1); }
+    else if (key === "arrowleft" || key === "pageup") { e.preventDefault(); goToSlide(currentSlide - 1); }
+    else if (key === "home") { e.preventDefault(); goToSlide(0); }
+    else if (key === "end") { e.preventDefault(); goToSlide(slides.length - 1); }
+  });
+
+  window.addEventListener("resize", scheduleFit);
+  document.addEventListener("fullscreenchange", scheduleFit);
+  if ("ResizeObserver" in window) new ResizeObserver(scheduleFit).observe(viewport);
+
+  buildOutline();
+  goToSlide(0);
+  fitCanvas();
+})();
+</script>
+</body>
+</html>

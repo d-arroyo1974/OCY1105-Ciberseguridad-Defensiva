@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="Mgs. Dennis Arroyo Marín">
+<title>OCY1105 · Desarrollo de Políticas y Procedimientos de Seguridad — Mgs. Dennis Arroyo Marín</title>
+<style>
+@font-face {
+  font-family: Inter;
+  src: local("Inter"), local("Inter Regular");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fira Code";
+  src: local("Fira Code"), local("FiraCode-Regular");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #080e16;
+  --panel: rgba(20, 34, 49, .68);
+  --panel-solid: #101e2c;
+  --border: rgba(151, 186, 215, .18);
+  --text: #ecf3fa;
+  --muted: #96aabd;
+  --cyan: #63dfec;
+  --cyan-dim: rgba(99, 223, 236, .14);
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --emerald: #10b981;
+  --purple: #a78bfa;
+  --steel: #a7bfd4;
+  --sans: Inter, "Segoe UI", Arial, sans-serif;
+  --mono: "Fira Code", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; }
+body {
+  overflow: hidden;
+  background: #03070c;
+  color: var(--text);
+  font-family: var(--sans);
+}
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+button:disabled { opacity: .32; cursor: default; }
+[hidden] { display: none !important; }
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #03070c;
+}
+#viewport:fullscreen { width: 100%; height: 100%; }
+
+#canvas {
+  position: absolute;
+  width: 1280px;
+  height: 720px;
+  transform-origin: top left;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 88% 12%, #153143 0%, transparent 48%),
+    radial-gradient(ellipse at 14% 92%, #102534 0%, transparent 45%),
+    var(--bg);
+}
+#canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .22;
+  background-image:
+    linear-gradient(rgba(157, 194, 222, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(157, 194, 222, .08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000);
+}
+#canvas::after {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border: 1px solid rgba(147, 183, 210, .07);
+  pointer-events: none;
+}
+
+.mono { font-family: var(--mono); }
+.eyebrow {
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+}
+
+.header {
+  position: absolute;
+  top: 30px;
+  left: 48px;
+  right: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--steel);
+  font: 11px var(--mono);
+  letter-spacing: 1.6px;
+}
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(99, 223, 236, .5);
+  border-radius: 9px;
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  background: rgba(99, 223, 236, .06);
+}
+.prof-pill {
+  padding: 5px 10px;
+  border: 1px solid rgba(99, 223, 236, .25);
+  border-radius: 999px;
+  background: rgba(99, 223, 236, .06);
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: .4px;
+}
+.header-actions { display: flex; gap: 10px; align-items: center; }
+.control {
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: rgba(16, 29, 42, .82);
+  color: var(--steel);
+  transition: border-color .2s, background .2s, color .2s;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 11px var(--mono);
+}
+.control:hover:not(:disabled) {
+  border-color: rgba(99, 223, 236, .55);
+  background: rgba(27, 47, 62, .95);
+  color: var(--text);
+}
+.control.is-active {
+  border-color: var(--cyan);
+  background: rgba(99, 223, 236, .14);
+  color: var(--cyan);
+}
+#menuButton {
+  min-width: 175px;
+  justify-content: space-between;
+}
+#fullscreenButton {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+#fullscreenButton svg { width: 16px; height: 16px; }
+
+main {
+  position: absolute;
+  top: 84px;
+  left: 48px;
+  right: 48px;
+  bottom: 132px;
+}
+.slide {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  animation: slideIn .32s ease both;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+h1 {
+  margin: 14px 0;
+  font-size: 50px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1.08;
+}
+h2 {
+  margin: 6px 0 8px;
+  font-size: 31px;
+  letter-spacing: -1px;
+  font-weight: 650;
+  line-height: 1.15;
+}
+h3 { font-size: 16.5px; font-weight: 600; }
+.lead {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.48;
+  max-width: 960px;
+}
+.accent { color: var(--cyan); }
+.accent-amber { color: var(--amber); }
+.accent-rose { color: var(--rose); }
+.accent-emerald { color: var(--emerald); }
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .18);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 1px solid rgba(99, 223, 236, .24);
+  border-radius: 6px;
+  color: var(--steel);
+  background: rgba(99, 223, 236, .06);
+  font: 11px var(--mono);
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px rgba(99, 223, 236, .7);
+}
+
+.step-item {
+  opacity: 0.16;
+  transform: translateY(6px) scale(0.99);
+  filter: grayscale(0.5);
+  transition: opacity .42s cubic-bezier(.16,1,.3,1), transform .42s cubic-bezier(.16,1,.3,1), filter .42s ease, border-color .35s ease, box-shadow .35s ease;
+}
+.step-item.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: none;
+}
+.step-item.is-current {
+  border-color: rgba(99, 223, 236, .65) !important;
+  box-shadow: 0 0 0 1px rgba(99, 223, 236, .25), 0 12px 32px rgba(99, 223, 236, .09);
+}
+.step-item.is-current.tone-rose {
+  border-color: rgba(244, 63, 94, .7) !important;
+  box-shadow: 0 0 0 1px rgba(244, 63, 94, .25), 0 12px 32px rgba(244, 63, 94, .12);
+}
+.step-item.is-current.tone-amber {
+  border-color: rgba(245, 158, 11, .7) !important;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, .25), 0 12px 32px rgba(245, 158, 11, .12);
+}
+.step-item.is-current.tone-emerald {
+  border-color: rgba(16, 185, 129, .7) !important;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, .25), 0 12px 32px rgba(16, 185, 129, .12);
+}
+
+@keyframes dashFlow {
+  to { stroke-dashoffset: -24; }
+}
+.flow-line {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 1.1s linear infinite;
+}
+.svg-node {
+  opacity: 0.2;
+  transition: opacity .45s ease, transform .45s ease;
+}
+.svg-node.is-revealed {
+  opacity: 1;
+}
+
+.stage-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-top: 10px;
+  min-height: 0;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+.grid-hero { display: grid; grid-template-columns: 1.45fr 1fr; gap: 34px; align-items: center; height: 100%; }
+
+.box { padding: 16px 18px; }
+.box-sm { padding: 12px 15px; }
+.box-num {
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: 1.3px;
+  margin-bottom: 6px;
+}
+.box p, .box li {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.46;
+}
+.box ul {
+  margin: 7px 0 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.box strong { color: var(--text); font-weight: 600; }
+
+.identity-card {
+  padding: 26px;
+  position: relative;
+  overflow: hidden;
+}
+.identity-card::before {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  right: -70px;
+  top: -70px;
+  background: var(--cyan);
+  opacity: .09;
+  filter: blur(45px);
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  margin: 22px auto;
+  border: 1px solid rgba(99, 223, 236, .45);
+  outline: 1px solid rgba(99, 223, 236, .14);
+  outline-offset: 10px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(99, 223, 236, .11), transparent);
+  color: var(--cyan);
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -2px;
+}
+
+.pyramid-row, .flow-step-row {
+  display: grid;
+  grid-template-columns: 205px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 13px;
+  color: var(--muted);
+}
+.pyramid-row strong, .flow-step-row strong { color: var(--text); }
+.pyramid-badge, .flow-step-badge {
+  padding: 5px 10px;
+  border-radius: 7px;
+  font: 11px var(--mono);
+  font-weight: 600;
+  text-align: center;
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font: 12px var(--mono);
+  text-align: center;
+}
+.matrix-table th {
+  padding: 7px 8px;
+  background: rgba(16, 30, 44, .9);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--steel);
+  font-weight: 600;
+}
+.matrix-table td {
+  padding: 8px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.r-low { background: rgba(16, 185, 129, .18); color: #6ee7b7; }
+.r-med { background: rgba(99, 223, 236, .18); color: #63dfec; }
+.r-high { background: rgba(245, 158, 11, .24); color: #fcd34d; }
+.r-crit { background: rgba(244, 63, 94, .28); color: #fda4af; }
+
+.formula-box {
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(99, 223, 236, .35);
+  background: rgba(99, 223, 236, .08);
+  font: 15px var(--mono);
+  color: var(--cyan);
+  text-align: center;
+  font-weight: 600;
+}
+
+#captionBar {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 72px;
+  height: 50px;
+  padding: 0 18px;
+  border: 1px solid rgba(99, 223, 236, .24);
+  border-radius: 12px;
+  background: rgba(11, 22, 34, .92);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 18;
+}
+#captionText {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text);
+  flex: 1;
+}
+.step-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.step-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(151, 186, 215, .25);
+  transition: background .25s, transform .25s;
+}
+.step-pip.is-done { background: rgba(99, 223, 236, .55); }
+.step-pip.is-now { background: var(--cyan); transform: scale(1.35); box-shadow: 0 0 8px var(--cyan); }
+
+#menuScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: rgba(2, 7, 12, .52);
+}
+#outline {
+  position: absolute;
+  top: 76px;
+  right: 48px;
+  width: 560px;
+  max-height: 560px;
+  overflow-y: auto;
+  z-index: 30;
+  padding: 22px;
+  border: 1px solid rgba(157, 194, 222, .26);
+  border-radius: 18px;
+  background: rgba(10, 20, 31, .96);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .6);
+}
+.outline-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.outline-section + .outline-section { margin-top: 16px; }
+.outline-section-label {
+  color: var(--cyan);
+  font: 10px var(--mono);
+  letter-spacing: 1.8px;
+  margin-bottom: 4px;
+}
+.outline-section-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.outline-circles { display: flex; flex-wrap: wrap; gap: 8px; }
+.slide-dot {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(151, 186, 215, .32);
+  border-radius: 8px;
+  color: var(--muted);
+  background: rgba(151, 186, 215, .03);
+  font: 11px var(--mono);
+}
+.slide-dot:hover { border-color: var(--cyan); color: var(--cyan); }
+.slide-dot[aria-current="step"] {
+  border-color: var(--cyan);
+  background: rgba(99, 223, 236, .18);
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.footer {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font: 10px var(--mono);
+  letter-spacing: .8px;
+}
+.anim-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-step-primary {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--cyan);
+  border-radius: 9px;
+  background: rgba(99, 223, 236, .16);
+  color: var(--cyan);
+  font: 11px var(--mono);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background .2s, transform .1s;
+}
+.btn-step-primary:hover:not(:disabled) {
+  background: rgba(99, 223, 236, .28);
+}
+.footer-right { display: flex; align-items: center; gap: 10px; }
+#pageCount { color: var(--steel); font: 12px var(--mono); min-width: 56px; text-align: center; }
+.nav-arrow { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 16px; }
+kbd {
+  display: inline-block;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--steel);
+  font: 10px var(--mono);
+}
+
+.progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(151, 186, 215, .09);
+}
+#progress {
+  height: 100%;
+  background: var(--cyan);
+  box-shadow: 0 0 14px rgba(99, 223, 236, .5);
+  transition: width .3s ease;
+}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="canvas">
+
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">DA</span>
+        <span>OCY1105 · SEMANA 04 · ACT 1.4.1</span>
+        <span class="prof-pill">👨‍🏫 Prof. Mgs. Dennis Arroyo Marín</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="captionToggleButton" class="control is-active" type="button" title="Mostrar/Ocultar guion en pantalla (G)">
+          <span>💬 Guion: ON</span>
+        </button>
+        <button id="menuButton" class="control" type="button" aria-haspopup="dialog" aria-controls="outline" aria-expanded="false" title="Temario de la clase (M)">
+          <span id="sectionLabel">TEMA 01 · 01/14</span>
+          <span aria-hidden="true">⌄</span>
+        </button>
+        <button id="fullscreenButton" class="control" type="button" aria-label="Pantalla completa" title="Pantalla completa (F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Slides Container -->
+    <main aria-label="Presentación Desarrollo de Políticas y Procedimientos de Seguridad">
+
+      <!-- SLIDE 01 -->
+      <section class="slide" data-section="1" data-title="Portada y Puente Semana Anterior"
+        data-cues='[
+          "Bienvenidos a la Semana 4 de OCY1105: Desarrollo de Políticas y Procedimientos de Seguridad.",
+          "Hoy cerramos el primer bloque del curso convirtiendo los riesgos priorizados en políticas formales y playbooks."
+        ]'>
+        <div class="grid-hero">
+          <div>
+            <div class="eyebrow">OCY1105 · SEMANA 04 · ACT 1.4.1</div>
+            <h1>Desarrollo de Políticas y<br><span class="accent">Procedimientos de Seguridad.</span></h1>
+            <p class="lead">Directrices formales, alineación con el negocio, cumplimiento normativo (ISO 27001, NIST, CIS) y creación de Playbooks operativos.</p>
+            <div class="step-item" data-step="1" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:22px;">
+              <span class="tag"><span class="dot"></span>01 · Políticas vs. Procedimientos</span>
+              <span class="tag">02 · Principios y Marcos (ISO/NIST/CIS)</span>
+              <span class="tag">03 · Estructura Formal de Política</span>
+              <span class="tag">04 · Creación de Playbooks Aplicados</span>
+            </div>
+          </div>
+          <div class="card identity-card step-item" data-step="1">
+            <div style="display:flex; justify-content:space-between; font:11px var(--mono); color:var(--muted);">
+              <span>DUOC UC · CIBERSEGURIDAD DEFENSIVA</span>
+              <span class="accent">GOVERNANCE</span>
+            </div>
+            <div class="monogram">DA</div>
+            <div style="border-top:1px solid var(--border); padding-top:14px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong style="font-size:15px;">Mgs. Dennis Arroyo Marín</strong><br>
+                <span style="font:11px var(--mono); color:var(--muted);">DOCENTE · SENIOR SECURITY ARCHITECT</span>
+              </div>
+              <span class="dot"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 02 -->
+      <section class="slide" hidden data-section="1" data-title="Políticas vs. Procedimientos"
+        data-cues='[
+          "Las políticas y los procedimientos son pilares complementarios de la estrategia defensiva.",
+          "Políticas de Seguridad: Documentos formales con principios, reglas y directrices (el QUÉ se debe cumplir).",
+          "Procedimientos de Seguridad: Instrucciones detalladas y prácticas paso a paso (el CÓMO implementarlas)."
+        ]'>
+        <div class="eyebrow">01 · INTRODUCCIÓN A LAS POLÍTICAS Y PROCEDIMIENTOS</div>
+        <h2>Diferencia Esencial: <span class="accent">Políticas</span> vs <span class="accent-emerald">Procedimientos</span></h2>
+        <p class="lead">Del marco normativo institucional a las instrucciones prácticas de ejecución diaria.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">EL «QUÉ» · MARCO DE DECISIÓN</div>
+              <h3>Políticas de Seguridad</h3>
+              <p style="margin-top:6px;">Documentos formales que describen principios, reglas y directrices que rigen la conducta y el uso de activos.</p>
+              <ul>
+                <li><strong>Propósito:</strong> Proporcionar un marco estructurado y asegurar que cada colaborador conozca sus obligaciones.</li>
+                <li><strong>Componentes clave:</strong> Propósito, alcance, responsabilidades, directrices y cumplimiento.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">EL «CÓMO» · INSTRUCCIÓN PRÁCTICA</div>
+              <h3>Procedimientos de Seguridad</h3>
+              <p style="margin-top:6px;">Instrucciones detalladas y específicas que describen cómo implementar y adherirse a las políticas.</p>
+              <ul>
+                <li><strong>Propósito:</strong> Proveer pasos prácticos y reproducibles para ejecutar controles de seguridad.</li>
+                <li><strong>Componentes clave:</strong> Objetivo, alcance, pasos detallados, herramientas/recursos y revisión periódica.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 03 -->
+      <section class="slide" hidden data-section="1" data-title="Importancia Estratégica y Operativa"
+        data-cues='[
+          "¿Por qué toda organización madura invierte en formalizar sus políticas y procedimientos?",
+          "1. Marco Coherente y 2. Cumplimiento Normativo (ISO 27001, NIST, CIS, leyes locales).",
+          "3. Reducción del Riesgo y 4. Mejora de la Postura y Cultura de Seguridad."
+        ]'>
+        <div class="eyebrow">01 · INTRODUCCIÓN A LAS POLÍTICAS Y PROCEDIMIENTOS</div>
+        <h2>4 Razones de su <span class="accent">Importancia Organizacional</span></h2>
+        <p class="lead">Coherencia técnica, respaldo legal, mitigación de riesgos y cultura preventiva.</p>
+        <div class="stage-body">
+          <div class="grid-4">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">01 · COHERENCIA</div>
+              <h3>Marco de Seguridad</h3>
+              <p style="margin-top:8px;">Provee una base estructurada para desplegar controles y comunicar expectativas en todos los niveles.</p>
+            </article>
+            <article class="card box step-item tone-amber" data-step="1">
+              <div class="box-num" style="color:var(--amber);">02 · LEGALIDAD</div>
+              <h3>Cumplimiento Normativo</h3>
+              <p style="margin-top:8px;">Alinea las prácticas con ISO 27001, NIST, CIS y leyes vigentes, evitando sanciones y multas.</p>
+            </article>
+            <article class="card box step-item tone-rose" data-step="2">
+              <div class="box-num" style="color:var(--rose);">03 · PREVENCIÓN</div>
+              <h3>Reducción del Riesgo</h3>
+              <p style="margin-top:8px;">Mitiga amenazas en el uso de tecnología mediante controles claros y evaluación continua.</p>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">04 · RESILIENCIA</div>
+              <h3>Postura y Cultura</h3>
+              <p style="margin-top:8px;">Promueve una cultura de seguridad y eleva la capacidad de detección, respuesta y recuperación.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 04 -->
+      <section class="slide" hidden data-section="1" data-title="Beneficios en la Operación Diaria"
+        data-cues='[
+          "En el día a día, contar con documentación clara transforma la forma en que operan los equipos.",
+          "1. Provisión de una Guía Clara: Facilita la inducción, capacitación y concientización del personal.",
+          "2. Eficiencia Operativa: Estandariza prácticas, reduce incertidumbre e integra seguridad en procesos.",
+          "3. Cultura de Seguridad: Cada colaborador comprende su rol activo en la protección de los activos."
+        ]'>
+        <div class="eyebrow">01 · INTRODUCCIÓN A LAS POLÍTICAS Y PROCEDIMIENTOS</div>
+        <h2>Beneficios Tangibles en la <span class="accent">Operación Diaria</span></h2>
+        <p class="lead">Estandarización de procesos, capacitación efectiva y responsabilidad compartida.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">BENEFICIO 01 · CLARIDAD</div>
+              <h3>Guía Clara y Consistente</h3>
+              <ul>
+                <li>Define exactamente cómo proteger activos y cómo actuar ante incidentes.</li>
+                <li>Facilita la capacitación y concientización continua de empleados.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">BENEFICIO 02 · ESTANDARIZACIÓN</div>
+              <h3>Mejora de la Eficiencia Operativa</h3>
+              <ul>
+                <li>Reduce la incertidumbre y los errores de configuración.</li>
+                <li>Integra controles de seguridad de forma fluida en los procesos diarios de negocio.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">BENEFICIO 03 · COMPROMISO</div>
+              <h3>Fomento de Cultura de Seguridad</h3>
+              <ul>
+                <li>Cada colaborador comprende la importancia de la seguridad de la información.</li>
+                <li>Promueve el reporte temprano y el respeto por las normas internas.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 05 -->
+      <section class="slide" hidden data-section="2" data-title="Principio 1: Alineación con el Negocio"
+        data-cues='[
+          "Iniciamos el segundo bloque temático: Principios Fundamentales para Desarrollar Políticas Efectivas.",
+          "Principio 1 (Alineación con el Negocio): La seguridad debe habilitar las operaciones, nunca bloquearlas.",
+          "Estrategias: Involucrar a líderes de negocio y ejecutar Análisis de Impacto al Negocio (BIA)."
+        ]'>
+        <div class="eyebrow">02 · PRINCIPIOS PARA EL DESARROLLO DE POLÍTICAS</div>
+        <h2>Principio 1: <span class="accent">Alineación con los Objetivos de Negocio</span></h2>
+        <p class="lead">Las medidas de seguridad deben habilitar y proteger la estrategia comercial, no obstaculizarla.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">IMPORTANCIA ESTRATÉGICA</div>
+              <h3>Seguridad como Habilitador</h3>
+              <p style="margin-top:8px;">Asegura que las directrices apoyen la operación diaria y los planes de crecimiento de la organización.</p>
+              <ul>
+                <li><strong>Ejemplo práctico:</strong> Ante una expansión internacional, incorporar directrices de transferencia transfronteriza de datos y cumplimiento regulatorio local.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">CÓMO LOGRARLO</div>
+              <h3>Estrategias de Alineación</h3>
+              <ul>
+                <li><strong>Participación de líderes de negocio:</strong> Incluir a gerentes de área en el diseño para reflejar prioridades reales.</li>
+                <li><strong>Evaluación de Impacto de Negocio (BIA):</strong> Analizar cómo cada control afecta la continuidad y productividad operativa antes de promulgarlo.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 06 -->
+      <section class="slide" hidden data-section="2" data-title="Principio 2: ISO 27001, NIST y CIS v8"
+        data-cues='[
+          "Principio 2 (Cumplimiento Normativo): Basar nuestras políticas en estándares internacionales probados.",
+          "ISO/IEC 27001: Norma internacional para implementar y certificar un Sistema de Gestión de Seguridad (SGSI).",
+          "NIST CSF y SP 800-53: Funciones de gestión de riesgos y catálogo detallado de controles técnicos/operacionales.",
+          "CIS Controls v8: 18 controles críticos priorizados en 3 Grupos de Implementación (IG1, IG2 e IG3)."
+        ]'>
+        <div class="eyebrow">02 · PRINCIPIOS PARA EL DESARROLLO DE POLÍTICAS</div>
+        <h2>Principio 2: <span class="accent">Cumplimiento Normativo</span> (ISO 27001, NIST, CIS v8)</h2>
+        <p class="lead">Estándares internacionales que estructuran la gobernanza y la selección de controles técnicos.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">ESTÁNDAR SGSI</div>
+              <h3>ISO/IEC 27001</h3>
+              <p style="margin-top:6px;">Marco internacional para gestionar la seguridad de la información mediante mejora continua.</p>
+              <ul>
+                <li><strong>Pilares clave:</strong> Contexto, liderazgo, planificación de riesgos, soporte, operación, auditoría interna y revisión por la dirección.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">MARCO Y CATÁLOGO DE CONTROLES</div>
+              <h3>NIST CSF &amp; SP 800-53</h3>
+              <p style="margin-top:6px;">Directrices detalladas de seguridad y privacidad para sistemas de información.</p>
+              <ul>
+                <li><strong>Familias SP 800-53:</strong> Control de acceso (AC), auditoría (AU), identificación/MFA (IA), respuesta a incidentes (IR) y comunicaciones (SC).</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">MEJORES PRÁCTICAS PRIORIZADAS</div>
+              <h3>CIS Controls v8</h3>
+              <p style="margin-top:6px;">18 controles críticos organizados en <strong>153 salvaguardas</strong> según madurez organizacional.</p>
+              <ul>
+                <li><strong>Grupos (IGs):</strong> <strong>IG1</strong> (Higiene cibernética esencial), <strong>IG2</strong> (Complejidad operacional) e <strong>IG3</strong> (Alta criticidad).</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 07 -->
+      <section class="slide" hidden data-section="2" data-title="Participación, Claridad, Revisión y Difusión"
+        data-cues='[
+          "Completamos los principios de diseño con cuatro reglas esenciales de redacción y gobernanza.",
+          "Participación y Claridad: Involucrar a las áreas y redactar en lenguaje directo, sin jerga innecesaria.",
+          "Revisión Continua y Comunicación/Capacitación: Calendario de actualización y difusión multicanal."
+        ]'>
+        <div class="eyebrow">02 · PRINCIPIOS PARA EL DESARROLLO DE POLÍTICAS</div>
+        <h2>Principios 3 al 6: <span class="accent">Diseño, Vigencia y Adopción</span></h2>
+        <p class="lead">Cómo asegurar que las políticas sean comprendidas, aceptadas y aplicadas en toda la empresa.</p>
+        <div class="stage-body">
+          <div class="grid-4">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">PRINCIPIO 03</div>
+              <h3>Participación de Interesados</h3>
+              <ul>
+                <li>Crear comités con empleados, gerentes y seguridad.</li>
+                <li>Talleres de retroalimentación para asegurar viabilidad práctica.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="1">
+              <div class="box-num" style="color:var(--amber);">PRINCIPIO 04</div>
+              <h3>Claridad y Simplicidad</h3>
+              <ul>
+                <li>Redacción concisa, directa y sin jerga técnica excesiva.</li>
+                <li>Incluir ejemplos prácticos de aplicación cotidiana.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-rose" data-step="2">
+              <div class="box-num" style="color:var(--rose);">PRINCIPIO 05</div>
+              <h3>Revisión Continua</h3>
+              <ul>
+                <li>Calendario de revisión periódica (anual / semestral).</li>
+                <li>Ajustes dinámicos tras incidentes o nuevas tecnologías.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">PRINCIPIO 06</div>
+              <h3>Comunicación y Capacitación</h3>
+              <ul>
+                <li>Difusión por correo, intranet y reuniones.</li>
+                <li>Inducción obligatoria a nuevos ingresos y refuerzos periódicos.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 08 -->
+      <section class="slide" hidden data-section="2" data-title="Estructura Formal de una Política"
+        data-cues='[
+          "¿Qué secciones obligatorias debe contener una política de seguridad formal?",
+          "1. Propósito (Objetivo) y 2. Alcance (a quiénes y a qué sistemas aplica).",
+          "3. Política (reglas específicas) y 4. Cumplimiento (auditoría, excepciones y sanciones)."
+        ]'>
+        <div class="eyebrow">02 · ANATOMÍA DE UN DOCUMENTO NORMATIVO</div>
+        <h2>Estructura Formal de una <span class="accent">Política de Seguridad</span></h2>
+        <p class="lead">Modelo estándar (referencia SANS Institute) ilustrado con una Política de Protección de Contraseñas.</p>
+        <div class="stage-body">
+          <div class="grid-4">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">SECCIÓN 01</div>
+              <h3>Propósito (Objetivo)</h3>
+              <p style="margin-top:8px;">Define la intención y necesidad del documento.</p>
+              <ul>
+                <li><strong>Ejemplo:</strong> Establecer un estándar seguro para la creación, uso y protección de contraseñas institucionales.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="1">
+              <div class="box-num" style="color:var(--amber);">SECCIÓN 02</div>
+              <h3>Alcance</h3>
+              <p style="margin-top:8px;">Delimita personas, terceros y sistemas cubiertos.</p>
+              <ul>
+                <li><strong>Ejemplo:</strong> Aplica a todo el personal, contratistas y proveedores con cuentas o acceso a la red y datos corporativos.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">SECCIÓN 03</div>
+              <h3>Política (Directrices)</h3>
+              <p style="margin-top:8px;">Reglas concretas, obligatorias y auditables.</p>
+              <ul>
+                <li><strong>Ejemplo:</strong> Contraseñas únicas por cuenta, uso de gestores aprobados, prohibición de compartir claves y exigencia de <strong>MFA</strong>.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-rose" data-step="3">
+              <div class="box-num" style="color:var(--rose);">SECCIÓN 04</div>
+              <h3>Cumplimiento</h3>
+              <p style="margin-top:8px;">Mecanismos de verificación, excepciones y medidas disciplinarias.</p>
+              <ul>
+                <li><strong>Ejemplo:</strong> Auditorías periódicas por el equipo de Infosec, gestión formal de excepciones y sanciones ante infracciones.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 09 -->
+      <section class="slide" hidden data-section="3" data-title="Los 7 Componentes de un Playbook"
+        data-cues='[
+          "Iniciamos el tercer bloque temático: Creación de Playbooks de Seguridad.",
+          "Un playbook estandariza la respuesta ante incidentes para actuar con rapidez, coherencia y mínimo impacto.",
+          "Se estructura en 7 componentes secuenciales: desde Identificación y Acciones Inmediatas hasta Lecciones Aprendidas."
+        ]'>
+        <div class="eyebrow">03 · CREACIÓN DE PLAYBOOKS DE SEGURIDAD</div>
+        <h2>Anatomía de un Playbook: <span class="accent">7 Componentes Secuenciales</span></h2>
+        <p class="lead">Estructura estandarizada para garantizar una respuesta rápida, coordinada y auditable.</p>
+        <div class="stage-body">
+          <div class="card" style="padding:16px; margin-bottom:14px;">
+            <svg viewBox="0 0 1120 140" width="100%" height="125" aria-label="7 componentes secuenciales de un Playbook">
+              <g class="svg-node" data-step="1">
+                <rect x="8" y="16" width="145" height="106" rx="12" fill="#101e2c" stroke="#63dfec" stroke-width="1.8"/>
+                <text x="80" y="42" text-anchor="middle" fill="#63dfec" font-family="Fira Code, monospace" font-size="11" font-weight="700">01</text>
+                <text x="80" y="64" text-anchor="middle" fill="#ecf3fa" font-size="12" font-weight="700">Identificación</text>
+                <text x="80" y="84" text-anchor="middle" fill="#96aabd" font-size="10.5">Trigger y criterios</text>
+                <text x="80" y="99" text-anchor="middle" fill="#96aabd" font-size="10.5">de detección</text>
+
+                <rect x="168" y="16" width="145" height="106" rx="12" fill="#101e2c" stroke="#f59e0b" stroke-width="1.8"/>
+                <text x="240" y="42" text-anchor="middle" fill="#fcd34d" font-family="Fira Code, monospace" font-size="11" font-weight="700">02</text>
+                <text x="240" y="64" text-anchor="middle" fill="#ecf3fa" font-size="12" font-weight="700">Acciones Inmed.</text>
+                <text x="240" y="84" text-anchor="middle" fill="#96aabd" font-size="10.5">Notificar, aislar</text>
+                <text x="240" y="99" text-anchor="middle" fill="#96aabd" font-size="10.5">y preservar</text>
+              </g>
+
+              <g class="svg-node" data-step="2">
+                <rect x="328" y="16" width="145" height="106" rx="12" fill="#101e2c" stroke="#a78bfa" stroke-width="1.8"/>
+                <text x="400" y="42" text-anchor="middle" fill="#c4b5fd" font-family="Fira Code, monospace" font-size="11" font-weight="700">03</text>
+                <text x="400" y="64" text-anchor="middle" fill="#ecf3fa" font-size="12" font-weight="700">Investigación</text>
+                <text x="400" y="84" text-anchor="middle" fill="#96aabd" font-size="10.5">Logs SIEM, vector</text>
+                <text x="400" y="99" text-anchor="middle" fill="#96aabd" font-size="10.5">y alcance</text>
+
+                <rect x="488" y="16" width="145" height="106" rx="12" fill="#101e2c" stroke="#f43f5e" stroke-width="1.8"/>
+                <text x="560" y="42" text-anchor="middle" fill="#fda4af" font-family="Fira Code, monospace" font-size="11" font-weight="700">04</text>
+                <text x="560" y="64" text-anchor="middle" fill="#ecf3fa" font-size="12" font-weight="700">Contención y Errad.</text>
+                <text x="560" y="84" text-anchor="middle" fill="#96aabd" font-size="10.5">Bloquear, eliminar</text>
+                <text x="560" y="99" text-anchor="middle" fill="#96aabd" font-size="10.5">y parchar</text>
+
+                <rect x="648" y="16" width="145" height="106" rx="12" fill="#101e2c" stroke="#10b981" stroke-width="1.8"/>
+                <text x="720" y="42" text-anchor="middle" fill="#6ee7b7" font-family="Fira Code, monospace" font-size="11" font-weight="700">05</text>
+                <text x="720" y="64" text-anchor="middle" fill="#ecf3fa" font-size="12" font-weight="700">Recuperación</text>
+                <text x="720" y="84" text-anchor="middle" fill="#96aabd" font-size="10.5">Backups seguros</text>
+                <text x="720" y="99" text-anchor="middle" fill="#96aabd" font-size="10.5">y validación</text>
+              </g>
+
+              <g class="svg-node" data-step="3">
+                <rect x="808" y="16" width="145" height="106" rx="12" fill="#101e2c" stroke="#63dfec" stroke-width="1.8"/>
+                <text x="880" y="42" text-anchor="middle" fill="#63dfec" font-family="Fira Code, monospace" font-size="11" font-weight="700">06</text>
+                <text x="880" y="64" text-anchor="middle" fill="#ecf3fa" font-size="12" font-weight="700">Comunicación</text>
+                <text x="880" y="84" text-anchor="middle" fill="#96aabd" font-size="10.5">Dirección, usuarios</text>
+                <text x="880" y="99" text-anchor="middle" fill="#96aabd" font-size="10.5">y reguladores</text>
+
+                <rect x="968" y="16" width="144" height="106" rx="12" fill="#101e2c" stroke="#10b981" stroke-width="1.8"/>
+                <text x="1040" y="42" text-anchor="middle" fill="#6ee7b7" font-family="Fira Code, monospace" font-size="11" font-weight="700">07</text>
+                <text x="1040" y="64" text-anchor="middle" fill="#ecf3fa" font-size="12" font-weight="700">Lecciones Aprend.</text>
+                <text x="1040" y="84" text-anchor="middle" fill="#96aabd" font-size="10.5">Post-incidente y</text>
+                <text x="1040" y="99" text-anchor="middle" fill="#96aabd" font-size="10.5">actualización</text>
+              </g>
+            </svg>
+          </div>
+          <div class="grid-3">
+            <div class="card box-sm step-item" data-step="1">
+              <div class="box-num">FASE INICIAL (1–2)</div>
+              <p>Define criterios claros de activación (<em>triggers</em>), aislamiento inmediato y preservación de evidencia.</p>
+            </div>
+            <div class="card box-sm step-item tone-rose" data-step="2">
+              <div class="box-num" style="color:var(--rose);">FASE TÉCNICA (3–5)</div>
+              <p>Analiza causa raíz en SIEM, contiene/erradica la amenaza y restaura operaciones limpias con monitoreo reforzado.</p>
+            </div>
+            <div class="card box-sm step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">FASE DE CIERRE (6–7)</div>
+              <p>Coordina notificaciones internas/externas y retroalimenta políticas y playbooks con lecciones aprendidas.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10 -->
+      <section class="slide" hidden data-section="3" data-title="Playbook 1: Phishing"
+        data-cues='[
+          "Veamos cómo se aplica la estructura de 7 componentes en cuatro escenarios críticos reales.",
+          "Primer Playbook (Phishing): Activado ante intentos de robo de credenciales mediante correos fraudulentos.",
+          "Foco operativo: Aislar equipos afectados, analizar enlaces maliciosos, bloquear IPs/dominios y purgar bandejas."
+        ]'>
+        <div class="eyebrow">03 · EJEMPLOS PRÁCTICOS DE PLAYBOOKS (1 / 4)</div>
+        <h2>Playbook Aplicado: <span class="accent-amber">Incidente de Phishing</span></h2>
+        <p class="lead">Respuesta estructurada frente a campañas de suplantación y robo de credenciales por correo.</p>
+        <div class="stage-body" style="gap:7px;">
+          <div class="flow-step-row step-item tone-amber" data-step="1">
+            <div class="flow-step-badge" style="background:rgba(245,158,11,.15); color:#fcd34d; border:1px solid rgba(245,158,11,.4);">1–2 · DETECCIÓN Y ACCIÓN</div>
+            <div><strong>Identificación y Acciones Inmediatas:</strong> Detectar intento de robo de datos vía correo; notificar al SOC, aislar equipos afectados y asegurar evidencia (.eml).</div>
+          </div>
+          <div class="flow-step-row step-item" data-step="2">
+            <div class="flow-step-badge" style="background:rgba(99,223,236,.15); color:var(--cyan); border:1px solid rgba(99,223,236,.4);">3–4 · ANÁLISIS Y CONTENCIÓN</div>
+            <div><strong>Investigación, Contención y Erradicación:</strong> Analizar encabezados y URLs maliciosas, revisar logs de acceso, bloquear IPs/dominios y purgar correos de buzones.</div>
+          </div>
+          <div class="flow-step-row step-item tone-emerald" data-step="3">
+            <div class="flow-step-badge" style="background:rgba(16,185,129,.15); color:#6ee7b7; border:1px solid rgba(16,185,129,.4);">5–7 · RECUPERACIÓN Y CIERRE</div>
+            <div><strong>Recuperación, Comunicación y Lecciones:</strong> Resetear credenciales/restaurar equipos, alertar a empleados/dirección y reforzar capacitación anti-phishing.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11 -->
+      <section class="slide" hidden data-section="3" data-title="Playbook 2: Ransomware"
+        data-cues='[
+          "Segundo Playbook (Ransomware): Respuesta crítica ante cifrado malicioso de archivos y demanda de rescate.",
+          "Acción inmediata clave: Desconectar de la red los sistemas afectados para frenar el cifrado lateral.",
+          "Recuperación segura: Eliminar el malware, parchar el vector de entrada y restaurar desde backups aislados."
+        ]'>
+        <div class="eyebrow">03 · EJEMPLOS PRÁCTICOS DE PLAYBOOKS (2 / 4)</div>
+        <h2>Playbook Aplicado: <span class="accent-rose">Ataque de Ransomware</span></h2>
+        <p class="lead">Contención rápida de propagación lateral, preservación forense y restauración desde respaldos seguros.</p>
+        <div class="stage-body" style="gap:7px;">
+          <div class="flow-step-row step-item tone-rose" data-step="1">
+            <div class="flow-step-badge" style="background:rgba(244,63,94,.15); color:#fda4af; border:1px solid rgba(244,63,94,.4);">1–2 · AISLAMIENTO CRÍTICO</div>
+            <div><strong>Identificación y Acciones Inmediatas:</strong> Detectar cifrado de archivos/nota de rescate; desconectar de la red los hosts afectados, notificar al SOC y preservar evidencia.</div>
+          </div>
+          <div class="flow-step-row step-item tone-amber" data-step="2">
+            <div class="flow-step-badge" style="background:rgba(245,158,11,.15); color:#fcd34d; border:1px solid rgba(245,158,11,.4);">3–4 · RASTREO Y LIMPIEZA</div>
+            <div><strong>Investigación, Contención y Erradicación:</strong> Determinar vector de entrada y variante en registros SIEM, aislar/eliminar archivos maliciosos y parchar vulnerabilidades.</div>
+          </div>
+          <div class="flow-step-row step-item tone-emerald" data-step="3">
+            <div class="flow-step-badge" style="background:rgba(16,185,129,.15); color:#6ee7b7; border:1px solid rgba(16,185,129,.4);">5–7 · BACKUPS Y MEJORA</div>
+            <div><strong>Recuperación, Comunicación y Lecciones:</strong> Restaurar desde backups offline verificados, notificar a dirección/autoridades y mejorar políticas de respaldo.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12 -->
+      <section class="slide" hidden data-section="3" data-title="Playbook 3: Violación de Datos"
+        data-cues='[
+          "Tercer Playbook (Violación de Datos): Activado ante confirmación de acceso o exfiltración no autorizada.",
+          "Contención prioritaria: Asegurar el perímetro, revocar accesos comprometidos y eliminar cuentas maliciosas.",
+          "Cumplimiento legal: Notificar oportunamente a usuarios afectados, dirección y autoridades reguladoras."
+        ]'>
+        <div class="eyebrow">03 · EJEMPLOS PRÁCTICOS DE PLAYBOOKS (3 / 4)</div>
+        <h2>Playbook Aplicado: <span class="accent">Violación de Datos (Data Breach)</span></h2>
+        <p class="lead">Revocación de accesos comprometidos, evaluación de alcance y notificación regulatoria.</p>
+        <div class="stage-body" style="gap:7px;">
+          <div class="flow-step-row step-item" data-step="1">
+            <div class="flow-step-badge" style="background:rgba(99,223,236,.15); color:var(--cyan); border:1px solid rgba(99,223,236,.4);">1–2 · PERÍMETRO Y EVIDENCIA</div>
+            <div><strong>Identificación y Acciones Inmediatas:</strong> Confirmar acceso no autorizado a datos sensibles; notificar al equipo de seguridad, asegurar perímetro y recolectar evidencia.</div>
+          </div>
+          <div class="flow-step-row step-item tone-rose" data-step="2">
+            <div class="flow-step-badge" style="background:rgba(244,63,94,.15); color:#fda4af; border:1px solid rgba(244,63,94,.4);">3–4 · ALCANCE Y REVOCACIÓN</div>
+            <div><strong>Investigación, Contención y Erradicación:</strong> Determinar origen y registros accedidos; revocar sesiones/credenciales comprometidas, eliminar cuentas maliciosas y parchar.</div>
+          </div>
+          <div class="flow-step-row step-item tone-emerald" data-step="3">
+            <div class="flow-step-badge" style="background:rgba(16,185,129,.15); color:#6ee7b7; border:1px solid rgba(16,185,129,.4);">5–7 · NOTIFICACIÓN LEGAL</div>
+            <div><strong>Recuperación, Comunicación y Lecciones:</strong> Implementar controles adicionales, notificar a dirección, afectados y autoridades reguladoras, y revisar políticas de acceso.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13 -->
+      <section class="slide" hidden data-section="3" data-title="Playbook 4: Ataque DDoS"
+        data-cues='[
+          "Cuarto Playbook (Ataque DDoS): Activado ante saturación de ancho de banda o recursos de red.",
+          "Acción coordinada: Activar mitigación DDoS, filtrar en firewalls y coordinar bloqueo upstream con el ISP.",
+          "Recuperación y vigilancia: Validar estabilidad de enlaces y mantener monitoreo post-ataque."
+        ]'>
+        <div class="eyebrow">03 · EJEMPLOS PRÁCTICOS DE PLAYBOOKS (4 / 4)</div>
+        <h2>Playbook Aplicado: <span class="accent-amber">Ataque DDoS</span></h2>
+        <p class="lead">Mitigación perimetral, filtrado de tráfico anómalo y coordinación directa con el ISP.</p>
+        <div class="stage-body" style="gap:7px;">
+          <div class="flow-step-row step-item tone-amber" data-step="1">
+            <div class="flow-step-badge" style="background:rgba(245,158,11,.15); color:#fcd34d; border:1px solid rgba(245,158,11,.4);">1–2 · MITIGACIÓN INMEDIATA</div>
+            <div><strong>Identificación y Acciones Inmediatas:</strong> Detectar saturación de red/servicios; activar mitigación DDoS, notificar al SOC y monitorear flujo de tráfico en vivo.</div>
+          </div>
+          <div class="flow-step-row step-item tone-rose" data-step="2">
+            <div class="flow-step-badge" style="background:rgba(244,63,94,.15); color:#fda4af; border:1px solid rgba(244,63,94,.4);">3–4 · FILTRADO Y ISP</div>
+            <div><strong>Investigación, Contención y Erradicación:</strong> Identificar fuentes y patrones en logs de red; aplicar reglas en firewalls y coordinar bloqueo con el <strong>ISP</strong>.</div>
+          </div>
+          <div class="flow-step-row step-item tone-emerald" data-step="3">
+            <div class="flow-step-badge" style="background:rgba(16,185,129,.15); color:#6ee7b7; border:1px solid rgba(16,185,129,.4);">5–7 · ESTABILIDAD Y MEJORA</div>
+            <div><strong>Recuperación, Comunicación y Lecciones:</strong> Validar estabilidad del servicio, informar a usuarios/dirección y fortalecer arquitectura de borde.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 14: Cierre Metacognitivo e Hilo Conductor -->
+      <section class="slide" hidden data-section="3" data-title="Síntesis, Metacognición e Hilo Conductor"
+        data-cues='[
+          "Cerramos la Semana 4 y todo el Módulo 1 integrando gobernanza, operación SOC y respuesta a incidentes.",
+          "1. Síntesis: Políticas (el qué), Procedimientos (el cómo) y Playbooks de 7 componentes aplicados.",
+          "2. Cierre Metacognitivo: Reflexionemos sobre cómo evitar que las políticas queden solo en el papel.",
+          "3. Hilo Conductor → Evaluación EA1 y Módulo 2: Del diseño de playbooks a la Forense Digital y DFIR."
+        ]'>
+        <div class="eyebrow">03 · CIERRE DE MÓDULO 1 · METACOGNICIÓN Y PROYECCIÓN</div>
+        <h2>Síntesis, <span class="accent">Reflexión Metacognitiva</span> e Hilo Conductor</h2>
+        <p class="lead">Integración completa de la Unidad 1 (Semanas 1–4) y puente hacia EA1 y Forense Digital.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">01 · CONCLUSIONES DE HOY</div>
+              <h3>Ideas Fuerza de la Sesión</h3>
+              <ul>
+                <li><strong>Gobernanza Clara:</strong> Políticas (<em>qué cumplir</em>) + Procedimientos (<em>cómo ejecutar</em>) alineados al negocio.</li>
+                <li><strong>Estándares Internacionales:</strong> ISO 27001, NIST CSF/800-53 y CIS Controls v8 como respaldo normativo.</li>
+                <li><strong>Playbooks en Acción:</strong> 7 componentes estandarizados para Phishing, Ransomware, Data Breach y DDoS.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">02 · CIERRE METACOGNITIVO</div>
+              <h3>Preguntas para Reflexionar</h3>
+              <ul>
+                <li><strong>Adopción real:</strong> ¿Por qué una política escrita sin participación de las áreas ni capacitación suele fracasar?</li>
+                <li><strong>Conexión SOC–Playbook:</strong> ¿En qué fase del Playbook de Ransomware interviene el Analista N1 vs. el equipo CSIRT?</li>
+                <li><strong>Autoevaluación EA1:</strong> ¿Qué entregable del Módulo 1 (SOC, Matriz/ALE o Playbook) necesito practicar más?</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">03 · HILO CONDUCTOR → EA1 Y MÓDULO 2</div>
+              <h3>Conexión con lo que Sigue</h3>
+              <p style="margin-top:8px;">Con los Playbooks cerramos el diseño defensivo del <strong>Módulo 1</strong> (Semanas 1–4).</p>
+              <ul>
+                <li><strong>Próximo hito (EA1):</strong> Integrarán caso de ataque, roles SOC, matriz de riesgo/ALE y playbook de ransomware.</li>
+                <li><strong>Módulo 2 (DFIR):</strong> Pasaremos de diseñar el playbook a ejecutar la <strong>investigación forense digital</strong>, análisis de red PCAP y análisis de malware.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Live Narrative Caption Bar -->
+    <div id="captionBar" aria-live="polite">
+      <span id="captionText">Cargando guion narrativo...</span>
+      <div class="step-dots" id="stepPips" aria-label="Progreso de pasos de la lámina"></div>
+    </div>
+
+    <!-- Outline Popover -->
+    <div id="menuScrim" hidden aria-hidden="true"></div>
+    <aside id="outline" role="dialog" aria-modal="true" aria-labelledby="outlineTitle" hidden>
+      <div class="outline-heading">
+        <h3 id="outlineTitle" style="font-size:16px;">Temario · Políticas, Procedimientos y Playbooks (Act 1.4.1)</h3>
+        <button id="closeMenu" type="button" class="control" style="height:30px; padding:0 10px;">×</button>
+      </div>
+      <div id="outlineSections"></div>
+    </aside>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-left">
+        <span>OCY1105 · SEMANA 04 · ACT 1.4.1</span>
+        <span><kbd>Espacio</kbd> paso</span>
+        <span><kbd>←</kbd><kbd>→</kbd> lámina</span>
+        <span><kbd>M</kbd> temario</span>
+      </div>
+
+      <div class="anim-controls">
+        <button id="resetStepBtn" class="control" type="button" title="Reiniciar animación de esta lámina (R)">↺ Reiniciar</button>
+        <button id="nextStepBtn" class="btn-step-primary" type="button" title="Avanzar siguiente paso de animación (Espacio)">
+          <span id="nextStepLabel">Siguiente paso (1/2)</span>
+          <span>▶</span>
+        </button>
+      </div>
+
+      <div class="footer-right">
+        <span id="pageCount">01 / 14</span>
+        <button id="prevButton" class="control nav-arrow" type="button" aria-label="Lámina anterior">←</button>
+        <button id="nextButton" class="control nav-arrow" type="button" aria-label="Lámina siguiente">→</button>
+      </div>
+    </footer>
+
+    <div class="progress-track" aria-hidden="true">
+      <div id="progress"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const BASE_WIDTH = 1280;
+  const BASE_HEIGHT = 720;
+
+  const viewport = document.getElementById("viewport");
+  const canvas = document.getElementById("canvas");
+  const slides = Array.from(document.querySelectorAll(".slide"));
+
+  const menuButton = document.getElementById("menuButton");
+  const outline = document.getElementById("outline");
+  const scrim = document.getElementById("menuScrim");
+  const closeMenuButton = document.getElementById("closeMenu");
+  const outlineSections = document.getElementById("outlineSections");
+
+const captionToggleButton = document.getElementById("captionToggleButton");
+  const captionBar = document.getElementById("captionBar");
+  const captionText = document.getElementById("captionText");
+  const stepPips = document.getElementById("stepPips");
+
+  const nextStepBtn = document.getElementById("nextStepBtn");
+  const nextStepLabel = document.getElementById("nextStepLabel");
+  const resetStepBtn = document.getElementById("resetStepBtn");
+
+  const sectionLabel = document.getElementById("sectionLabel");
+  const pageCount = document.getElementById("pageCount");
+  const progress = document.getElementById("progress");
+  const prevButton = document.getElementById("prevButton");
+  const nextButton = document.getElementById("nextButton");
+  const fullscreenButton = document.getElementById("fullscreenButton");
+
+  const sectionTitles = {"1":"01 · Introducción a las Políticas y Procedimientos de Seguridad","2":"02 · Principios de Desarrollo, Marcos (ISO/NIST/CIS) y Estructura","3":"03 · Creación de Playbooks de Seguridad y Casos Aplicados"};
+
+  let currentSlide = 0;
+  let currentStep = 0;
+  let maxStepsForSlide = 0;
+  let menuOpen = false;
+  let captionsVisible = true;
+  let resizeFrame = 0;
+
+  const pad = n => String(n).padStart(2, "0");
+
+  function fitCanvas() {
+    const w = viewport.clientWidth;
+    const h = viewport.clientHeight;
+    if (!w || !h) return;
+    const scale = Math.min(w / BASE_WIDTH, h / BASE_HEIGHT);
+    canvas.style.left = `${(w - BASE_WIDTH * scale) / 2}px`;
+    canvas.style.top = `${(h - BASE_HEIGHT * scale) / 2}px`;
+    canvas.style.transform = `scale(${scale})`;
+  }
+
+  function scheduleFit() {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(fitCanvas);
+  }
+
+  function getSlideCues(slide) {
+    try { return JSON.parse(slide.dataset.cues || "[]"); } catch { return []; }
+  }
+
+  function getMaxStep(slide) {
+    const items = Array.from(slide.querySelectorAll("[data-step]"));
+    if (!items.length) return 0;
+    return Math.max(...items.map(el => Number(el.dataset.step) || 0));
+  }
+
+  function applyStepState() {
+    const slide = slides[currentSlide];
+    const items = Array.from(slide.querySelectorAll("[data-step]"));
+    const cues = getSlideCues(slide);
+
+    items.forEach(el => {
+      const stepNum = Number(el.dataset.step) || 0;
+      el.classList.toggle("is-revealed", stepNum <= currentStep);
+      el.classList.toggle("is-current", stepNum === currentStep && currentStep > 0);
+    });
+
+    const activeCue = cues[currentStep] || cues[cues.length - 1] || slide.dataset.title;
+    captionText.textContent = activeCue;
+
+    stepPips.innerHTML = "";
+    for (let s = 0; s <= maxStepsForSlide; s++) {
+      const pip = document.createElement("span");
+      pip.className = "step-pip";
+      if (s < currentStep) pip.classList.add("is-done");
+      if (s === currentStep) pip.classList.add("is-now");
+      stepPips.appendChild(pip);
+    }
+
+    if (maxStepsForSlide === 0) {
+      nextStepLabel.textContent = "Lámina completa";
+      nextStepBtn.disabled = true;
+    } else if (currentStep < maxStepsForSlide) {
+      nextStepLabel.textContent = `Siguiente paso (${currentStep + 1}/${maxStepsForSlide})`;
+      nextStepBtn.disabled = false;
+    } else {
+      nextStepLabel.textContent = "Animación completa ✓";
+      nextStepBtn.disabled = true;
+    }
+
+}
+
+function nextStep() {
+    if (currentStep < maxStepsForSlide) { currentStep++; applyStepState(); }
+    else if (currentSlide < slides.length - 1) { goToSlide(currentSlide + 1); }
+  }
+
+  function resetSteps() { currentStep = 0; applyStepState(); }
+
+  function goToSlide(index, revealAll = false) {
+    currentSlide = Math.max(0, Math.min(index, slides.length - 1));
+    slides.forEach((s, idx) => { s.hidden = idx !== currentSlide; });
+
+    const slide = slides[currentSlide];
+    maxStepsForSlide = getMaxStep(slide);
+    currentStep = revealAll ? maxStepsForSlide : 0;
+
+    const sec = slide.dataset.section;
+    sectionLabel.textContent = `TEMA ${pad(sec)} · ${pad(currentSlide + 1)}/${pad(slides.length)}`;
+    pageCount.textContent = `${pad(currentSlide + 1)} / ${pad(slides.length)}`;
+    progress.style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+
+    prevButton.disabled = currentSlide === 0;
+    nextButton.disabled = currentSlide === slides.length - 1;
+
+    document.querySelectorAll(".slide-dot").forEach(btn => {
+      if (Number(btn.dataset.index) === currentSlide) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
+    });
+
+    applyStepState();
+  }
+
+  function buildOutline() {
+    const sections = [...new Set(slides.map(s => s.dataset.section))];
+    sections.forEach(sec => {
+      const group = document.createElement("div");
+      group.className = "outline-section";
+
+      const label = document.createElement("div");
+      label.className = "outline-section-label";
+      label.textContent = `BLOQUE TEMÁTICO ${pad(sec)}`;
+
+      const title = document.createElement("div");
+      title.className = "outline-section-title";
+      title.textContent = sectionTitles[sec] || `Tema ${sec}`;
+
+      const row = document.createElement("div");
+      row.className = "outline-circles";
+
+      slides.forEach((slide, idx) => {
+        if (slide.dataset.section !== sec) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slide-dot";
+        btn.dataset.index = String(idx);
+        btn.title = `${pad(idx + 1)} · ${slide.dataset.title}`;
+        btn.textContent = pad(idx + 1);
+        btn.addEventListener("click", () => { goToSlide(idx); setMenu(false); });
+        row.appendChild(btn);
+      });
+
+      group.append(label, title, row);
+      outlineSections.appendChild(group);
+    });
+  }
+
+  function setMenu(open) {
+    menuOpen = open;
+    outline.hidden = !open;
+    scrim.hidden = !open;
+    menuButton.setAttribute("aria-expanded", String(open));
+  }
+
+  function toggleCaptions() {
+    captionsVisible = !captionsVisible;
+    captionBar.hidden = !captionsVisible;
+    captionToggleButton.classList.toggle("is-active", captionsVisible);
+    captionToggleButton.querySelector("span").textContent = captionsVisible ? "💬 Guion: ON" : "💬 Guion: OFF";
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (viewport.requestFullscreen) await viewport.requestFullscreen();
+    } catch {}
+    scheduleFit();
+  }
+
+  nextStepBtn.addEventListener("click", nextStep);
+  resetStepBtn.addEventListener("click", resetSteps);
+  prevButton.addEventListener("click", () => goToSlide(currentSlide - 1));
+  nextButton.addEventListener("click", () => goToSlide(currentSlide + 1));
+
+  menuButton.addEventListener("click", () => setMenu(!menuOpen));
+  closeMenuButton.addEventListener("click", () => setMenu(false));
+  scrim.addEventListener("click", () => setMenu(false));
+
+captionToggleButton.addEventListener("click", toggleCaptions);
+  fullscreenButton.addEventListener("click", toggleFullscreen);
+
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key === "escape") { if (menuOpen) setMenu(false); return; }
+    if (key === "m") { e.preventDefault(); setMenu(!menuOpen); return; }
+if (key === "g") { e.preventDefault(); toggleCaptions(); return; }
+    if (key === "f") { e.preventDefault(); toggleFullscreen(); return; }
+    if (key === "r") { e.preventDefault(); resetSteps(); return; }
+    if (e.code === "Space") { e.preventDefault(); nextStep(); return; }
+    if (key === "arrowright" || key === "pagedown") { e.preventDefault(); goToSlide(currentSlide + 1); }
+    else if (key === "arrowleft" || key === "pageup") { e.preventDefault(); goToSlide(currentSlide - 1); }
+    else if (key === "home") { e.preventDefault(); goToSlide(0); }
+    else if (key === "end") { e.preventDefault(); goToSlide(slides.length - 1); }
+  });
+
+  window.addEventListener("resize", scheduleFit);
+  document.addEventListener("fullscreenchange", scheduleFit);
+  if ("ResizeObserver" in window) new ResizeObserver(scheduleFit).observe(viewport);
+
+  buildOutline();
+  goToSlide(0);
+  fitCanvas();
+})();
+</script>
+</body>
+</html>

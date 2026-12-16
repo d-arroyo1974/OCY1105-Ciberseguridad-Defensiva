@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="Prof. Mgs. Dennis Arroyo Marín">
+<title>OCY1105 · Ciberseguridad Defensiva — Presentaciones de Clases (Prof. Mgs. Dennis Arroyo Marín)</title>
+<style>
+@font-face {
+  font-family: Inter;
+  src: local("Inter"), local("Inter Regular");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fira Code";
+  src: local("Fira Code"), local("FiraCode-Regular");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #080e16;
+  --panel: rgba(16, 30, 44, 0.78);
+  --panel-hover: rgba(22, 41, 60, 0.92);
+  --border: rgba(151, 186, 215, 0.16);
+  --border-strong: rgba(99, 223, 236, 0.42);
+  --text: #ecf3fa;
+  --muted: #96aabd;
+  --steel: #a7bfd4;
+  --cyan: #63dfec;
+  --cyan-dim: rgba(99, 223, 236, 0.12);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245, 158, 11, 0.12);
+  --rose: #f43f5e;
+  --rose-dim: rgba(244, 63, 94, 0.12);
+  --emerald: #10b981;
+  --emerald-dim: rgba(16, 185, 129, 0.12);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167, 139, 250, 0.12);
+  --sans: Inter, "Segoe UI", Arial, sans-serif;
+  --mono: "Fira Code", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 80% 50% at 88% 0%, rgba(21, 61, 84, 0.55) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 45% at 8% 100%, rgba(16, 44, 62, 0.5) 0%, transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.5;
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.22;
+  background-image:
+    linear-gradient(rgba(157, 194, 222, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(157, 194, 222, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.45) 70%, transparent 100%);
+}
+
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 26px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(99, 223, 236, 0.22), rgba(16, 185, 129, 0.14));
+  border: 1px solid rgba(99, 223, 236, 0.45);
+  display: grid;
+  place-items: center;
+  font: 700 14px var(--mono);
+  color: var(--cyan);
+  box-shadow: 0 0 24px rgba(99, 223, 236, 0.14);
+}
+
+.brand-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-eyebrow {
+  font: 600 11px var(--mono);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.brand-sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.back-portal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(16, 30, 44, 0.85);
+  border: 1px solid rgba(151, 186, 215, 0.32);
+  color: var(--text);
+  font: 600 11.5px var(--mono);
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.back-portal-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: var(--cyan-dim);
+}
+
+.mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--cyan-dim);
+  border: 1px solid rgba(99, 223, 236, 0.42);
+  color: var(--cyan);
+  font: 600 11.5px var(--mono);
+  letter-spacing: 0.6px;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 10px var(--emerald);
+}
+
+.hero {
+  background: linear-gradient(135deg, rgba(16, 30, 44, 0.88), rgba(10, 21, 33, 0.92));
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 30px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 340px;
+  height: 100%;
+  background: radial-gradient(circle at 80% 25%, rgba(99, 223, 236, 0.12), transparent 65%);
+  pointer-events: none;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.hero h1 {
+  margin: 8px 0 10px;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+
+.hero h1 span { color: var(--cyan); }
+
+.hero p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  max-width: 68ch;
+}
+
+.hero-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.kpi {
+  background: rgba(8, 14, 22, 0.72);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 15px;
+}
+
+.kpi-val {
+  font: 700 22px var(--mono);
+  color: var(--cyan);
+  line-height: 1.1;
+}
+
+.kpi-lbl {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.shortcuts-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--steel);
+}
+
+.shortcuts-title {
+  font: 600 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: var(--cyan);
+  margin-right: 4px;
+}
+
+kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(151, 186, 215, 0.34);
+  background: rgba(8, 14, 22, 0.85);
+  color: var(--text);
+  font: 600 11px var(--mono);
+  margin-right: 4px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding: 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-btn {
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: rgba(8, 14, 22, 0.65);
+  color: var(--steel);
+  font: 600 12px var(--mono);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.filter-btn:hover {
+  border-color: rgba(99, 223, 236, 0.45);
+  color: var(--text);
+}
+
+.filter-btn.is-active {
+  background: var(--cyan-dim);
+  border-color: var(--cyan);
+  color: var(--cyan);
+  box-shadow: 0 0 16px rgba(99, 223, 236, 0.15);
+}
+
+.search-box {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 400px;
+}
+
+.search-box input {
+  width: 100%;
+  height: 40px;
+  padding: 0 36px 0 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(8, 14, 22, 0.82);
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+.search-box input::placeholder { color: var(--muted); }
+.search-box input:focus { border-color: var(--cyan); }
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px 6px;
+  font-size: 14px;
+  display: none;
+}
+
+.search-clear.visible { display: block; }
+
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 18px;
+  font: 500 12px var(--mono);
+  color: var(--muted);
+}
+
+.unit-section { margin-bottom: 34px; }
+.unit-section[hidden] { display: none; }
+
+.unit-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.unit-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.unit-pill {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font: 700 12px var(--mono);
+  letter-spacing: 0.8px;
+}
+
+.unit-ea1 .unit-pill { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(99, 223, 236, 0.35); }
+.unit-ea2 .unit-pill { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(167, 139, 250, 0.38); }
+.unit-ea3 .unit-pill { background: var(--emerald-dim); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.38); }
+
+.unit-header h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.unit-weeks {
+  font: 500 12px var(--mono);
+  color: var(--muted);
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 18px 20px;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card[hidden] { display: none; }
+
+.card:hover {
+  transform: translateY(-3px);
+  background: var(--panel-hover);
+  border-color: var(--border-strong);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.sem-tag {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.9px;
+  color: var(--cyan);
+  background: var(--cyan-dim);
+  border: 1px solid rgba(99, 223, 236, 0.28);
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.unit-ea2 .sem-tag {
+  color: var(--purple);
+  background: var(--purple-dim);
+  border-color: rgba(167, 139, 250, 0.3);
+}
+
+.unit-ea3 .sem-tag {
+  color: var(--emerald);
+  background: var(--emerald-dim);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.slides-tag {
+  font: 500 11px var(--mono);
+  color: var(--muted);
+}
+
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.card-desc {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.topics {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  background: rgba(8, 14, 22, 0.56);
+  border: 1px solid rgba(151, 186, 215, 0.1);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--steel);
+}
+
+.topics li {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(151, 186, 215, 0.12);
+}
+
+.student-chip {
+  font: 600 11px var(--mono);
+  color: var(--emerald);
+  background: var(--emerald-dim);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.open-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  background: rgba(99, 223, 236, 0.14);
+  border: 1px solid rgba(99, 223, 236, 0.42);
+  color: var(--cyan);
+  font: 600 12px var(--mono);
+  transition: background 0.18s ease;
+}
+
+.open-link:hover {
+  background: rgba(99, 223, 236, 0.24);
+}
+
+.card-milestone {
+  background: linear-gradient(145deg, rgba(38, 26, 14, 0.65), rgba(16, 24, 36, 0.85));
+  border: 1px dashed rgba(245, 158, 11, 0.48);
+}
+
+.card-milestone:hover {
+  border-color: var(--amber);
+  background: linear-gradient(145deg, rgba(48, 32, 16, 0.78), rgba(20, 30, 44, 0.92));
+}
+
+.card-milestone .sem-tag {
+  color: #fcd34d;
+  background: var(--amber-dim);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.card-milestone-final {
+  background: linear-gradient(145deg, rgba(48, 18, 30, 0.65), rgba(16, 24, 36, 0.88));
+  border: 1px dashed rgba(244, 63, 94, 0.55);
+}
+
+.card-milestone-final:hover {
+  border-color: var(--rose);
+  background: linear-gradient(145deg, rgba(58, 22, 36, 0.8), rgba(20, 30, 44, 0.92));
+}
+
+.card-milestone-final .sem-tag {
+  color: #fda4af;
+  background: var(--rose-dim);
+  border-color: rgba(244, 63, 94, 0.48);
+}
+
+.milestone-status {
+  font: 600 11.5px var(--mono);
+  color: #fcd34d;
+}
+
+.card-milestone-final .milestone-status {
+  color: #fda4af;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 46px 20px;
+  background: var(--panel);
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  color: var(--muted);
+  display: none;
+}
+
+.empty-state.visible { display: block; }
+
+.page-footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 500 12px var(--mono);
+  color: var(--muted);
+}
+
+.page-footer strong { color: var(--steel); }
+.page-footer a { color: var(--cyan); }
+.page-footer a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">SOC</div>
+      <div class="brand-meta">
+        <span class="brand-eyebrow">DUOC UC · OCY1105 · MATERIAL DE ESTUDIO</span>
+        <span class="brand-sub">Ciberseguridad Defensiva · Presentaciones Interactivas</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="back-portal-btn" href="../index.html" target="_top">← Portal Principal (Laboratorios)</a>
+      <div class="mode-badge">
+        <span class="pulse-dot"></span>
+        <span>PRESENTACIONES · EDICIÓN ESTUDIANTIL</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <span class="brand-eyebrow">RUTA FORMATIVA · 15 SEMANAS</span>
+        <h1>OCY1105 · <span>Ciberseguridad Defensiva</span></h1>
+        <p>
+          Material interactivo oficial de la asignatura dictada por el <strong>Prof. Mgs. Dennis Arroyo Marín</strong>.
+          Repasa paso a paso las 12 sesiones del semestre con animaciones guiadas, guion narrativo breve
+          y calendario de evaluaciones.
+        </p>
+      </div>
+      <div class="hero-kpis">
+        <div class="kpi">
+          <div class="kpi-val">12</div>
+          <div class="kpi-lbl">Clases interactivas</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val">174</div>
+          <div class="kpi-lbl">Láminas animadas</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val">3 EA</div>
+          <div class="kpi-lbl">Unidades temáticas</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val">3 Hitos</div>
+          <div class="kpi-lbl">Sem 5 · Sem 10 · Sem 15</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shortcuts-strip">
+      <span class="shortcuts-title">Controles en cada presentación:</span>
+      <span><kbd>Espacio</kbd> siguiente paso</span>
+      <span><kbd>←</kbd><kbd>→</kbd> cambiar lámina</span>
+      <span><kbd>G</kbd> guion breve</span>
+      <span><kbd>M</kbd> temario</span>
+      <span><kbd>F</kbd> pantalla completa</span>
+      <span><kbd>R</kbd> reiniciar pasos</span>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Filtros y búsqueda">
+    <div class="filter-group" role="tablist" aria-label="Filtrar por unidad">
+      <button type="button" class="filter-btn is-active" data-filter="all">Todas (15)</button>
+      <button type="button" class="filter-btn" data-filter="EA1">EA1 · Fundamentos y SOC</button>
+      <button type="button" class="filter-btn" data-filter="EA2">EA2 · Forense e IR</button>
+      <button type="button" class="filter-btn" data-filter="EA3">EA3 · OSINT, SIEM y NIDS</button>
+      <button type="button" class="filter-btn" data-filter="hitos">Evaluaciones (3)</button>
+    </div>
+
+    <div class="search-box">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input id="searchInput" type="search" placeholder="Buscar clase, tema o herramienta (Wazuh, PCAP, OSINT...)" aria-label="Buscar presentaciones">
+      <button id="clearSearch" class="search-clear" type="button" aria-label="Limpiar búsqueda">×</button>
+    </div>
+  </section>
+
+  <div class="results-bar">
+    <span id="resultsCount">Mostrando 12 presentaciones y 3 hitos evaluativos</span>
+    <span>Atajo rápido: pulsa <kbd>/</kbd> para buscar</span>
+  </div>
+
+  <!-- EA1 -->
+  <section class="unit-section unit-ea1" data-unit="EA1">
+    <div class="unit-header">
+      <div class="unit-title-wrap">
+        <span class="unit-pill">EA1</span>
+        <h2>Experiencia de Aprendizaje 1 · Fundamentos, Operaciones SOC, Riesgos y Políticas</h2>
+      </div>
+      <span class="unit-weeks">Semanas 01 a 05</span>
+    </div>
+
+    <div class="cards-grid">
+      <article class="card" data-unit="EA1" data-type="clase" data-search="EA1 Sem1 semana 01 ACT 1.1.1 Principios de la Ciberseguridad Defensiva Arquitectura de protección, operaciones de seguridad (SOC/CSIRT), gestión estructurada de alertas y estrategias de defensa en profundidad. 01 · Introducción a la Ciberseguridad Defensiva 02 · Componentes Esenciales de las Operaciones 03 · Gestión de Alertas y Eventos 04 · Desarrollo de Estrategias de Protección">
+        <div class="card-top">
+          <span class="sem-tag">SEM 01 · ACT 1.1.1</span>
+          <span class="slides-tag">23 láminas</span>
+        </div>
+        <h3>Principios de la Ciberseguridad Defensiva</h3>
+        <p class="card-desc">Arquitectura de protección, operaciones de seguridad (SOC/CSIRT), gestión estructurada de alertas y estrategias de defensa en profundidad.</p>
+        <ul class="topics">
+          <li>01 · Introducción a la Ciberseguridad Defensiva</li>
+          <li>02 · Componentes Esenciales de las Operaciones</li>
+          <li>03 · Gestión de Alertas y Eventos</li>
+          <li>04 · Desarrollo de Estrategias de Protección</li>
+        </ul>
+        <div class="card-footer">
+          <span class="student-chip">Interactive Deck</span>
+          <a class="open-link" href="EA1/Sem1/presentacion_act_1_1_1_principios_ciberseguridad_defensiva.html" target="_blank" rel="noopener">Abrir clase →</a>
+        </div>
+      </article>
+      <article class="card" data-unit="EA1" data-type="clase" data-search="EA1 Sem2 semana 02 ACT 1.2.1 Fundamentos de un Centro de Operaciones (SoC) Personas, procesos y tecnologías integradas para detectar, analizar, escalar y responder a incidentes de ciberseguridad en tiempo real. 01 · Introducción al SoC (Objetivos, Funciones y Tecnologías) 02 · Estructura de un SoC (Niveles N1–N3 y Gerente) 03 · Procesos en un SoC (Ciclo de Vida, Playbooks y CSIRT) 04 · Proceso de Actividades SoC (Triaje y Flujo de Decisión)">
+        <div class="card-top">
+          <span class="sem-tag">SEM 02 · ACT 1.2.1</span>
+          <span class="slides-tag">16 láminas</span>
+        </div>
+        <h3>Fundamentos de un Centro de Operaciones (SoC)</h3>
+        <p class="card-desc">Personas, procesos y tecnologías integradas para detectar, analizar, escalar y responder a incidentes de ciberseguridad en tiempo real.</p>
+        <ul class="topics">
+          <li>01 · Introducción al SoC (Objetivos, Funciones y Tecnologías)</li>
+          <li>02 · Estructura de un SoC (Niveles N1–N3 y Gerente)</li>
+          <li>03 · Procesos en un SoC (Ciclo de Vida, Playbooks y CSIRT)</li>
+          <li>04 · Proceso de Actividades SoC (Triaje y Flujo de Decisión)</li>
+        </ul>
+        <div class="card-footer">
+          <span class="student-chip">Interactive Deck</span>
+          <a class="open-link" href="EA1/Sem2/presentacion_act_1_2_1_fundamentos_soc.html" target="_blank" rel="noopener">Abrir clase →</a>
+        </div>
+      </article>
+      <article class="card" data-unit="EA1" data-type="clase" data-search="EA1 Sem3 semana 03 ACT 1.3.1 Gestión de Riesgos de Seguridad Identificación de activos y amenazas, matrices de impacto y probabilidad, cálculo cuantitativo de pérdidas esperadas (ALE) y estrategias de tratamiento. 01 · Conceptos Fundamentales, Matriz 5×5 y Ciclo de Vida 02 · Evaluación del Impacto y Métodos Cuantitativos (ALE) 03 · Probabilidad de Ocurrencia (ARO) y Casos Resueltos 04 · Priorización de Amenazas y Estrategias de Mitigación">
+        <div class="card-top">
+          <span class="sem-tag">SEM 03 · ACT 1.3.1</span>
+          <span class="slides-tag">17 láminas</span>
+        </div>
+        <h3>Gestión de Riesgos de Seguridad</h3>
+        <p class="card-desc">Identificación de activos y amenazas, matrices de impacto y probabilidad, cálculo cuantitativo de pérdidas esperadas (ALE) y estrategias de tratamiento.</p>
+        <ul class="topics">
+          <li>01 · Conceptos Fundamentales, Matriz 5×5 y Ciclo de Vida</li>
+          <li>02 · Evaluación del Impacto y Métodos Cuantitativos (ALE)</li>
+          <li>03 · Probabilidad de Ocurrencia (ARO) y Casos Resueltos</li>
+          <li>04 · Priorización de Amenazas y Estrategias de Mitigación</li>
+        </ul>
+        <div class="card-footer">
+          <span class="student-chip">Interactive Deck</span>
+          <a class="open-link" href="EA1/Sem3/presentacion_act_1_3_1_gestion_riesgos.html" target="_blank" rel="noopener">Abrir clase →</a>
+        </div>
+      </article>
+      <article class="card" data-unit="EA1" data-type="clase" data-search="EA1 Sem4 semana 04 ACT 1.4.1 Desarrollo de Políticas y Procedimientos de Seguridad Directrices formales, alineación con el negocio, cumplimiento normativo (ISO 27001, NIST, CIS) y creación de Playbooks operativos. 01 · Introducción a las Políticas y Procedimientos de Seguridad 02 · Principios de Desarrollo, Marcos (ISO/NIST/CIS) y Estructura 03 · Creación de Playbooks de Seguridad y Casos Aplicados">
+        <div class="card-top">
+          <span class="sem-tag">SEM 04 · ACT 1.4.1</span>
+          <span class="slides-tag">14 láminas</span>
+        </div>
+        <h3>Desarrollo de Políticas y Procedimientos de Seguridad</h3>
+        <p class="card-desc">Directrices formales, alineación con el negocio, cumplimiento normativo (ISO 27001, NIST, CIS) y creación de Playbooks operativos.</p>
+        <ul class="topics">
+          <li>01 · Introducción a las Políticas y Procedimientos de Seguridad</li>
+          <li>02 · Principios de Desarrollo, Marcos (ISO/NIST/CIS) y Estructura</li>
+          <li>03 · Creación de Playbooks de Seguridad y Casos Aplicados</li>
+        </ul>
+        <div class="card-footer">
+          <span class="student-chip">Interactive Deck</span>
+          <a class="open-link" href="EA1/Sem4/presentacion_act_1_4_1_politicas_playbooks.html" target="_blank" rel="noopener">Abrir clase →</a>
+        </div>
+      </article>
+      <article class="card card-milestone" data-unit="EA1" data-type="hito" data-search="ea1 sem5 semana 05 evaluacion parcial hito evaluativo cierre unidad 1 principios soc riesgos politicas playbooks">
+        <div class="card-top">
+          <span class="sem-tag">SEM 05 · HITO EVALUATIVO</span>
+          <span class="slides-tag">Cierre EA1</span>
+        </div>
+        <h3>Evaluación Parcial EA1</h3>
+        <p class="card-desc">Instancia evaluativa integradora de la Experiencia de Aprendizaje 1: defensa en profundidad, operación SOC (N1–N3), análisis de riesgos (ALE/ARO) y diseño de políticas y playbooks.</p>
+        <ul class="topics">
+          <li>Cobertura: Act 1.1.1 · Act 1.2.1 · Act 1.3.1 · Act 1.4.1</li>
+          <li>Instancia sumativa de cierre de unidad</li>
+        </ul>
+        <div class="card-footer">
+          <span class="milestone-status">★ Hito Sumativo EA1</span>
+          <span class="slides-tag">Semana 05</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- EA2 -->
+  <section class="unit-section unit-ea2" data-unit="EA2">
+    <div class="unit-header">
+      <div class="unit-title-wrap">
+        <span class="unit-pill">EA2</span>
+        <h2>Experiencia de Aprendizaje 2 · Forense Digital, Evidencias de Red, Malware y Respuesta a Incidentes</h2>
+      </div>
+      <span class="unit-weeks">Semanas 06 a 10</span>
+    </div>
+
+    <div class="cards-grid">
+      <article class="card" data-unit="EA2" data-type="clase" data-search="EA2 Sem6 semana 06 ACT 2.1.1 Investigación Forense Digital Identificación, adquisición, preservación, análisis y presentación de evidencia digital bajo estándares legales y cadena de custodia. 01 · Introducción, Etapas DFIR y Desafíos Forenses 02 · Roles Asociados en Investigación Forense 03 · Tipos y Fuentes de Evidencia (Volátil vs. No Volátil) 04 · Reglas de Prueba, Mejor Evidencia y Cadena de Custodia">
+        <div class="card-top">
+          <span class="sem-tag">SEM 06 · ACT 2.1.1</span>
+          <span class="slides-tag">11 láminas</span>
+        </div>
+        <h3>Investigación Forense Digital</h3>
+        <p class="card-desc">Identificación, adquisición, preservación, análisis y presentación de evidencia digital bajo estándares legales y cadena de custodia.</p>
+        <ul class="topics">
+          <li>01 · Introducción, Etapas DFIR y Desafíos Forenses</li>
+          <li>02 · Roles Asociados en Investigación Forense</li>
+          <li>03 · Tipos y Fuentes de Evidencia (Volátil vs. No Volátil)</li>
+          <li>04 · Reglas de Prueba, Mejor Evidencia y Cadena de Custodia</li>
+        </ul>
+        <div class="card-footer">
+          <span class="student-chip">Interactive Deck</span>
+          <a class="open-link" href="EA2/Sem6/presentacion_act_2_1_1_investigacion_forense_digital.html" target="_blank" rel="noopener">Abrir clase →</a>
+        </div>
+      </article>
+      <article class="card" data-unit="EA2" data-type="clase" data-search="EA2 Sem7 semana 07 ACT 2.2.1 Investigación de Evidencias de Red Sniffing forense, Indicadores de Compromiso (IoC), correlación de eventos, registros de IDS y análisis de capturas PCAP con Wireshark y tcpdump. 01 · Fundamentos del Forense de Red y Ataques Comunes 02 · Indicadores de Compromiso (IoC), Evidencia y Correlación 03 · Análisis de Logs de IDS/Routers y Roles Asociados 04 · Capturadores y Analizadores: Wireshark y tcpdump">
+        <div class="card-top">
+          <span class="sem-tag">SEM 07 · ACT 2.2.1</span>
+          <span class="slides-tag">12 láminas</span>
+        </div>
+        <h3>Investigación de Evidencias de Red</h3>
+        <p class="card-desc">Sniffing forense, Indicadores de Compromiso (IoC), correlación de eventos, registros de IDS y análisis de capturas PCAP con Wireshark y tcpdump.</p>
+        <ul class="topics">
+          <li>01 · Fundamentos del Forense de Red y Ataques Comunes</li>
+          <li>02 · Indicadores de Compromiso (IoC), Evidencia y Correlación</li>
+          <li>03 · Análisis de Logs de IDS/Routers y Roles Asociados</li>
+          <li>04 · Capturadores y Analizadores: Wireshark y tcpdump</li>
+        </ul>
+        <div class="card-footer">
+          <span class="student-chip">Interactive Deck</span>
+          <a class="open-link" href="EA2/Sem7/presentacion_act_2_2_1_investigacion_evidencias_red.html" target="_blank" rel="noopener">Abrir clase →</a>
+        </div>
+      </article>
+      <article class="card" data-unit="EA2" data-type="clase" data-search="EA2 Sem8 semana 08 ACT 2.3.1 Análisis de Malware Componentes del software malicioso, bancos de pruebas aislados, análisis estático (PE/hashes), análisis dinámico en sandboxes y extracción de IoCs para el SOC. 01 · Componentes del Malware, Distribución Web y Rastros 02 · Laboratorio y Banco de Pruebas Aislado 03 · Análisis Estático (PE) y Dinámico (Sandboxes) 04 · Caso Stuxnet y Apoyo Operativo al SOC">
+        <div class="card-top">
+          <span class="sem-tag">SEM 08 · ACT 2.3.1</span>
+          <span class="slides-tag">11 láminas</span>
+        </div>
+        <h3>Análisis de Malware</h3>
+        <p class="card-desc">Componentes del software malicioso, bancos de pruebas aislados, análisis estático (PE/hashes), análisis dinámico en sandboxes y extracción de IoCs para el SOC.</p>
+        <ul class="topics">
+          <li>01 · Componentes del Malware, Distribución Web y Rastros</li>
+          <li>02 · Laboratorio y Banco de Pruebas Aislado</li>
+          <li>03 · Análisis Estático (PE) y Dinámico (Sandboxes)</li>
+          <li>04 · Caso Stuxnet y Apoyo Operativo al SOC</li>
+        </ul>
+        <div class="card-footer">
+          <span class="student-chip">Interactive Deck</span>
+          <a class="open-link" href="EA2/Sem8/presentacion_act_2_3_1_analisis_malware.html" target="_blank" rel="noopener">Abrir clase →</a>
+        </div>
+      </article>
+      <article class="card" data-unit="EA2" data-type="clase" data-search="EA2 Sem9 semana 09 ACT 2.4.1 Respuesta a Incidentes en Windows y Linux Ciclo de 6 etapas, triaje de procesos/red/persistencia, herramientas Sysinternals/NirSoft y comandos nativos de investigación en GNU/Linux. 01 · Ciclo de Respuesta (6 Etapas) y las 3 Preguntas Clave 02 · Respuesta a Incidentes y Persistencia en Windows 03 · Respuesta a Incidentes, Procesos y Logs en Linux">
+        <div class="card-top">
+          <span class="sem-tag">SEM 09 · ACT 2.4.1</span>
+          <span class="slides-tag">11 láminas</span>
+        </div>
+        <h3>Respuesta a Incidentes en Windows y Linux</h3>
+        <p class="card-desc">Ciclo de 6 etapas, triaje de procesos/red/persistencia, herramientas Sysinternals/NirSoft y comandos nativos de investigación en GNU/Linux.</p>
+        <ul class="topics">
+          <li>01 · Ciclo de Respuesta (6 Etapas) y las 3 Preguntas Clave</li>
+          <li>02 · Respuesta a Incidentes y Persistencia en Windows</li>
+          <li>03 · Respuesta a Incidentes, Procesos y Logs en Linux</li>
+        </ul>
+        <div class="card-footer">
+          <span class="student-chip">Interactive Deck</span>
+          <a class="open-link" href="EA2/Sem9/presentacion_act_2_4_1_respuesta_incidentes_win_linux.html" target="_blank" rel="noopener">Abrir clase →</a>
+        </div>
+      </article>
+      <article class="card card-milestone" data-unit="EA2" data-type="hito" data-search="ea2 sem10 semana 10 evaluacion parcial hito evaluativo cierre unidad 2 forense red malware respuesta incidentes">
+        <div class="card-top">
+          <span class="sem-tag">SEM 10 · HITO EVALUATIVO</span>
+          <span class="slides-tag">Cierre EA2</span>
+        </div>
+        <h3>Evaluación Parcial EA2</h3>
+        <p class="card-desc">Instancia evaluativa integradora de la Experiencia de Aprendizaje 2: preservación forense y cadena de custodia, análisis PCAP, análisis de malware y respuesta a incidentes en Windows y Linux.</p>
+        <ul class="topics">
+          <li>Cobertura: Act 2.1.1 · Act 2.2.1 · Act 2.3.1 · Act 2.4.1</li>
+          <li>Instancia sumativa de cierre de unidad</li>
+        </ul>
+        <div class="card-footer">
+          <span class="milestone-status">★ Hito Sumativo EA2</span>
+          <span class="slides-tag">Semana 10</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- EA3 -->
+  <section class="unit-section unit-ea3" data-unit="EA3">
+    <div class="unit-header">
+      <div class="unit-title-wrap">
+        <span class="unit-pill">EA3</span>
+        <h2>Experiencia de Aprendizaje 3 · OSINT, Análisis de Logs, SIEM Wazuh e Integración Suricata NIDS</h2>
+      </div>
+      <span class="unit-weeks">Semanas 11 a 15</span>
+    </div>
+
+    <div class="cards-grid">
+      <article class="card" data-unit="EA3" data-type="clase" data-search="EA3 Sem11 semana 11 ACT 3.1.1 Amenazas en Fuentes Abiertas y en la Dark Web Inteligencia de Fuentes Abiertas (OSINT), Ciclo de Inteligencia en 5 etapas, Recon-ng, Google Dorks, OSINT Framework y análisis seguro en la red TOR. 01 · ¿Qué es OSINT?, Ejemplos Prácticos, Exposición Pública y Roles 02 · El Ciclo de Inteligencia en 5 Etapas (Paso a Paso) 03 · Herramientas OSINT: Recon-ng, Google Dorks y OSINT Framework 04 · Clear, Deep, Dark Web, TOR, OPSEC y Casos Reales (.onion)">
+        <div class="card-top">
+          <span class="sem-tag">SEM 11 · ACT 3.1.1</span>
+          <span class="slides-tag">19 láminas</span>
+        </div>
+        <h3>Amenazas en Fuentes Abiertas y en la Dark Web</h3>
+        <p class="card-desc">Inteligencia de Fuentes Abiertas (OSINT), Ciclo de Inteligencia en 5 etapas, Recon-ng, Google Dorks, OSINT Framework y análisis seguro en la red TOR.</p>
+        <ul class="topics">
+          <li>01 · ¿Qué es OSINT?, Ejemplos Prácticos, Exposición Pública y Roles</li>
+          <li>02 · El Ciclo de Inteligencia en 5 Etapas (Paso a Paso)</li>
+          <li>03 · Herramientas OSINT: Recon-ng, Google Dorks y OSINT Framework</li>
+          <li>04 · Clear, Deep, Dark Web, TOR, OPSEC y Casos Reales (.onion)</li>
+        </ul>
+        <div class="card-footer">
+          <span class="student-chip">Interactive Deck</span>
+          <a class="open-link" href="EA3/Sem11/presentacion_act_3_1_1_osint_dark_web.html" target="_blank" rel="noopener">Abrir clase →</a>
+        </div>
+      </article>
+      <article class="card" data-unit="EA3" data-type="clase" data-search="EA3 Sem12 semana 12 ACT 3.2.1 Análisis Profundo de Tráfico y Logs de Sistemas Evidencia histórica en Windows y Linux, formatos JSON/Syslog/EVTX, sincronización NTP, centralización, retención Hot/Warm/Cold y pipeline analítico. 01 · Introducción a los Logs, Windows/Linux y Caso 6 Preguntas 02 · Los 8 Tipos, Formatos (JSON/Syslog/EVTX) y Estándares 03 · Administración, Colección, Sincronización NTP y Centralización 04 · Retención (Hot/Warm/Cold), 9 Conceptos Clave, CLI y Técnicas">
+        <div class="card-top">
+          <span class="sem-tag">SEM 12 · ACT 3.2.1</span>
+          <span class="slides-tag">15 láminas</span>
+        </div>
+        <h3>Análisis Profundo de Tráfico y Logs de Sistemas</h3>
+        <p class="card-desc">Evidencia histórica en Windows y Linux, formatos JSON/Syslog/EVTX, sincronización NTP, centralización, retención Hot/Warm/Cold y pipeline analítico.</p>
+        <ul class="topics">
+          <li>01 · Introducción a los Logs, Windows/Linux y Caso 6 Preguntas</li>
+          <li>02 · Los 8 Tipos, Formatos (JSON/Syslog/EVTX) y Estándares</li>
+          <li>03 · Administración, Colección, Sincronización NTP y Centralización</li>
+          <li>04 · Retención (Hot/Warm/Cold), 9 Conceptos Clave, CLI y Técnicas</li>
+        </ul>
+        <div class="card-footer">
+          <span class="student-chip">Interactive Deck</span>
+          <a class="open-link" href="EA3/Sem12/presentacion_act_3_2_1_analisis_trafico_logs.html" target="_blank" rel="noopener">Abrir clase →</a>
+        </div>
+      </article>
+      <article class="card" data-unit="EA3" data-type="clase" data-search="EA3 Sem13 semana 13 ACT 3.3.1 SIEMs en Entornos Empresariales (Wazuh) Plataforma unificada SIEM y XDR: visibilidad híbrida host/red, arquitectura central de Wazuh, módulos del agente universal, puertos y despliegue. 01 · Introducción a los SIEM (SIM + SEM), Capacidades y Mercado 02 · Visibilidad Híbrida (Host vs. Red), Ingesta y Rol del SOC 03 · Arquitectura Central y los 9 Módulos del Agente Wazuh 04 · Puertos, Cifrado AES-256, Hardware e Instalación de Servidor y Agentes">
+        <div class="card-top">
+          <span class="sem-tag">SEM 13 · ACT 3.3.1</span>
+          <span class="slides-tag">14 láminas</span>
+        </div>
+        <h3>SIEMs en Entornos Empresariales (Wazuh)</h3>
+        <p class="card-desc">Plataforma unificada SIEM y XDR: visibilidad híbrida host/red, arquitectura central de Wazuh, módulos del agente universal, puertos y despliegue.</p>
+        <ul class="topics">
+          <li>01 · Introducción a los SIEM (SIM + SEM), Capacidades y Mercado</li>
+          <li>02 · Visibilidad Híbrida (Host vs. Red), Ingesta y Rol del SOC</li>
+          <li>03 · Arquitectura Central y los 9 Módulos del Agente Wazuh</li>
+          <li>04 · Puertos, Cifrado AES-256, Hardware e Instalación de Servidor y Agentes</li>
+        </ul>
+        <div class="card-footer">
+          <span class="student-chip">Interactive Deck</span>
+          <a class="open-link" href="EA3/Sem13/presentacion_act_3_3_1_siems_entornos_empresariales.html" target="_blank" rel="noopener">Abrir clase →</a>
+        </div>
+      </article>
+      <article class="card" data-unit="EA3" data-type="clase" data-search="EA3 Sem14 semana 14 ACT 3.4.1 Integración de un NIDS Suricata al SIEM Sistemas de Detección de Intrusos (NIDS vs. HIDS), matriz TP/TN/FP/FN, configuración de suricata.yaml, rulesets, pruebas de detección e integración eve.json. 01 · Introducción a los IDS (NIDS vs. HIDS), Métodos y Matriz TP/TN/FP/FN 02 · Configuración de Suricata, Rulesets, Pruebas de Ataque e Integración SIEM">
+        <div class="card-top">
+          <span class="sem-tag">SEM 14 · ACT 3.4.1</span>
+          <span class="slides-tag">11 láminas</span>
+        </div>
+        <h3>Integración de un NIDS Suricata al SIEM</h3>
+        <p class="card-desc">Sistemas de Detección de Intrusos (NIDS vs. HIDS), matriz TP/TN/FP/FN, configuración de suricata.yaml, rulesets, pruebas de detección e integración eve.json.</p>
+        <ul class="topics">
+          <li>01 · Introducción a los IDS (NIDS vs. HIDS), Métodos y Matriz TP/TN/FP/FN</li>
+          <li>02 · Configuración de Suricata, Rulesets, Pruebas de Ataque e Integración SIEM</li>
+        </ul>
+        <div class="card-footer">
+          <span class="student-chip">Interactive Deck</span>
+          <a class="open-link" href="EA3/Sem14/presentacion_act_3_4_1_integracion_suricata_siem.html" target="_blank" rel="noopener">Abrir clase →</a>
+        </div>
+      </article>
+      <article class="card card-milestone card-milestone-final" data-unit="EA3" data-type="hito" data-search="ea3 sem15 semana 15 evaluacion parcial examen transversal hito evaluativo cierre semestre osint logs wazuh siem suricata nids">
+        <div class="card-top">
+          <span class="sem-tag">SEM 15 · HITO FINAL</span>
+          <span class="slides-tag">EA3 / Examen Transversal</span>
+        </div>
+        <h3>Evaluación EA3 / Examen Transversal</h3>
+        <p class="card-desc">Evaluación de cierre de la Experiencia de Aprendizaje 3 y Examen Transversal de la asignatura: inteligencia OSINT, correlación de logs, despliegue SIEM Wazuh e integración NIDS Suricata.</p>
+        <ul class="topics">
+          <li>Cobertura EA3: Act 3.1.1 · Act 3.2.1 · Act 3.3.1 · Act 3.4.1</li>
+          <li>Cobertura Transversal: EA1 + EA2 + EA3</li>
+        </ul>
+        <div class="card-footer">
+          <span class="milestone-status">★ Evaluación EA3 &amp; Examen Transversal</span>
+          <span class="slides-tag">Semana 15</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div id="emptyState" class="empty-state">
+    <p style="margin:0 0 8px; font-size:15px; color:var(--text);">No se encontraron resultados para tu filtro o búsqueda.</p>
+    <p style="margin:0; font-size:13px;">Prueba con otro término (por ejemplo: <code>SOC</code>, <code>PCAP</code>, <code>Wazuh</code>, <code>Suricata</code>, <code>OSINT</code>) o selecciona "Todas".</p>
+  </div>
+
+  <footer class="page-footer">
+    <span><strong>OCY1105 · Ciberseguridad Defensiva</strong> — Prof. Mgs. Dennis Arroyo Marín</span>
+    <span>GitHub Pages: <a href="https://github.com/d-arroyo1974/OCY1105-Ciberseguridad-Defensiva" target="_blank" rel="noopener">d-arroyo1974/OCY1105-Ciberseguridad-Defensiva</a></span>
+  </footer>
+
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+  const searchInput = document.getElementById("searchInput");
+  const clearSearch = document.getElementById("clearSearch");
+  const sections = Array.from(document.querySelectorAll(".unit-section"));
+  const cards = Array.from(document.querySelectorAll(".card"));
+  const resultsCount = document.getElementById("resultsCount");
+  const emptyState = document.getElementById("emptyState");
+
+  let activeFilter = "all";
+
+  const normalize = (str) =>
+    (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+  function applyFilters() {
+    const query = normalize(searchInput.value.trim());
+    clearSearch.classList.toggle("visible", query.length > 0);
+
+    let visibleClases = 0;
+    let visibleHitos = 0;
+
+    cards.forEach((card) => {
+      const unit = card.dataset.unit;
+      const type = card.dataset.type;
+      const hay = normalize(card.dataset.search + " " + card.textContent);
+
+      const matchesUnit =
+        activeFilter === "all" ||
+        (activeFilter === "hitos" ? type === "hito" : unit === activeFilter);
+      const matchesQuery = !query || hay.includes(query);
+
+      const show = matchesUnit && matchesQuery;
+      card.hidden = !show;
+      if (show) {
+        if (type === "hito") visibleHitos++;
+        else visibleClases++;
+      }
+    });
+
+    sections.forEach((sec) => {
+      const hasVisible = sec.querySelectorAll(".card:not([hidden])").length > 0;
+      sec.hidden = !hasVisible;
+    });
+
+    const total = visibleClases + visibleHitos;
+    emptyState.classList.toggle("visible", total === 0);
+
+    const parts = [];
+    if (visibleClases > 0) parts.push(`${visibleClases} ${visibleClases === 1 ? "presentación" : "presentaciones"}`);
+    if (visibleHitos > 0) parts.push(`${visibleHitos} ${visibleHitos === 1 ? "hito evaluativo" : "hitos evaluativos"}`);
+    resultsCount.textContent = total > 0 ? `Mostrando ${parts.join(" y ")}` : "Sin coincidencias";
+  }
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeFilter = btn.dataset.filter;
+      filterButtons.forEach((b) => b.classList.toggle("is-active", b === btn));
+      applyFilters();
+    });
+  });
+
+  searchInput.addEventListener("input", applyFilters);
+  clearSearch.addEventListener("click", () => {
+    searchInput.value = "";
+    searchInput.focus();
+    applyFilters();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement !== searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+    } else if (e.key === "Escape" && document.activeElement === searchInput) {
+      searchInput.value = "";
+      searchInput.blur();
+      applyFilters();
+    }
+  });
+})();
+</script>
+</body>
+</html>

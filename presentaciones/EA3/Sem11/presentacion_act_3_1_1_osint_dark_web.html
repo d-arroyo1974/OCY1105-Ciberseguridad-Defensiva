@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="Mgs. Dennis Arroyo Marín">
+<title>OCY1105 · Investigación de Amenazas en Fuentes Abiertas y Dark Web — Mgs. Dennis Arroyo Marín</title>
+<style>
+@font-face {
+  font-family: Inter;
+  src: local("Inter"), local("Inter Regular");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fira Code";
+  src: local("Fira Code"), local("FiraCode-Regular");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #080e16;
+  --panel: rgba(20, 34, 49, .68);
+  --panel-solid: #101e2c;
+  --border: rgba(151, 186, 215, .18);
+  --text: #ecf3fa;
+  --muted: #96aabd;
+  --cyan: #63dfec;
+  --cyan-dim: rgba(99, 223, 236, .14);
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --emerald: #10b981;
+  --purple: #a78bfa;
+  --steel: #a7bfd4;
+  --sans: Inter, "Segoe UI", Arial, sans-serif;
+  --mono: "Fira Code", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; }
+body {
+  overflow: hidden;
+  background: #03070c;
+  color: var(--text);
+  font-family: var(--sans);
+}
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+button:disabled { opacity: .32; cursor: default; }
+[hidden] { display: none !important; }
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #03070c;
+}
+#viewport:fullscreen { width: 100%; height: 100%; }
+
+#canvas {
+  position: absolute;
+  width: 1280px;
+  height: 720px;
+  transform-origin: top left;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 88% 12%, #153143 0%, transparent 48%),
+    radial-gradient(ellipse at 14% 92%, #102534 0%, transparent 45%),
+    var(--bg);
+}
+#canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .22;
+  background-image:
+    linear-gradient(rgba(157, 194, 222, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(157, 194, 222, .08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000);
+}
+#canvas::after {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border: 1px solid rgba(147, 183, 210, .07);
+  pointer-events: none;
+}
+
+.mono { font-family: var(--mono); }
+.eyebrow {
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+}
+
+.header {
+  position: absolute;
+  top: 30px;
+  left: 48px;
+  right: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--steel);
+  font: 11px var(--mono);
+  letter-spacing: 1.6px;
+}
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(99, 223, 236, .5);
+  border-radius: 9px;
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  background: rgba(99, 223, 236, .06);
+}
+.prof-pill {
+  padding: 5px 10px;
+  border: 1px solid rgba(99, 223, 236, .25);
+  border-radius: 999px;
+  background: rgba(99, 223, 236, .06);
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: .4px;
+}
+.header-actions { display: flex; gap: 10px; align-items: center; }
+.control {
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: rgba(16, 29, 42, .82);
+  color: var(--steel);
+  transition: border-color .2s, background .2s, color .2s;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 11px var(--mono);
+}
+.control:hover:not(:disabled) {
+  border-color: rgba(99, 223, 236, .55);
+  background: rgba(27, 47, 62, .95);
+  color: var(--text);
+}
+.control.is-active {
+  border-color: var(--cyan);
+  background: rgba(99, 223, 236, .14);
+  color: var(--cyan);
+}
+#menuButton {
+  min-width: 175px;
+  justify-content: space-between;
+}
+#fullscreenButton {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+#fullscreenButton svg { width: 16px; height: 16px; }
+
+main {
+  position: absolute;
+  top: 84px;
+  left: 48px;
+  right: 48px;
+  bottom: 132px;
+}
+.slide {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  animation: slideIn .32s ease both;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+h1 {
+  margin: 14px 0;
+  font-size: 50px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1.08;
+}
+h2 {
+  margin: 6px 0 8px;
+  font-size: 31px;
+  letter-spacing: -1px;
+  font-weight: 650;
+  line-height: 1.15;
+}
+h3 { font-size: 16.5px; font-weight: 600; }
+.lead {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.48;
+  max-width: 980px;
+}
+.accent { color: var(--cyan); }
+.accent-amber { color: var(--amber); }
+.accent-rose { color: var(--rose); }
+.accent-emerald { color: var(--emerald); }
+.accent-purple { color: var(--purple); }
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .18);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 1px solid rgba(99, 223, 236, .24);
+  border-radius: 6px;
+  color: var(--steel);
+  background: rgba(99, 223, 236, .06);
+  font: 11px var(--mono);
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px rgba(99, 223, 236, .7);
+}
+
+.step-item {
+  opacity: 0.16;
+  transform: translateY(6px) scale(0.99);
+  filter: grayscale(0.5);
+  transition: opacity .42s cubic-bezier(.16,1,.3,1), transform .42s cubic-bezier(.16,1,.3,1), filter .42s ease, border-color .35s ease, box-shadow .35s ease;
+}
+.step-item.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: none;
+}
+.step-item.is-current {
+  border-color: rgba(99, 223, 236, .65) !important;
+  box-shadow: 0 0 0 1px rgba(99, 223, 236, .25), 0 12px 32px rgba(99, 223, 236, .09);
+}
+.step-item.is-current.tone-rose {
+  border-color: rgba(244, 63, 94, .7) !important;
+  box-shadow: 0 0 0 1px rgba(244, 63, 94, .25), 0 12px 32px rgba(244, 63, 94, .12);
+}
+.step-item.is-current.tone-amber {
+  border-color: rgba(245, 158, 11, .7) !important;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, .25), 0 12px 32px rgba(245, 158, 11, .12);
+}
+.step-item.is-current.tone-emerald {
+  border-color: rgba(16, 185, 129, .7) !important;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, .25), 0 12px 32px rgba(16, 185, 129, .12);
+}
+.step-item.is-current.tone-purple {
+  border-color: rgba(167, 139, 250, .7) !important;
+  box-shadow: 0 0 0 1px rgba(167, 139, 250, .25), 0 12px 32px rgba(167, 139, 250, .12);
+}
+
+@keyframes dashFlow {
+  to { stroke-dashoffset: -24; }
+}
+.flow-line {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 1.1s linear infinite;
+}
+.svg-node {
+  opacity: 0.2;
+  transition: opacity .45s ease, transform .45s ease;
+}
+.svg-node.is-revealed {
+  opacity: 1;
+}
+
+.stage-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-top: 10px;
+  min-height: 0;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+.grid-hero { display: grid; grid-template-columns: 1.45fr 1fr; gap: 34px; align-items: center; height: 100%; }
+
+.box { padding: 16px 18px; }
+.box-sm { padding: 12px 15px; }
+.box-num {
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: 1.3px;
+  margin-bottom: 6px;
+}
+.box p, .box li {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.46;
+}
+.box ul {
+  margin: 7px 0 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.box strong { color: var(--text); font-weight: 600; }
+
+.identity-card {
+  padding: 26px;
+  position: relative;
+  overflow: hidden;
+}
+.identity-card::before {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  right: -70px;
+  top: -70px;
+  background: var(--cyan);
+  opacity: .09;
+  filter: blur(45px);
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  margin: 22px auto;
+  border: 1px solid rgba(99, 223, 236, .45);
+  outline: 1px solid rgba(99, 223, 236, .14);
+  outline-offset: 10px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(99, 223, 236, .11), transparent);
+  color: var(--cyan);
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -2px;
+}
+
+.cli-box {
+  background: #050a10;
+  border: 1px solid rgba(99, 223, 236, .25);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: 12px var(--mono);
+  color: #a5f3fc;
+  line-height: 1.52;
+  margin-top: 8px;
+}
+.cli-comment { color: #64748b; }
+.cli-cmd { color: #6ee7b7; font-weight: 600; }
+.cli-out { color: #cbd5e1; }
+
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 5px;
+  font-size: 12.5px;
+}
+.data-table th {
+  text-align: left;
+  padding: 6px 12px;
+  color: var(--cyan);
+  font: 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.data-table td {
+  padding: 8px 12px;
+  background: rgba(16, 30, 44, .75);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+.data-table td:first-child {
+  border-left: 1px solid var(--border);
+  border-radius: 8px 0 0 8px;
+  color: var(--text);
+  font-weight: 600;
+}
+.data-table td:last-child {
+  border-right: 1px solid var(--border);
+  border-radius: 0 8px 8px 0;
+}
+
+#captionBar {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 72px;
+  height: 50px;
+  padding: 0 18px;
+  border: 1px solid rgba(99, 223, 236, .24);
+  border-radius: 12px;
+  background: rgba(11, 22, 34, .92);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 18;
+}
+#captionText {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text);
+  flex: 1;
+}
+.step-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.step-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(151, 186, 215, .25);
+  transition: background .25s, transform .25s;
+}
+.step-pip.is-done { background: rgba(99, 223, 236, .55); }
+.step-pip.is-now { background: var(--cyan); transform: scale(1.35); box-shadow: 0 0 8px var(--cyan); }
+
+#menuScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: rgba(2, 7, 12, .52);
+}
+#outline {
+  position: absolute;
+  top: 76px;
+  right: 48px;
+  width: 560px;
+  max-height: 560px;
+  overflow-y: auto;
+  z-index: 30;
+  padding: 22px;
+  border: 1px solid rgba(157, 194, 222, .26);
+  border-radius: 18px;
+  background: rgba(10, 20, 31, .96);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .6);
+}
+.outline-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.outline-section + .outline-section { margin-top: 16px; }
+.outline-section-label {
+  color: var(--cyan);
+  font: 10px var(--mono);
+  letter-spacing: 1.8px;
+  margin-bottom: 4px;
+}
+.outline-section-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.outline-circles { display: flex; flex-wrap: wrap; gap: 8px; }
+.slide-dot {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(151, 186, 215, .32);
+  border-radius: 8px;
+  color: var(--muted);
+  background: rgba(151, 186, 215, .03);
+  font: 11px var(--mono);
+}
+.slide-dot:hover { border-color: var(--cyan); color: var(--cyan); }
+.slide-dot[aria-current="step"] {
+  border-color: var(--cyan);
+  background: rgba(99, 223, 236, .18);
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.footer {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font: 10px var(--mono);
+  letter-spacing: .8px;
+}
+.anim-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-step-primary {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--cyan);
+  border-radius: 9px;
+  background: rgba(99, 223, 236, .16);
+  color: var(--cyan);
+  font: 11px var(--mono);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background .2s, transform .1s;
+}
+.btn-step-primary:hover:not(:disabled) {
+  background: rgba(99, 223, 236, .28);
+}
+.footer-right { display: flex; align-items: center; gap: 10px; }
+#pageCount { color: var(--steel); font: 12px var(--mono); min-width: 56px; text-align: center; }
+.nav-arrow { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 16px; }
+kbd {
+  display: inline-block;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--steel);
+  font: 10px var(--mono);
+}
+
+.progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(151, 186, 215, .09);
+}
+#progress {
+  height: 100%;
+  background: var(--cyan);
+  box-shadow: 0 0 14px rgba(99, 223, 236, .5);
+  transition: width .3s ease;
+}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="canvas">
+
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">DA</span>
+        <span>OCY1105 · SEMANA 11 · ACT 3.1.1</span>
+        <span class="prof-pill">👨‍🏫 Prof. Mgs. Dennis Arroyo Marín</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="captionToggleButton" class="control is-active" type="button" title="Mostrar/Ocultar guion en pantalla (G)">
+          <span>💬 Guion: ON</span>
+        </button>
+        <button id="menuButton" class="control" type="button" aria-haspopup="dialog" aria-controls="outline" aria-expanded="false" title="Temario de la clase (M)">
+          <span id="sectionLabel">TEMA 01 · 01/19</span>
+          <span aria-hidden="true">⌄</span>
+        </button>
+        <button id="fullscreenButton" class="control" type="button" aria-label="Pantalla completa" title="Pantalla completa (F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Slides Container -->
+    <main aria-label="Presentación Investigación de Amenazas en Fuentes Abiertas y Dark Web">
+
+      <!-- SLIDE 01 -->
+      <section class="slide" data-section="1" data-title="Portada y Puente desde EA2"
+        data-cues='[
+          "Bienvenidos a la Semana 11 de OCY1105: Investigación de amenazas en fuentes abiertas y en la Dark Web (Act 3.1.1).",
+          "Inauguramos el Módulo 3 (Monitoreo y Detección Proactiva) conectando la investigación reactiva de EA2 con inteligencia temprana."
+        ]'>
+        <div class="grid-hero">
+          <div>
+            <div class="eyebrow">OCY1105 · SEMANA 11 · ACT 3.1.1 · MÓDULO 3 (DETECCIÓN PROACTIVA)</div>
+            <h1>Amenazas en Fuentes Abiertas<br><span class="accent">y en la Dark Web.</span></h1>
+            <p class="lead">Inteligencia de Fuentes Abiertas (OSINT), Ciclo de Inteligencia en 5 etapas, Recon-ng, Google Dorks, OSINT Framework y análisis seguro en la red TOR.</p>
+            <div class="step-item" data-step="1" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:22px;">
+              <span class="tag"><span class="dot"></span>01 · ¿Qué es OSINT? y Roles</span>
+              <span class="tag">02 · Ciclo de Inteligencia (5 Etapas)</span>
+              <span class="tag">03 · Recon-ng, Google Dorks y Framework</span>
+              <span class="tag">04 · Clear, Deep, Dark Web y TOR</span>
+            </div>
+          </div>
+          <div class="card identity-card step-item" data-step="1">
+            <div style="display:flex; justify-content:space-between; font:11px var(--mono); color:var(--muted);">
+              <span>DUOC UC · CIBERSEGURIDAD DEFENSIVA</span>
+              <span class="accent">OSINT &amp; CTI</span>
+            </div>
+            <div class="monogram">DA</div>
+            <div style="border-top:1px solid var(--border); padding-top:14px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong style="font-size:15px;">Mgs. Dennis Arroyo Marín</strong><br>
+                <span style="font:11px var(--mono); color:var(--muted);">DOCENTE · SENIOR SECURITY ARCHITECT</span>
+              </div>
+              <span class="dot"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 02 -->
+      <section class="slide" hidden data-section="1" data-title="¿Qué es OSINT? Definición y Ejemplo Corporativo"
+        data-cues='[
+          "OSINT (Open-Source Intelligence) comprende todos los datos obtenidos de fuentes de acceso público.",
+          "Se emplea en investigaciones policiales, ciberdelincuencia (planificación de ataques) e inteligencia comercial.",
+          "Caso Corporativo: Secciones web como «Conozca al equipo» o «Quiénes somos» con correos y teléfonos facilitan ataques de ingeniería social."
+        ]'>
+        <div class="eyebrow">01 · ¿QUÉ ES OSINT?</div>
+        <h2>Definición de <span class="accent">OSINT</span> y Exposición Corporativa</h2>
+        <p class="lead">Cómo la información legítimamente publicada en sitios corporativos puede convertirse en vector de reconocimiento.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">CONCEPTO Y USOS</div>
+              <h3>Open-Source Intelligence (OSINT)</h3>
+              <p style="margin-top:8px;">Recolección y análisis de información proveniente de <strong>fuentes de acceso público</strong> en Internet.</p>
+              <ul>
+                <li><strong>Investigaciones policiales:</strong> Rastreo de pistas digitales abiertas.</li>
+                <li><strong>Inteligencia comercial:</strong> Análisis de mercado y competencia.</li>
+                <li><strong>Ciberseguridad / Ciberdelincuencia:</strong> Reconocimiento pasivo de activos y personas antes de un incidente.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">EJEMPLO PRÁCTICO · SITIOS CORPORATIVOS</div>
+              <h3>El Riesgo de «Conozca al Equipo»</h3>
+              <p style="margin-top:8px;">Cuando una organización publica en «Quiénes somos» o «Conozca al equipo» la nómina de su personal junto con:</p>
+              <ul>
+                <li><strong>Nombres y cargos jerárquicos</strong> (ej. Finanzas, TI, Gerencia).</li>
+                <li><strong>Correos electrónicos y teléfonos directos</strong> de contacto.</li>
+                <li><strong>Impacto:</strong> Facilita al adversario construir listas de víctimas para campañas dirigidas de <strong>ingeniería social</strong>.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 03 -->
+      <section class="slide" hidden data-section="1" data-title="Ejemplos Prácticos de OSINT en Redes Sociales"
+        data-cues='[
+          "Revisemos dos ejemplos prácticos adicionales de cómo nuestra huella digital en redes sociales expone datos críticos.",
+          "Ejemplo 1 (Fotografías y Metadatos): Las imágenes publicadas pueden contener geoetiquetado (ubicación GPS exacta) y modelo de dispositivo.",
+          "Ejemplo 2 (Perfiles Públicos): Permiten reconstruir fecha de nacimiento, lugares visitados, amistades, intereses y vínculos familiares."
+        ]'>
+        <div class="eyebrow">01 · ¿QUÉ ES OSINT? · CASOS PRÁCTICOS</div>
+        <h2>OSINT en Redes Sociales: <span class="accent">Metadatos</span> y <span class="accent-amber">Perfilamiento</span></h2>
+        <p class="lead">Cómo una fotografía o un perfil público permiten reconstruir ubicación, dispositivos y vínculos personales.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">EJEMPLO PRÁCTICO 01 · IMÁGENES</div>
+              <h3>Geoetiquetado y Metadatos (EXIF)</h3>
+              <p style="margin-top:8px;">Las fotografías compartidas en redes o foros suelen conservar metadatos técnicos incrustados:</p>
+              <ul>
+                <li><strong>Ubicación exacta:</strong> Coordenadas GPS del lugar donde se capturó la imagen.</li>
+                <li><strong>Dispositivo utilizado:</strong> Marca, modelo de teléfono/cámara y fecha/hora exacta.</li>
+                <li><strong>Riesgo:</strong> Una foto de vacaciones o de la oficina revela rutinas y equipamiento interno.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">EJEMPLO PRÁCTICO 02 · IDENTIDAD DIGITAL</div>
+              <h3>Análisis de Perfiles Públicos</h3>
+              <p style="margin-top:8px;">Al cruzar la actividad abierta de una persona en redes sociales se obtiene un perfil detallado:</p>
+              <ul>
+                <li><strong>Datos personales:</strong> Fecha de nacimiento, lugares visitados, gustos e intereses.</li>
+                <li><strong>Red de confianza:</strong> Amistades, compañeros de trabajo y vínculos familiares.</li>
+                <li><strong>Uso dual:</strong> Utilizado tanto en pre-filtros de selección laboral como para ingeniería social dirigida.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 04 -->
+      <section class="slide" hidden data-section="1" data-title="Evaluación de Exposición Pública y Uso Empresarial"
+        data-cues='[
+          "Los equipos defensivos utilizan OSINT para ejecutar una Evaluación de Exposición Pública y reducir la superficie de ataque.",
+          "4 Controles de Exposición Pública: Revisar redes de empleados, activos conectados a Internet, registros DNS y portales antiguos.",
+          "Uso Empresarial Integral: Vigilancia de competencia, inteligencia de mercado/clientes y detección de filtración de credenciales."
+        ]'>
+        <div class="eyebrow">01 · ¿QUÉ ES OSINT? · ENFOQUE DEFENSIVO Y CORPORATIVO</div>
+        <h2>Evaluación de <span class="accent-emerald">Exposición Pública</span> y Uso Empresarial</h2>
+        <p class="lead">Auditar la propia huella digital para cerrar vías de acceso antes de que sean descubiertas por terceros.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item tone-emerald" data-step="1">
+              <div class="box-num" style="color:var(--emerald);">REDUCCIÓN DE SUPERFICIE DE ATAQUE</div>
+              <h3>Evaluación de Exposición Pública</h3>
+              <p style="margin-top:8px;">Auditoría defensiva de toda la información organizacional accesible en Internet:</p>
+              <ul>
+                <li>Revisar redes sociales y exposición pública de empleados clave.</li>
+                <li>Identificar <strong>activos conectados a Internet</strong> y verificar <strong>registros DNS</strong>.</li>
+                <li>Localizar y dar de baja <strong>portales de acceso antiguos</strong> o sin mantenimiento.</li>
+                <li>Complementar con <strong>formación en seguridad</strong> contra phishing.</li>
+              </ul>
+            </article>
+            <article class="card box step-item" data-step="2">
+              <div class="box-num">INTELIGENCIA DE NEGOCIO Y RIESGO</div>
+              <h3>Aplicaciones en la Empresa</h3>
+              <ul>
+                <li><strong>Seguridad Proactiva:</strong> Detectar filtración de credenciales, fuga de información confidencial por empleados o planificación de ataques.</li>
+                <li><strong>Inteligencia Competitiva:</strong> Monitorear redes sociales y movimientos de la competencia para reforzar estrategias de mercado.</li>
+                <li><strong>Enriquecimiento de Datos:</strong> Conocer mejor el entorno y necesidades de los clientes.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 05 -->
+      <section class="slide" hidden data-section="1" data-title="Los 4 Roles Asociados al OSINT"
+        data-cues='[
+          "Cuatro perfiles especializados explotan OSINT en ciberseguridad con objetivos complementarios.",
+          "Analista de Amenazas Estratégicas: Evalúa información interna expuesta en Internet por la organización y sus empleados.",
+          "Analista de Amenazas Tácticas: Sigue técnicas de atacantes y recopila IoCs públicos para adaptar las defensas.",
+          "Analista de Seguridad (SOC) y Pentester / Red Teamer: Verifican reputación de IoCs, cuentas falsas y perfilan objetivos."
+        ]'>
+        <div class="eyebrow">01 · ROLES ASOCIADOS AL OSINT</div>
+        <h2>Los <span class="accent">4 Roles</span> Asociados al OSINT</h2>
+        <p class="lead">Funciones específicas desde el análisis estratégico y táctico hasta el triaje SOC y Red Teaming.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">ROL 01 · AMENAZAS ESTRATÉGICAS</div>
+              <h3>Analista de Amenazas Estratégicas</h3>
+              <p style="margin-top:6px;">Evalúa la información expuesta en Internet por la propia organización (datos de sistemas internos, publicaciones de empleados) para identificar riesgos que los atacantes puedan aprovechar.</p>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">ROL 02 · AMENAZAS TÁCTICAS</div>
+              <h3>Analista de Amenazas Tácticas</h3>
+              <p style="margin-top:6px;">Obtiene inteligencia sobre posibles atacantes, sigue sus técnicas y adapta las defensas. Recopila <strong>Indicadores de Compromiso (IoC)</strong> desde fuentes públicas para medir exposición interna.</p>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">ROL 03 · DEFENSA OPERATIVA SOC</div>
+              <h3>Analista de Seguridad</h3>
+              <p style="margin-top:6px;">Usa OSINT para verificar la <strong>reputación de IoCs</strong> (IPs, correos, hashes de archivos) e investigar cuentas falsas en redes sociales empleadas en ataques de ingeniería social.</p>
+            </article>
+            <article class="card box step-item tone-rose" data-step="4">
+              <div class="box-num" style="color:var(--rose);">ROL 04 · SEGURIDAD OFENSIVA</div>
+              <h3>Pentester / Red Teamer</h3>
+              <p style="margin-top:6px;">Recopila información sobre sistemas internos y empleados de la empresa objetivo para personalizar ataques, reducir su detección (ruido) y elevar la eficacia de las auditorías.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 06 -->
+      <section class="slide" hidden data-section="2" data-title="El Ciclo de Inteligencia: Visión General y Etapas 1–2"
+        data-cues='[
+          "Iniciamos el segundo bloque: El Ciclo de Inteligencia para convertir datos crudos en conocimiento accionable.",
+          "Es un proceso iterativo que identifica, clasifica y organiza grandes volúmenes de datos para responder preguntas clave.",
+          "Etapa 1 (Planificación y Dirección): Define el horizonte, propósito y tipo de información buscada.",
+          "Etapa 2 (Recopilación): Selecciona procesos y ejecuta técnicas OSINT para obtener los datos necesarios."
+        ]'>
+        <div class="eyebrow">02 · CICLO DE INTELIGENCIA (PARTE 1)</div>
+        <h2>Modelo Iterativo: <span class="accent">Planificación (01)</span> y <span class="accent-amber">Recopilación (02)</span></h2>
+        <p class="lead">Transformar grandes volúmenes de datos sin procesar en informes claros para la toma de decisiones.</p>
+        <div class="stage-body">
+          <div class="card" style="padding:14px; margin-bottom:14px;">
+            <svg viewBox="0 0 1120 120" width="100%" height="106" aria-label="Ciclo de Inteligencia en 5 etapas">
+              <g class="svg-node" data-step="1">
+                <rect x="10" y="10" width="195" height="96" rx="12" fill="rgba(99,223,236,0.14)" stroke="#63dfec" stroke-width="2"/>
+                <text x="107" y="36" text-anchor="middle" fill="#63dfec" font-family="Fira Code, monospace" font-size="11" font-weight="700">01 · ACTIVA</text>
+                <text x="107" y="58" text-anchor="middle" fill="#ecf3fa" font-size="13" font-weight="700">Planificación y Dirección</text>
+                <text x="107" y="78" text-anchor="middle" fill="#96aabd" font-size="11">Propósito y alcance</text>
+
+                <rect x="235" y="10" width="195" height="96" rx="12" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="2"/>
+                <text x="332" y="36" text-anchor="middle" fill="#fcd34d" font-family="Fira Code, monospace" font-size="11" font-weight="700">02 · ACTIVA</text>
+                <text x="332" y="58" text-anchor="middle" fill="#ecf3fa" font-size="13" font-weight="700">Recopilación</text>
+                <text x="332" y="78" text-anchor="middle" fill="#96aabd" font-size="11">Captura de datos</text>
+              </g>
+              <g class="svg-node" data-step="2">
+                <rect x="460" y="10" width="195" height="96" rx="12" fill="#101e2c" stroke="rgba(151,186,215,0.3)" stroke-width="1.5"/>
+                <text x="557" y="36" text-anchor="middle" fill="#96aabd" font-family="Fira Code, monospace" font-size="11">03 · SIGUIENTE</text>
+                <text x="557" y="58" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="600">Tratamiento</text>
+                <text x="557" y="78" text-anchor="middle" fill="#96aabd" font-size="11">Filtrado y validación</text>
+
+                <rect x="685" y="10" width="195" height="96" rx="12" fill="#101e2c" stroke="rgba(151,186,215,0.3)" stroke-width="1.5"/>
+                <text x="782" y="36" text-anchor="middle" fill="#96aabd" font-family="Fira Code, monospace" font-size="11">04 · SIGUIENTE</text>
+                <text x="782" y="58" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="600">Análisis</text>
+                <text x="782" y="78" text-anchor="middle" fill="#96aabd" font-size="11">Producto coherente</text>
+
+                <rect x="910" y="10" width="200" height="96" rx="12" fill="#101e2c" stroke="rgba(151,186,215,0.3)" stroke-width="1.5"/>
+                <text x="1010" y="36" text-anchor="middle" fill="#96aabd" font-family="Fira Code, monospace" font-size="11">05 · SIGUIENTE</text>
+                <text x="1010" y="58" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="600">Difusión</text>
+                <text x="1010" y="78" text-anchor="middle" fill="#96aabd" font-size="11">Entrega a clientes</text>
+              </g>
+            </svg>
+          </div>
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">ETAPA 01 · DEFINICIÓN DEL HORIZONTE</div>
+              <h3>Planificación y Dirección</h3>
+              <p style="margin-top:6px;">Elemento crucial que define el rumbo de la investigación: determina el <strong>propósito exacto</strong>, las preguntas a responder y el tipo de información requerida.</p>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">ETAPA 02 · OBTENCIÓN DE DATOS</div>
+              <h3>Recopilación</h3>
+              <p style="margin-top:6px;">Selección de fuentes y ejecución de técnicas OSINT para recolectar los datos crudos necesarios para sostener la operación de inteligencia.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 07 -->
+      <section class="slide" hidden data-section="2" data-title="El Ciclo de Inteligencia: Etapas 3, 4 y 5"
+        data-cues='[
+          "Completamos el Ciclo de Inteligencia con las tres fases que convierten datos en decisiones.",
+          "Etapa 3 (Tratamiento): Decodificación, descifrado, validación y evaluación para filtrar ruido.",
+          "Etapa 4 (Análisis): Integración de hallazgos para responder el problema inicial y redactar el informe.",
+          "Etapa 5 (Difusión): Entrega del producto de inteligencia a los interesados para tomar decisiones informadas."
+        ]'>
+        <div class="eyebrow">02 · CICLO DE INTELIGENCIA (PARTE 2)</div>
+        <h2>Transformación y Entrega: <span class="accent-purple">Tratamiento (03)</span>, <span class="accent-emerald">Análisis (04)</span> y <span class="accent">Difusión (05)</span></h2>
+        <p class="lead">Filtrado técnico, generación de conocimiento estructurado y entrega a los tomadores de decisión.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item tone-purple" data-step="1">
+              <div class="box-num" style="color:var(--purple);">ETAPA 03 · LIMPIEZA Y VALIDACIÓN</div>
+              <h3>Tratamiento de Datos</h3>
+              <p style="margin-top:8px;">Aplicación de técnicas de <strong>decodificación, descifrado, validación y evaluación</strong> para filtrar grandes volúmenes de datos e identificar lo realmente útil.</p>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">ETAPA 04 · INTELIGENCIA SIGNIFICATIVA</div>
+              <h3>Análisis</h3>
+              <p style="margin-top:8px;">Integrar la información filtrada para resolver la pregunta inicial y construir un <strong>producto de inteligencia coherente</strong> (informe, presentación) que explique claramente el proceso.</p>
+            </article>
+            <article class="card box step-item" data-step="3">
+              <div class="box-num">ETAPA 05 · ACCIÓN Y FEEDBACK</div>
+              <h3>Difusión a los Clientes</h3>
+              <p style="margin-top:8px;">Entregar el informe final a las partes interesadas (dirección, SOC, clientes) para que tomen <strong>decisiones informadas</strong> al abordar el problema original.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 08 -->
+      <section class="slide" hidden data-section="3" data-title="Herramientas OSINT: Recon-ng (Instalación de Módulos)"
+        data-cues='[
+          "Iniciamos el tercer bloque: Herramientas Prácticas de OSINT (Recon-ng, Google Dorks y OSINT Framework).",
+          "Recon-ng es un framework modular en consola diseñado para realizar reconocimiento web abierto de forma rápida y exhaustiva.",
+          "Paso 1 en consola: Buscar módulos disponibles en el marketplace e instalar el módulo deseado (ej. hackertarget)."
+        ]'>
+        <div class="eyebrow">03 · HERRAMIENTAS DE OSINT · RECON-NG (PARTE 1)</div>
+        <h2>Recon-ng: <span class="accent">Búsqueda e Instalación de Módulos</span></h2>
+        <p class="lead">Framework de reconocimiento web modular en consola con flujo de trabajo estilo Metasploit.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">ARQUITECTURA MODULAR</div>
+              <h3>¿Qué es Recon-ng?</h3>
+              <p style="margin-top:8px;">Entorno potente en línea de comandos para automatizar reconocimiento OSINT sobre dominios, contactos, subdominios y hosts.</p>
+              <ul>
+                <li><strong>Marketplace integrado:</strong> Permite buscar e instalar módulos específicos según la fuente abierta a consultar (HackerTarget, Censys, Bing, etc.).</li>
+                <li><strong>Base de datos interna:</strong> Almacena automáticamente los hosts e IPs descubiertos.</li>
+              </ul>
+            </article>
+            <div class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">CONSOLA RECON-NG · PASO 1</div>
+              <div class="cli-box">
+                <span class="cli-comment"># Listar todos los módulos disponibles</span><br>
+                <span class="cli-out">[recon-ng][default] &gt;</span> <span class="cli-cmd">marketplace search</span><br><br>
+                <span class="cli-comment"># Filtrar módulos de HackerTarget</span><br>
+                <span class="cli-out">[recon-ng][default] &gt;</span> <span class="cli-cmd">marketplace search hacker</span><br><br>
+                <span class="cli-comment"># Instalar módulo de enumeración de hosts/dominios</span><br>
+                <span class="cli-out">[recon-ng][default] &gt;</span> <span class="cli-cmd">marketplace install recon/domains-hosts/hackertarget</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 09 -->
+      <section class="slide" hidden data-section="3" data-title="Herramientas OSINT: Recon-ng (Ejecución y Resultados)"
+        data-cues='[
+          "Una vez instalado el módulo en Recon-ng, lo cargamos, configuramos el dominio objetivo y ejecutamos.",
+          "Secuencia de ejecución: modules load -> options list -> options set SOURCE duoc.cl -> run.",
+          "Resultados: El comando show hosts despliega la tabla completa de subdominios y direcciones IP descubiertas (ej. 50 hosts)."
+        ]'>
+        <div class="eyebrow">03 · HERRAMIENTAS DE OSINT · RECON-NG (PARTE 2)</div>
+        <h2>Recon-ng: <span class="accent">Configuración, Ejecución y Tabla de Hosts</span></h2>
+        <p class="lead">Enumeración pasiva de subdominios e IPs públicas mediante <span class="mono">options set SOURCE</span> y <span class="mono">show hosts</span>.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <div class="card box step-item" data-step="1">
+              <div class="box-num">CONSOLA RECON-NG · PASO 2 (EJECUCIÓN)</div>
+              <div class="cli-box">
+                <span class="cli-out">[recon-ng][default] &gt;</span> <span class="cli-cmd">modules load recon/domains-hosts/hackertarget</span><br>
+                <span class="cli-out">[recon-ng][default][hackertarget] &gt;</span> <span class="cli-cmd">options list</span><br>
+                <span class="cli-out">[recon-ng][default][hackertarget] &gt;</span> <span class="cli-cmd">options set SOURCE duoc.cl</span><br>
+                <span class="cli-comment">SOURCE =&gt; duoc.cl</span><br>
+                <span class="cli-out">[recon-ng][default][hackertarget] &gt;</span> <span class="cli-cmd">run</span><br>
+                <span class="cli-comment">[*] 50 total (50 new) hosts found.</span><br>
+                <span class="cli-out">[recon-ng][default][hackertarget] &gt;</span> <span class="cli-cmd">show hosts</span>
+              </div>
+            </div>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">SALIDA ESTRUCTURADA EN BASE DE DATOS</div>
+              <h3>Resultados de <span class="mono">show hosts</span></h3>
+              <p style="margin-top:6px;">Recon-ng consolida cada hallazgo con <em>rowid, host, ip_address, region, country, lat/long</em> y módulo origen:</p>
+              <ul>
+                <li><span class="mono">arete.duoc.cl</span> → <span class="mono">44.235.2.191</span></li>
+                <li><span class="mono">bdrealtimeescuelait.duoc.cl</span> → <span class="mono">181.118.166.207</span></li>
+                <li><span class="mono">centrodeinnovacion.duoc.cl</span> → <span class="mono">162.241.253.72</span></li>
+                <li><span class="mono">evaluaciondocente.duoc.cl</span> → <span class="mono">200.27.54.151</span></li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10 -->
+      <section class="slide" hidden data-section="3" data-title="Google Dorks: Concepto y Operadores Básicos"
+        data-cues='[
+          "Los Google Dorks son consultas con operadores especiales (operador:keyword) para filtrar información indexada específica.",
+          "1. Búsqueda de archivos (filetype:): Ejemplo «cybersecurity filetype:pdf» localiza documentos PDF indexados.",
+          "2. Enumeración pasiva de subdominios (site: -site:): Ejemplo «site:facebook.com -site:www.facebook.com».",
+          "3. Búsqueda en URL (inurl:): Ejemplo «inurl:admin» descubre portales de inicio de sesión administrativos."
+        ]'>
+        <div class="eyebrow">03 · HERRAMIENTAS DE OSINT · GOOGLE DORKS (PARTE 1)</div>
+        <h2>Google Dorks: <span class="accent">Archivos, Subdominios y Portales</span></h2>
+        <p class="lead">Uso de operadores <span class="mono">filetype:</span>, <span class="mono">site:</span> e <span class="mono">inurl:</span> para reconocimiento pasivo.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">01 · ARCHIVOS POR EXTENSIÓN</div>
+              <h3>Operador <span class="mono">filetype:</span></h3>
+              <p style="margin-top:8px;">Recupera documentos específicos indexados en dominios públicos.</p>
+              <div class="cli-box">
+                <span class="cli-cmd">cybersecurity filetype:pdf</span>
+              </div>
+              <p style="margin-top:8px;">Útil para auditar informes, manuales o planillas expuestas por error.</p>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">02 · SUBDOMINIOS PASIVOS</div>
+              <h3>Operador <span class="mono">site:</span> + Exclusión</h3>
+              <p style="margin-top:8px;">Enumera subdominios activos excluyendo el portal principal <span class="mono">www</span>:</p>
+              <div class="cli-box">
+                <span class="cli-cmd">site:facebook.com -site:www.facebook.com</span>
+              </div>
+              <p style="margin-top:8px;">Revela subdominios como <span class="mono">developers.</span> o <span class="mono">pay.</span></p>
+            </article>
+            <article class="card box step-item tone-rose" data-step="3">
+              <div class="box-num" style="color:var(--rose);">03 · PORTALES Y RUTAS</div>
+              <h3>Operador <span class="mono">inurl:</span></h3>
+              <p style="margin-top:8px;">Filtra palabras clave dentro de la dirección URL:</p>
+              <div class="cli-box">
+                <span class="cli-cmd">inurl:admin</span>
+              </div>
+              <p style="margin-top:8px;">Permite localizar paneles de login expuestos para reforzar su control de acceso.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11 -->
+      <section class="slide" hidden data-section="3" data-title="Google Dorks: Catálogo Avanzado de Auditoría"
+        data-cues='[
+          "Revisemos el catálogo completo de Google Dorks avanzados para auditoría de exposición.",
+          "Parámetros y Listados: inurl:php?=id1 e intext:nombre intext:email intext:DNI (ext:pdf | ext:txt | ext:xlsx | ext:docx).",
+          "Directorios Abiertos y Puertos: intitle:\"index of\" inurl:ftp /admin /backup /config e inurl:8080.",
+          "Autenticación, Paneles e IoT/Cámaras: intitle:\"Login\", intitle:\"Control Panel\", Smart TV, Router Login y cámaras AXIS."
+        ]'>
+        <div class="eyebrow">03 · HERRAMIENTAS DE OSINT · GOOGLE DORKS (PARTE 2)</div>
+        <h2>Catálogo Avanzado de <span class="accent">Google Dorks</span></h2>
+        <p class="lead">Consultas combinadas (<span class="mono">intitle:</span>, <span class="mono">intext:</span>, <span class="mono">inurl:</span>, <span class="mono">ext:</span>) para detectar fugas y servicios expuestos.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <div class="card box step-item" data-step="1">
+              <div class="box-num">PARÁMETROS, LISTADOS Y DIRECTORIOS ABIERTOS</div>
+              <div class="cli-box">
+                <span class="cli-comment"># Parámetros URL y listados de datos personales</span><br>
+                <span class="cli-cmd">inurl:php?=id1</span><br>
+                <span class="cli-cmd">intext:nombre intext:email intext:DNI (ext:pdf | ext:txt | ext:xlsx | ext:docx) intitle:lista</span><br><br>
+                <span class="cli-comment"># Servidores FTP, puertos 8080 y directorios expuestos</span><br>
+                <span class="cli-cmd">intitle:"index of" inurl:ftp</span><br>
+                <span class="cli-cmd">inurl:8080 -intext:8080</span><br>
+                <span class="cli-cmd">intitle:"index of" inurl:/backup</span> <span class="cli-comment">(o /admin, /config)</span>
+              </div>
+            </div>
+            <div class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">PANELES DE CONTROL, IOT Y CÁMARAS IP</div>
+              <div class="cli-box">
+                <span class="cli-comment"># Autenticación y paneles administrativos</span><br>
+                <span class="cli-cmd">intitle:"Login" inurl:/admin</span> | <span class="cli-cmd">inurl:"/admin/login.php"</span><br>
+                <span class="cli-cmd">intitle:"Control Panel" inurl:/cpanel</span><br><br>
+                <span class="cli-comment"># Dispositivos IoT y cámaras expuestas</span><br>
+                <span class="cli-cmd">intitle:"Smart TV" inurl:/cgi-bin/login</span><br>
+                <span class="cli-cmd">intitle:"Router Login" inurl:/login</span><br>
+                <span class="cli-cmd">intitle:"view/index.shtml"</span> | <span class="cli-cmd">intitle:"Live View /-AXIS"</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12 -->
+      <section class="slide" hidden data-section="3" data-title="OSINT Framework (osintframework.com)"
+        data-cues='[
+          "OSINT Framework (https://osintframework.com) es un directorio interactivo con cientos de fuentes clasificadas.",
+          "Permite navegar en árbol según el indicador inicial disponible: Username, Email, Domain, IP/MAC, Imágenes o Redes.",
+          "Ejemplo práctico: En Email Address -> Breach Data encontramos Have I Been Pwned, Hudson Rock y DeHashed."
+        ]'>
+        <div class="eyebrow">03 · HERRAMIENTAS DE OSINT · DIRECTORIO TAXONÓMICO</div>
+        <h2>OSINT Framework (<span class="accent">osintframework.com</span>)</h2>
+        <p class="lead">Árbol interactivo de cientos de fuentes abiertas organizadas por tipo de dato inicial.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">RAMA 01 · PERSONAS Y CUENTAS</div>
+              <h3>Identidad y Brechas</h3>
+              <ul>
+                <li><strong>Username &amp; People Search:</strong> Rastreo de alias en múltiples plataformas.</li>
+                <li><strong>Email Address → Breach Data:</strong> <em>Have I Been Pwned, Hudson Rock, DeHashed</em> para verificar filtraciones.</li>
+                <li><strong>Social Networks &amp; Messaging:</strong> Perfiles y canales abiertos.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">RAMA 02 · INFRAESTRUCTURA Y ARCHIVOS</div>
+              <h3>Dominios, IPs y Metadatos</h3>
+              <ul>
+                <li><strong>Domain Name &amp; IP/MAC:</strong> WHOIS, DNS pasivo, subdominios y geolocalización.</li>
+                <li><strong>Images / Videos / Docs:</strong> Visores de metadatos EXIF y búsqueda inversa.</li>
+                <li><strong>Archives:</strong> Versiones históricas de sitios web (ej. Wayback Machine).</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">RAMA 03 · INTELIGENCIA ESPECIALIZADA</div>
+              <h3>Dark Web y Registros Públicos</h3>
+              <ul>
+                <li><strong>Public &amp; Business Records:</strong> Registros mercantiles y legales abiertos.</li>
+                <li><strong>Dark Web &amp; Digital Currency:</strong> Buscadores .onion y exploradores de blockchain.</li>
+                <li><strong>Encoding / Decoding:</strong> Utilidades de conversión de datos.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13 -->
+      <section class="slide" hidden data-section="4" data-title="Las 3 Regiones de Internet: Clear, Deep y Dark Web"
+        data-cues='[
+          "Iniciamos el cuarto bloque: Introducción a la Dark Web y Monitoreo en TOR.",
+          "Internet se divide en tres regiones: Clear Web (Surface Web), Deep Web (~96% del contenido) y Dark Web.",
+          "Clear Web: Sitios públicos indexados a gran escala por motores como Google y Bing (Wikipedia, noticias, e-commerce).",
+          "Deep Web: Contenido no indexado o protegido por credenciales (banca online, correos, historiales médicos, bases académicas)."
+        ]'>
+        <div class="eyebrow">04 · INTRODUCCIÓN A LA DARK WEB</div>
+        <h2>Anatomía de Internet: <span class="accent">Clear Web</span> vs <span class="accent-amber">Deep Web</span></h2>
+        <p class="lead">Por qué la Deep Web representa ~96% de Internet y no debe confundirse con la Dark Web.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">CAPA 01 · SURFACE / INDEXED WEB (~4%)</div>
+              <h3>Clear Web</h3>
+              <p style="margin-top:8px;">Sitios públicos diseñados para acceso abierto e indexados masivamente por motores de búsqueda convencionales (Google, Bing).</p>
+              <ul>
+                <li><strong>Características:</strong> Dominios estándar (<span class="mono">.com, .cl, .org, .uk</span>), sin requisitos de software especial ni listas blancas de IP.</li>
+                <li><strong>Ejemplos:</strong> Wikipedia, medios de prensa, YouTube, e-commerce público.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">CAPA 02 · WEB SUBTERRÁNEA / INVISIBLE (~96%)</div>
+              <h3>Deep Web (400x–550x mayor)</h3>
+              <p style="margin-top:8px;">Parte de Internet <strong>no indexada</strong> por buscadores convencionales debido a controles de autenticación o bloqueo de rastreadores.</p>
+              <ul>
+                <li><strong>Aclaración clave:</strong> Iniciar sesión en tu banca en línea, correo o cuenta de Amazon es navegar en la Deep Web.</li>
+                <li><strong>Ejemplos:</strong> Registros médicos, financieros, bases académicas, foros privados e intranets corporativas.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 14 -->
+      <section class="slide" hidden data-section="4" data-title="Dark Web (.onion): Definición y Beneficios Legítimos"
+        data-cues='[
+          "La Dark Web es una red superpuesta enfocada en el anonimato que utiliza el dominio de nivel superior .onion.",
+          "Marco legal: Acceder a la Dark Web no es ilegal, pero consumir o participar en actividades ilícitas sí constituye delito.",
+          "3 Usos legítimos clave: 1. Inteligencia de amenazas (CTI), 2. Libertad de expresión contra censura y 3. Privacidad."
+        ]'>
+        <div class="eyebrow">04 · INTRODUCCIÓN A LA DARK WEB</div>
+        <h2>La <span class="accent-rose">Dark Web (.onion)</span>: Concepto y Usos Legítimos</h2>
+        <p class="lead">Por qué los analistas de ciberseguridad, periodistas y defensores de derechos humanos utilizan redes ocultas.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item tone-rose" data-step="1">
+              <div class="box-num" style="color:var(--rose);">CAPA 03 · REDES ANÓNIMAS (.ONION)</div>
+              <h3>¿Qué caracteriza a la Dark Web?</h3>
+              <ul>
+                <li><strong>Dominios <span class="mono">.onion</span>:</strong> No son indexados por Google ni accesibles desde navegadores tradicionales como Chrome.</li>
+                <li><strong>Acceso directo:</strong> Requiere conocer la dirección exacta <span class="mono">.onion</span> o usar directorios/buscadores especializados.</li>
+                <li><strong>Distinción legal:</strong> El acceso técnico es legal, pero la interacción con operaciones ilícitas es delito.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">3 BENEFICIOS LEGÍTIMOS</div>
+              <h3>Inteligencia, Libertad y Privacidad</h3>
+              <ul>
+                <li><strong>1. Inteligencia de Amenazas (CTI):</strong> Detectar venta de exploits/malware, brechas de datos y planificación de ataques para alertar a la organización.</li>
+                <li><strong>2. Libertad de expresión:</strong> Eludir censura gubernamental y bloqueos informativos.</li>
+                <li><strong>3. Privacidad:</strong> Enmascarar la dirección IP mediante múltiples saltos cifrados.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 15 -->
+      <section class="slide" hidden data-section="4" data-title="¿Qué es TOR? Enrutamiento Cebolla (Onion Routing)"
+        data-cues='[
+          "TOR (The Onion Router) nació en los años 90 en el Laboratorio de Investigación Naval de EE. UU. para proteger comunicaciones.",
+          "En octubre de 2002 se liberó como software libre de código abierto, impulsando una red descentralizada de nodos voluntarios.",
+          "Enrutamiento en cebolla: En vez de ir directo (A -> B), el tráfico viaja cifrado por múltiples nodos (A -> C -> J -> K -> B)."
+        ]'>
+        <div class="eyebrow">04 · ARQUITECTURA DE LA RED TOR</div>
+        <h2>¿Qué es <span class="accent">TOR</span> y Cómo Funciona el <span class="accent-purple">Onion Routing</span>?</h2>
+        <p class="lead">Cifrado multicapa sobre una red descentralizada de nodos voluntarios.</p>
+        <div class="stage-body">
+          <div class="card" style="padding:14px; margin-bottom:14px;">
+            <svg viewBox="0 0 1120 120" width="100%" height="106" aria-label="Enrutamiento cebolla TOR">
+              <g class="svg-node" data-step="1">
+                <rect x="20" y="18" width="170" height="84" rx="12" fill="#101e2c" stroke="#63dfec" stroke-width="2"/>
+                <text x="105" y="48" text-anchor="middle" fill="#63dfec" font-family="Fira Code, monospace" font-size="12" font-weight="700">ORIGEN (A)</text>
+                <text x="105" y="70" text-anchor="middle" fill="#ecf3fa" font-size="12">Tor Browser</text>
+                <text x="105" y="86" text-anchor="middle" fill="#96aabd" font-size="10">Cifrado multicapa</text>
+              </g>
+              <g class="svg-node" data-step="2">
+                <line x1="190" y1="60" x2="255" y2="60" stroke="#63dfec" stroke-width="2" class="flow-line"/>
+                <rect x="255" y="18" width="170" height="84" rx="12" fill="#101e2c" stroke="#a78bfa" stroke-width="1.8"/>
+                <text x="340" y="48" text-anchor="middle" fill="#c4b5fd" font-family="Fira Code, monospace" font-size="11" font-weight="700">NODO GUARDIA (C)</text>
+                <text x="340" y="70" text-anchor="middle" fill="#cbd5e1" font-size="11">Conoce IP A,</text>
+                <text x="340" y="86" text-anchor="middle" fill="#96aabd" font-size="10">ignora destino B</text>
+
+                <line x1="425" y1="60" x2="490" y2="60" stroke="#a78bfa" stroke-width="2" class="flow-line"/>
+                <rect x="490" y="18" width="170" height="84" rx="12" fill="#101e2c" stroke="#a78bfa" stroke-width="1.8"/>
+                <text x="575" y="48" text-anchor="middle" fill="#c4b5fd" font-family="Fira Code, monospace" font-size="11" font-weight="700">NODO MEDIO (J)</text>
+                <text x="575" y="70" text-anchor="middle" fill="#cbd5e1" font-size="11">Retransmite tráfico</text>
+                <text x="575" y="86" text-anchor="middle" fill="#96aabd" font-size="10">cifrado entre nodos</text>
+
+                <line x1="660" y1="60" x2="725" y2="60" stroke="#f59e0b" stroke-width="2" class="flow-line"/>
+                <rect x="725" y="18" width="170" height="84" rx="12" fill="#101e2c" stroke="#f59e0b" stroke-width="1.8"/>
+                <text x="810" y="48" text-anchor="middle" fill="#fcd34d" font-family="Fira Code, monospace" font-size="11" font-weight="700">NODO SALIDA (K)</text>
+                <text x="810" y="70" text-anchor="middle" fill="#cbd5e1" font-size="11">Descifra última capa,</text>
+                <text x="810" y="86" text-anchor="middle" fill="#96aabd" font-size="10">ignora origen A</text>
+              </g>
+              <g class="svg-node" data-step="3">
+                <line x1="895" y1="60" x2="950" y2="60" stroke="#10b981" stroke-width="2" class="flow-line"/>
+                <rect x="950" y="18" width="150" height="84" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="2"/>
+                <text x="1025" y="48" text-anchor="middle" fill="#6ee7b7" font-family="Fira Code, monospace" font-size="12" font-weight="700">DESTINO (B)</text>
+                <text x="1025" y="70" text-anchor="middle" fill="#ecf3fa" font-size="11">Servicio .onion</text>
+                <text x="1025" y="86" text-anchor="middle" fill="#96aabd" font-size="10">o Clear Web</text>
+              </g>
+            </svg>
+          </div>
+          <div class="grid-2">
+            <article class="card box-sm step-item" data-step="1">
+              <div class="box-num">ORIGEN HISTÓRICO</div>
+              <p>Creado en los años 90 por <strong>D. Goldschlag, M. Reed y P. Syverson</strong> (U.S. Naval Research Lab) y liberado como código abierto en <strong>octubre de 2002</strong>.</p>
+            </article>
+            <article class="card box-sm step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">NAVEGACIÓN PRIVADA</div>
+              <p>Tor Browser (<span class="mono">torproject.org</span>) también permite visitar sitios normales con DuckDuckGo bloqueando rastreadores y borrando cookies al cerrar.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 16 -->
+      <section class="slide" hidden data-section="4" data-title="Seguridad Operacional (OPSEC) al Acceder a la Dark Web"
+        data-cues='[
+          "Antes de investigar en la Dark Web, todo analista debe aplicar estrictas medidas de Seguridad Operacional (OPSEC).",
+          "1. No existe 100% anonimato: Agencias policiales monitorean foros y analizan conexiones hacia sitios ilícitos.",
+          "2. Higiene del entorno: Sistema operativo y Tor Browser totalmente parcheados, antivirus activo y preferiblemente máquina virtual aislada.",
+          "3. Cero interacción riesgosa: No hacer clic en enlaces desconocidos, no descargar archivos y prepararse para contenido explícito."
+        ]'>
+        <div class="eyebrow">04 · SEGURIDAD OPERACIONAL (OPSEC)</div>
+        <h2>Precauciones Críticas al <span class="accent-rose">Investigar en la Dark Web</span></h2>
+        <p class="lead">Reglas de contención técnica y legal para analistas de inteligencia de amenazas.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item tone-rose" data-step="1">
+              <div class="box-num" style="color:var(--rose);">01 · REALIDAD DEL ANONIMATO</div>
+              <h3>Vigilancia y Contenido</h3>
+              <ul>
+                <li><strong>No hay 100% anonimato:</strong> Organismos de aplicación de la ley monitorean foros y nodos.</li>
+                <li>Alta probabilidad de encontrar material ofensivo o explícito; mantener estricto enfoque profesional.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">02 · HARDENING DEL ENTORNO</div>
+              <h3>Actualización y Antimalware</h3>
+              <ul>
+                <li>Sistema operativo con todos los <strong>parches de seguridad</strong> al día.</li>
+                <li><strong>Tor Browser oficial</strong> (<span class="mono">torproject.org</span>) actualizado y solución antivirus activa (idealmente en VM dedicada).</li>
+              </ul>
+            </article>
+            <article class="card box step-item" data-step="3">
+              <div class="box-num">03 · NAVEGACIÓN DEFENSIVA</div>
+              <h3>Cero Descargas ni Clics Ciegos</h3>
+              <ul>
+                <li>No hacer clic en enlaces desconocidos ni navegar fuera del objetivo de investigación.</li>
+                <li><strong>Jamás descargar archivos</strong> o ejecutables desde sitios <span class="mono">.onion</span>.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 17 -->
+      <section class="slide" hidden data-section="4" data-title="Ecosistema .onion: Sitios Legítimos, Directorios y Buscadores"
+        data-cues='[
+          "Revisemos ejemplos reales del ecosistema .onion mostrados en el laboratorio de la clase.",
+          "Presencia oficial legítima: Facebook en TOR (facebookcorewwwi.onion) y SecureDrop (secrdrop5wyphb5x.onion) para periodistas y denunciantes.",
+          "Directorios y Buscadores ocultos: The Hidden Wiki (thehidden-wiki.org) y el buscador Torch (3.5+ millones de documentos)."
+        ]'>
+        <div class="eyebrow">04 · EXPLORACIÓN DE LA DARK WEB · ECOSISTEMA .ONION</div>
+        <h2>Sitios Legítimos, <span class="accent">Directorios</span> y <span class="accent-amber">Buscadores .onion</span></h2>
+        <p class="lead">Servicios oficiales de privacidad, buzones de denuncia segura y motores de búsqueda ocultos.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">SERVICIOS LEGÍTIMOS EN TOR</div>
+              <h3>Facebook .onion y SecureDrop</h3>
+              <ul>
+                <li><strong>Facebook en TOR (<span class="mono">facebookcorewwwi.onion</span>):</strong> Acceso oficial cifrado extremo a extremo sobre la red cebolla.</li>
+                <li><strong>SecureDrop (<span class="mono">secrdrop5wyphb5x.onion</span>):</strong> Canal seguro donde denunciantes (<em>whistleblowers</em>) y periodistas intercambian documentos de forma anónima.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">ÍNDICES Y MOTORES DE BÚSQUEDA</div>
+              <h3>The Hidden Wiki y Torch</h3>
+              <ul>
+                <li><strong>The Hidden Wiki (<span class="mono">thehidden-wiki.org</span>):</strong> Índice comunitario con enlaces categorizados de servicios <span class="mono">.onion</span>.</li>
+                <li><strong>Buscador Torch (<span class="mono">xmh57jrknzkhv6y3...onion</span>):</strong> Motor de búsqueda de la Dark Web con más de 3,5 millones de páginas indexadas.</li>
+                <li><strong>Volatilidad:</strong> Muchos sitios <span class="mono">.onion</span> no tienen disponibilidad 24/7 y desaparecen o rotan dominios.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 18 -->
+      <section class="slide" hidden data-section="4" data-title="Del Clear Web al Dark Web: Rastreo de Grupos Ransomware"
+        data-cues='[
+          "¿Cómo encuentran los analistas CTI las direcciones .onion actuales de los grupos de ransomware sin navegar a ciegas?",
+          "Puente desde Clear Web: Búsquedas en Google y comunidades de investigación en Reddit (ej. r/Malware) publican listados de páginas de extorsión.",
+          "Sitios de Extorsión (DLS - Data Leak Sites): Black Basta, RansomHub, Cactus y Akira publican cuentas regresivas y volúmenes robados."
+        ]'>
+        <div class="eyebrow">04 · INTELIGENCIA DE AMENAZAS (CTI) APLICADA</div>
+        <h2>Puente Clear Web → Dark Web: <span class="accent-rose">Sitios de Extorsión Ransomware</span></h2>
+        <p class="lead">Monitoreo temprano de filtraciones corporativas en <em>Data Leak Sites</em> (Black Basta, RansomHub, Cactus, Akira).</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">01 · DESCUBRIMIENTO DESDE CLEAR WEB</div>
+              <h3>Google y Comunidades CTI (<span class="mono">r/Malware</span>)</h3>
+              <p style="margin-top:8px;">Antes de abrir TOR, los investigadores ubican direcciones <span class="mono">.onion</span> actualizadas mediante fuentes abiertas:</p>
+              <ul>
+                <li>Consultas en buscadores (ej. <span class="mono">lockbit 3 onion</span>) y boletines de ciberseguridad (Una Al Día, Metabase Q).</li>
+                <li>Listados curados en comunidades técnicas como <strong>Reddit (<span class="mono">r/Malware</span>)</strong> con las PR pages de grupos activos.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-rose" data-step="2">
+              <div class="box-num" style="color:var(--rose);">02 · ANÁLISIS DE DATA LEAK SITES (DLS)</div>
+              <h3>Anatomía de un Portal de Extorsión</h3>
+              <ul>
+                <li><strong>Black Basta y RansomHub:</strong> Muestran fichas por empresa víctima, contador regresivo de publicación, visitas y tamaño de datos robados (ej. 100 GB – 1.3 TB).</li>
+                <li><strong>Cactus y Akira:</strong> Detallan porcentaje publicado (<em>100% Disclosed</em>) e interfaces tipo consola (<span class="mono">leaks</span>, <span class="mono">news</span>) describiendo contratos, NDAs y datos financieros exfiltrados.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 19: Cierre Metacognitivo e Hilo Conductor -->
+      <section class="slide" hidden data-section="4" data-title="Síntesis, Metacognición e Hilo Conductor"
+        data-cues='[
+          "Cerramos la Semana 11 sintetizando toda la sesión de OSINT y Dark Web y conectando con la Semana 12.",
+          "1. Síntesis: Exposición pública, 4 roles OSINT, Ciclo de Inteligencia (5 etapas), Recon-ng, Google Dorks y monitoreo TOR.",
+          "2. Cierre Metacognitivo: Reflexionemos sobre cómo combinar OSINT externo con defensa interna.",
+          "3. Hilo Conductor → Semana 12 (Act 3.2.1): De la inteligencia externa (OSINT) al análisis profundo de nuestros propios Logs."
+        ]'>
+        <div class="eyebrow">04 · CIERRE DE CLASE · METACOGNICIÓN Y CONEXIÓN CURRICULAR</div>
+        <h2>Síntesis, <span class="accent">Reflexión Metacognitiva</span> e Hilo Conductor</h2>
+        <p class="lead">Consolidación de OSINT y Dark Web y puente directo hacia el análisis de logs internos.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">01 · CONCLUSIONES DE HOY</div>
+              <h3>Ideas Fuerza de la Sesión</h3>
+              <ul>
+                <li><strong>OSINT y Exposición:</strong> Auditar metadatos, redes, DNS y portales antiguos antes que el atacante.</li>
+                <li><strong>Método y Herramientas:</strong> Ciclo de Inteligencia (5 etapas), Recon-ng, Google Dorks y OSINT Framework.</li>
+                <li><strong>Dark Web y TOR:</strong> Diferenciar Deep vs. Dark Web y monitorear CTI bajo estricto OPSEC.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">02 · CIERRE METACOGNITIVO</div>
+              <h3>Preguntas para Reflexionar</h3>
+              <ul>
+                <li><strong>Conexión externa-interna:</strong> Si hallas credenciales filtradas de tu empresa en la Dark Web, ¿qué logs internos revisas primero?</li>
+                <li><strong>Pasivo vs. Activo:</strong> ¿Por qué enumerar subdominios con Google Dorks o Recon-ng no genera alertas en el firewall del objetivo?</li>
+                <li><strong>Autoevaluación:</strong> ¿Qué operador de Google Dorks o comando de Recon-ng me resultó más revelador hoy?</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">03 · HILO CONDUCTOR → SEMANA 12</div>
+              <h3>Conexión con la Próxima Clase</h3>
+              <p style="margin-top:8px;">Hoy dominamos la <strong>inteligencia externa</strong> en fuentes abiertas y Dark Web.</p>
+              <ul>
+                <li><strong>Próxima sesión (Act 3.2.1):</strong> Miraremos hacia adentro de nuestra infraestructura con el <strong>Análisis Profundo de Tráfico y Logs de Sistemas</strong> (formatos JSON/Syslog, NTP, retención Hot/Warm/Cold y pipelines CLI).</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Live Narrative Caption Bar -->
+    <div id="captionBar" aria-live="polite">
+      <span id="captionText">Cargando guion narrativo...</span>
+      <div class="step-dots" id="stepPips" aria-label="Progreso de pasos de la lámina"></div>
+    </div>
+
+    <!-- Outline Popover -->
+    <div id="menuScrim" hidden aria-hidden="true"></div>
+    <aside id="outline" role="dialog" aria-modal="true" aria-labelledby="outlineTitle" hidden>
+      <div class="outline-heading">
+        <h3 id="outlineTitle" style="font-size:16px;">Temario Completo · OSINT y Dark Web (Act 3.1.1)</h3>
+        <button id="closeMenu" type="button" class="control" style="height:30px; padding:0 10px;">×</button>
+      </div>
+      <div id="outlineSections"></div>
+    </aside>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-left">
+        <span>OCY1105 · SEMANA 11 · ACT 3.1.1</span>
+        <span><kbd>Espacio</kbd> paso</span>
+        <span><kbd>←</kbd><kbd>→</kbd> lámina</span>
+        <span><kbd>M</kbd> temario</span>
+      </div>
+
+      <div class="anim-controls">
+        <button id="resetStepBtn" class="control" type="button" title="Reiniciar animación de esta lámina (R)">↺ Reiniciar</button>
+        <button id="nextStepBtn" class="btn-step-primary" type="button" title="Avanzar siguiente paso de animación (Espacio)">
+          <span id="nextStepLabel">Siguiente paso (1/2)</span>
+          <span>▶</span>
+        </button>
+      </div>
+
+      <div class="footer-right">
+        <span id="pageCount">01 / 19</span>
+        <button id="prevButton" class="control nav-arrow" type="button" aria-label="Lámina anterior">←</button>
+        <button id="nextButton" class="control nav-arrow" type="button" aria-label="Lámina siguiente">→</button>
+      </div>
+    </footer>
+
+    <div class="progress-track" aria-hidden="true">
+      <div id="progress"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const BASE_WIDTH = 1280;
+  const BASE_HEIGHT = 720;
+
+  const viewport = document.getElementById("viewport");
+  const canvas = document.getElementById("canvas");
+  const slides = Array.from(document.querySelectorAll(".slide"));
+
+  const menuButton = document.getElementById("menuButton");
+  const outline = document.getElementById("outline");
+  const scrim = document.getElementById("menuScrim");
+  const closeMenuButton = document.getElementById("closeMenu");
+  const outlineSections = document.getElementById("outlineSections");
+
+const captionToggleButton = document.getElementById("captionToggleButton");
+  const captionBar = document.getElementById("captionBar");
+  const captionText = document.getElementById("captionText");
+  const stepPips = document.getElementById("stepPips");
+
+  const nextStepBtn = document.getElementById("nextStepBtn");
+  const nextStepLabel = document.getElementById("nextStepLabel");
+  const resetStepBtn = document.getElementById("resetStepBtn");
+
+  const sectionLabel = document.getElementById("sectionLabel");
+  const pageCount = document.getElementById("pageCount");
+  const progress = document.getElementById("progress");
+  const prevButton = document.getElementById("prevButton");
+  const nextButton = document.getElementById("nextButton");
+  const fullscreenButton = document.getElementById("fullscreenButton");
+
+  const sectionTitles = {"1":"01 · ¿Qué es OSINT?, Ejemplos Prácticos, Exposición Pública y Roles","2":"02 · El Ciclo de Inteligencia en 5 Etapas (Paso a Paso)","3":"03 · Herramientas OSINT: Recon-ng, Google Dorks y OSINT Framework","4":"04 · Clear, Deep, Dark Web, TOR, OPSEC y Casos Reales (.onion)"};
+
+  let currentSlide = 0;
+  let currentStep = 0;
+  let maxStepsForSlide = 0;
+  let menuOpen = false;
+  let captionsVisible = true;
+  let resizeFrame = 0;
+
+  const pad = n => String(n).padStart(2, "0");
+
+  function fitCanvas() {
+    const w = viewport.clientWidth;
+    const h = viewport.clientHeight;
+    if (!w || !h) return;
+    const scale = Math.min(w / BASE_WIDTH, h / BASE_HEIGHT);
+    canvas.style.left = `${(w - BASE_WIDTH * scale) / 2}px`;
+    canvas.style.top = `${(h - BASE_HEIGHT * scale) / 2}px`;
+    canvas.style.transform = `scale(${scale})`;
+  }
+
+  function scheduleFit() {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(fitCanvas);
+  }
+
+  function getSlideCues(slide) {
+    try { return JSON.parse(slide.dataset.cues || "[]"); } catch { return []; }
+  }
+
+  function getMaxStep(slide) {
+    const items = Array.from(slide.querySelectorAll("[data-step]"));
+    if (!items.length) return 0;
+    return Math.max(...items.map(el => Number(el.dataset.step) || 0));
+  }
+
+  function applyStepState() {
+    const slide = slides[currentSlide];
+    const items = Array.from(slide.querySelectorAll("[data-step]"));
+    const cues = getSlideCues(slide);
+
+    items.forEach(el => {
+      const stepNum = Number(el.dataset.step) || 0;
+      el.classList.toggle("is-revealed", stepNum <= currentStep);
+      el.classList.toggle("is-current", stepNum === currentStep && currentStep > 0);
+    });
+
+    const activeCue = cues[currentStep] || cues[cues.length - 1] || slide.dataset.title;
+    captionText.textContent = activeCue;
+
+    stepPips.innerHTML = "";
+    for (let s = 0; s <= maxStepsForSlide; s++) {
+      const pip = document.createElement("span");
+      pip.className = "step-pip";
+      if (s < currentStep) pip.classList.add("is-done");
+      if (s === currentStep) pip.classList.add("is-now");
+      stepPips.appendChild(pip);
+    }
+
+    if (maxStepsForSlide === 0) {
+      nextStepLabel.textContent = "Lámina completa";
+      nextStepBtn.disabled = true;
+    } else if (currentStep < maxStepsForSlide) {
+      nextStepLabel.textContent = `Siguiente paso (${currentStep + 1}/${maxStepsForSlide})`;
+      nextStepBtn.disabled = false;
+    } else {
+      nextStepLabel.textContent = "Animación completa ✓";
+      nextStepBtn.disabled = true;
+    }
+
+}
+
+function nextStep() {
+    if (currentStep < maxStepsForSlide) { currentStep++; applyStepState(); }
+    else if (currentSlide < slides.length - 1) { goToSlide(currentSlide + 1); }
+  }
+
+  function resetSteps() { currentStep = 0; applyStepState(); }
+
+  function goToSlide(index, revealAll = false) {
+    currentSlide = Math.max(0, Math.min(index, slides.length - 1));
+    slides.forEach((s, idx) => { s.hidden = idx !== currentSlide; });
+
+    const slide = slides[currentSlide];
+    maxStepsForSlide = getMaxStep(slide);
+    currentStep = revealAll ? maxStepsForSlide : 0;
+
+    const sec = slide.dataset.section;
+    sectionLabel.textContent = `TEMA ${pad(sec)} · ${pad(currentSlide + 1)}/${pad(slides.length)}`;
+    pageCount.textContent = `${pad(currentSlide + 1)} / ${pad(slides.length)}`;
+    progress.style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+
+    prevButton.disabled = currentSlide === 0;
+    nextButton.disabled = currentSlide === slides.length - 1;
+
+    document.querySelectorAll(".slide-dot").forEach(btn => {
+      if (Number(btn.dataset.index) === currentSlide) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
+    });
+
+    applyStepState();
+  }
+
+  function buildOutline() {
+    const sections = [...new Set(slides.map(s => s.dataset.section))];
+    sections.forEach(sec => {
+      const group = document.createElement("div");
+      group.className = "outline-section";
+
+      const label = document.createElement("div");
+      label.className = "outline-section-label";
+      label.textContent = `BLOQUE TEMÁTICO ${pad(sec)}`;
+
+      const title = document.createElement("div");
+      title.className = "outline-section-title";
+      title.textContent = sectionTitles[sec] || `Tema ${sec}`;
+
+      const row = document.createElement("div");
+      row.className = "outline-circles";
+
+      slides.forEach((slide, idx) => {
+        if (slide.dataset.section !== sec) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slide-dot";
+        btn.dataset.index = String(idx);
+        btn.title = `${pad(idx + 1)} · ${slide.dataset.title}`;
+        btn.textContent = pad(idx + 1);
+        btn.addEventListener("click", () => { goToSlide(idx); setMenu(false); });
+        row.appendChild(btn);
+      });
+
+      group.append(label, title, row);
+      outlineSections.appendChild(group);
+    });
+  }
+
+  function setMenu(open) {
+    menuOpen = open;
+    outline.hidden = !open;
+    scrim.hidden = !open;
+    menuButton.setAttribute("aria-expanded", String(open));
+  }
+
+  function toggleCaptions() {
+    captionsVisible = !captionsVisible;
+    captionBar.hidden = !captionsVisible;
+    captionToggleButton.classList.toggle("is-active", captionsVisible);
+    captionToggleButton.querySelector("span").textContent = captionsVisible ? "💬 Guion: ON" : "💬 Guion: OFF";
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (viewport.requestFullscreen) await viewport.requestFullscreen();
+    } catch {}
+    scheduleFit();
+  }
+
+  nextStepBtn.addEventListener("click", nextStep);
+  resetStepBtn.addEventListener("click", resetSteps);
+  prevButton.addEventListener("click", () => goToSlide(currentSlide - 1));
+  nextButton.addEventListener("click", () => goToSlide(currentSlide + 1));
+
+  menuButton.addEventListener("click", () => setMenu(!menuOpen));
+  closeMenuButton.addEventListener("click", () => setMenu(false));
+  scrim.addEventListener("click", () => setMenu(false));
+
+captionToggleButton.addEventListener("click", toggleCaptions);
+  fullscreenButton.addEventListener("click", toggleFullscreen);
+
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key === "escape") { if (menuOpen) setMenu(false); return; }
+    if (key === "m") { e.preventDefault(); setMenu(!menuOpen); return; }
+if (key === "g") { e.preventDefault(); toggleCaptions(); return; }
+    if (key === "f") { e.preventDefault(); toggleFullscreen(); return; }
+    if (key === "r") { e.preventDefault(); resetSteps(); return; }
+    if (e.code === "Space") { e.preventDefault(); nextStep(); return; }
+    if (key === "arrowright" || key === "pagedown") { e.preventDefault(); goToSlide(currentSlide + 1); }
+    else if (key === "arrowleft" || key === "pageup") { e.preventDefault(); goToSlide(currentSlide - 1); }
+    else if (key === "home") { e.preventDefault(); goToSlide(0); }
+    else if (key === "end") { e.preventDefault(); goToSlide(slides.length - 1); }
+  });
+
+  window.addEventListener("resize", scheduleFit);
+  document.addEventListener("fullscreenchange", scheduleFit);
+  if ("ResizeObserver" in window) new ResizeObserver(scheduleFit).observe(viewport);
+
+  buildOutline();
+  goToSlide(0);
+  fitCanvas();
+})();
+</script>
+</body>
+</html>

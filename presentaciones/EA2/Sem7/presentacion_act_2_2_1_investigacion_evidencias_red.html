@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="Mgs. Dennis Arroyo Marín">
+<title>OCY1105 · Investigación de Evidencias de Red — Mgs. Dennis Arroyo Marín</title>
+<style>
+@font-face {
+  font-family: Inter;
+  src: local("Inter"), local("Inter Regular");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fira Code";
+  src: local("Fira Code"), local("FiraCode-Regular");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #080e16;
+  --panel: rgba(20, 34, 49, .68);
+  --panel-solid: #101e2c;
+  --border: rgba(151, 186, 215, .18);
+  --text: #ecf3fa;
+  --muted: #96aabd;
+  --cyan: #63dfec;
+  --cyan-dim: rgba(99, 223, 236, .14);
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --emerald: #10b981;
+  --purple: #a78bfa;
+  --steel: #a7bfd4;
+  --sans: Inter, "Segoe UI", Arial, sans-serif;
+  --mono: "Fira Code", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; }
+body {
+  overflow: hidden;
+  background: #03070c;
+  color: var(--text);
+  font-family: var(--sans);
+}
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+button:disabled { opacity: .32; cursor: default; }
+[hidden] { display: none !important; }
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #03070c;
+}
+#viewport:fullscreen { width: 100%; height: 100%; }
+
+#canvas {
+  position: absolute;
+  width: 1280px;
+  height: 720px;
+  transform-origin: top left;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 88% 12%, #153143 0%, transparent 48%),
+    radial-gradient(ellipse at 14% 92%, #102534 0%, transparent 45%),
+    var(--bg);
+}
+#canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .22;
+  background-image:
+    linear-gradient(rgba(157, 194, 222, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(157, 194, 222, .08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000);
+}
+#canvas::after {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border: 1px solid rgba(147, 183, 210, .07);
+  pointer-events: none;
+}
+
+.mono { font-family: var(--mono); }
+.eyebrow {
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+}
+
+.header {
+  position: absolute;
+  top: 30px;
+  left: 48px;
+  right: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--steel);
+  font: 11px var(--mono);
+  letter-spacing: 1.6px;
+}
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(99, 223, 236, .5);
+  border-radius: 9px;
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  background: rgba(99, 223, 236, .06);
+}
+.prof-pill {
+  padding: 5px 10px;
+  border: 1px solid rgba(99, 223, 236, .25);
+  border-radius: 999px;
+  background: rgba(99, 223, 236, .06);
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: .4px;
+}
+.header-actions { display: flex; gap: 10px; align-items: center; }
+.control {
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: rgba(16, 29, 42, .82);
+  color: var(--steel);
+  transition: border-color .2s, background .2s, color .2s;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 11px var(--mono);
+}
+.control:hover:not(:disabled) {
+  border-color: rgba(99, 223, 236, .55);
+  background: rgba(27, 47, 62, .95);
+  color: var(--text);
+}
+.control.is-active {
+  border-color: var(--cyan);
+  background: rgba(99, 223, 236, .14);
+  color: var(--cyan);
+}
+#menuButton {
+  min-width: 175px;
+  justify-content: space-between;
+}
+#fullscreenButton {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+#fullscreenButton svg { width: 16px; height: 16px; }
+
+main {
+  position: absolute;
+  top: 84px;
+  left: 48px;
+  right: 48px;
+  bottom: 132px;
+}
+.slide {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  animation: slideIn .32s ease both;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+h1 {
+  margin: 14px 0;
+  font-size: 50px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1.08;
+}
+h2 {
+  margin: 6px 0 8px;
+  font-size: 31px;
+  letter-spacing: -1px;
+  font-weight: 650;
+  line-height: 1.15;
+}
+h3 { font-size: 16.5px; font-weight: 600; }
+.lead {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.48;
+  max-width: 960px;
+}
+.accent { color: var(--cyan); }
+.accent-amber { color: var(--amber); }
+.accent-rose { color: var(--rose); }
+.accent-emerald { color: var(--emerald); }
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .18);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 1px solid rgba(99, 223, 236, .24);
+  border-radius: 6px;
+  color: var(--steel);
+  background: rgba(99, 223, 236, .06);
+  font: 11px var(--mono);
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px rgba(99, 223, 236, .7);
+}
+
+.step-item {
+  opacity: 0.16;
+  transform: translateY(6px) scale(0.99);
+  filter: grayscale(0.5);
+  transition: opacity .42s cubic-bezier(.16,1,.3,1), transform .42s cubic-bezier(.16,1,.3,1), filter .42s ease, border-color .35s ease, box-shadow .35s ease;
+}
+.step-item.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: none;
+}
+.step-item.is-current {
+  border-color: rgba(99, 223, 236, .65) !important;
+  box-shadow: 0 0 0 1px rgba(99, 223, 236, .25), 0 12px 32px rgba(99, 223, 236, .09);
+}
+.step-item.is-current.tone-rose {
+  border-color: rgba(244, 63, 94, .7) !important;
+  box-shadow: 0 0 0 1px rgba(244, 63, 94, .25), 0 12px 32px rgba(244, 63, 94, .12);
+}
+.step-item.is-current.tone-amber {
+  border-color: rgba(245, 158, 11, .7) !important;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, .25), 0 12px 32px rgba(245, 158, 11, .12);
+}
+.step-item.is-current.tone-emerald {
+  border-color: rgba(16, 185, 129, .7) !important;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, .25), 0 12px 32px rgba(16, 185, 129, .12);
+}
+
+@keyframes dashFlow {
+  to { stroke-dashoffset: -24; }
+}
+.flow-line {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 1.1s linear infinite;
+}
+.svg-node {
+  opacity: 0.2;
+  transition: opacity .45s ease, transform .45s ease;
+}
+.svg-node.is-revealed {
+  opacity: 1;
+}
+
+.stage-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-top: 10px;
+  min-height: 0;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+.grid-hero { display: grid; grid-template-columns: 1.45fr 1fr; gap: 34px; align-items: center; height: 100%; }
+
+.box { padding: 16px 18px; }
+.box-sm { padding: 12px 15px; }
+.box-num {
+  color: var(--cyan);
+  font: 11px var(--mono);
+  letter-spacing: 1.3px;
+  margin-bottom: 6px;
+}
+.box p, .box li {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.46;
+}
+.box ul {
+  margin: 7px 0 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.box strong { color: var(--text); font-weight: 600; }
+
+.identity-card {
+  padding: 26px;
+  position: relative;
+  overflow: hidden;
+}
+.identity-card::before {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  right: -70px;
+  top: -70px;
+  background: var(--cyan);
+  opacity: .09;
+  filter: blur(45px);
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  margin: 22px auto;
+  border: 1px solid rgba(99, 223, 236, .45);
+  outline: 1px solid rgba(99, 223, 236, .14);
+  outline-offset: 10px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(99, 223, 236, .11), transparent);
+  color: var(--cyan);
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -2px;
+}
+
+.pyramid-row, .flow-step-row {
+  display: grid;
+  grid-template-columns: 205px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 13px;
+  color: var(--muted);
+}
+.pyramid-row strong, .flow-step-row strong { color: var(--text); }
+.pyramid-badge, .flow-step-badge {
+  padding: 5px 10px;
+  border-radius: 7px;
+  font: 11px var(--mono);
+  font-weight: 600;
+  text-align: center;
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font: 12px var(--mono);
+  text-align: center;
+}
+.matrix-table th {
+  padding: 7px 8px;
+  background: rgba(16, 30, 44, .9);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--steel);
+  font-weight: 600;
+}
+.matrix-table td {
+  padding: 8px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.r-low { background: rgba(16, 185, 129, .18); color: #6ee7b7; }
+.r-med { background: rgba(99, 223, 236, .18); color: #63dfec; }
+.r-high { background: rgba(245, 158, 11, .24); color: #fcd34d; }
+.r-crit { background: rgba(244, 63, 94, .28); color: #fda4af; }
+
+.formula-box {
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(99, 223, 236, .35);
+  background: rgba(99, 223, 236, .08);
+  font: 15px var(--mono);
+  color: var(--cyan);
+  text-align: center;
+  font-weight: 600;
+}
+
+#captionBar {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 72px;
+  height: 50px;
+  padding: 0 18px;
+  border: 1px solid rgba(99, 223, 236, .24);
+  border-radius: 12px;
+  background: rgba(11, 22, 34, .92);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 18;
+}
+#captionText {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text);
+  flex: 1;
+}
+.step-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.step-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(151, 186, 215, .25);
+  transition: background .25s, transform .25s;
+}
+.step-pip.is-done { background: rgba(99, 223, 236, .55); }
+.step-pip.is-now { background: var(--cyan); transform: scale(1.35); box-shadow: 0 0 8px var(--cyan); }
+
+#menuScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: rgba(2, 7, 12, .52);
+}
+#outline {
+  position: absolute;
+  top: 76px;
+  right: 48px;
+  width: 560px;
+  max-height: 560px;
+  overflow-y: auto;
+  z-index: 30;
+  padding: 22px;
+  border: 1px solid rgba(157, 194, 222, .26);
+  border-radius: 18px;
+  background: rgba(10, 20, 31, .96);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .6);
+}
+.outline-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.outline-section + .outline-section { margin-top: 16px; }
+.outline-section-label {
+  color: var(--cyan);
+  font: 10px var(--mono);
+  letter-spacing: 1.8px;
+  margin-bottom: 4px;
+}
+.outline-section-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.outline-circles { display: flex; flex-wrap: wrap; gap: 8px; }
+.slide-dot {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(151, 186, 215, .32);
+  border-radius: 8px;
+  color: var(--muted);
+  background: rgba(151, 186, 215, .03);
+  font: 11px var(--mono);
+}
+.slide-dot:hover { border-color: var(--cyan); color: var(--cyan); }
+.slide-dot[aria-current="step"] {
+  border-color: var(--cyan);
+  background: rgba(99, 223, 236, .18);
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.footer {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font: 10px var(--mono);
+  letter-spacing: .8px;
+}
+.anim-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-step-primary {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--cyan);
+  border-radius: 9px;
+  background: rgba(99, 223, 236, .16);
+  color: var(--cyan);
+  font: 11px var(--mono);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background .2s, transform .1s;
+}
+.btn-step-primary:hover:not(:disabled) {
+  background: rgba(99, 223, 236, .28);
+}
+.footer-right { display: flex; align-items: center; gap: 10px; }
+#pageCount { color: var(--steel); font: 12px var(--mono); min-width: 56px; text-align: center; }
+.nav-arrow { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 16px; }
+kbd {
+  display: inline-block;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--steel);
+  font: 10px var(--mono);
+}
+
+.progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(151, 186, 215, .09);
+}
+#progress {
+  height: 100%;
+  background: var(--cyan);
+  box-shadow: 0 0 14px rgba(99, 223, 236, .5);
+  transition: width .3s ease;
+}
+
+.cli-box {
+  background: #050a10;
+  border: 1px solid rgba(99, 223, 236, .25);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: 12px var(--mono);
+  color: #a5f3fc;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+.cli-comment { color: #64748b; }
+.cli-cmd { color: #6ee7b7; font-weight: 600; }
+
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="canvas">
+
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">DA</span>
+        <span>OCY1105 · SEMANA 07 · ACT 2.2.1</span>
+        <span class="prof-pill">👨‍🏫 Prof. Mgs. Dennis Arroyo Marín</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="captionToggleButton" class="control is-active" type="button" title="Mostrar/Ocultar guion en pantalla (G)">
+          <span>💬 Guion: ON</span>
+        </button>
+        <button id="menuButton" class="control" type="button" aria-haspopup="dialog" aria-controls="outline" aria-expanded="false" title="Temario de la clase (M)">
+          <span id="sectionLabel">TEMA 01 · 01/12</span>
+          <span aria-hidden="true">⌄</span>
+        </button>
+        <button id="fullscreenButton" class="control" type="button" aria-label="Pantalla completa" title="Pantalla completa (F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Slides Container -->
+    <main aria-label="Presentación Investigación de Evidencias de Red">
+
+      <!-- SLIDE 01 -->
+      <section class="slide" data-section="1" data-title="Portada y Puente Semana Anterior"
+        data-cues='[
+          "Bienvenidos a la Semana 7 de OCY1105: Investigación de Evidencias de Red (Act 2.2.1).",
+          "Hoy trasladamos los principios forenses de la Semana 6 al tráfico de red, IoCs, logs IDS y capturas PCAP."
+        ]'>
+        <div class="grid-hero">
+          <div>
+            <div class="eyebrow">OCY1105 · SEMANA 07 · ACT 2.2.1 · MÓDULO 2 (DFIR)</div>
+            <h1>Investigación de<br><span class="accent">Evidencias de Red.</span></h1>
+            <p class="lead">Sniffing forense, Indicadores de Compromiso (IoC), correlación de eventos, registros de IDS y análisis de capturas PCAP con Wireshark y tcpdump.</p>
+            <div class="step-item" data-step="1" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:22px;">
+              <span class="tag"><span class="dot"></span>01 · Forense de Red y Ataques</span>
+              <span class="tag">02 · IoCs, Evidencia y Correlación</span>
+              <span class="tag">03 · Logs IDS y Roles de Red</span>
+              <span class="tag">04 · Wireshark y tcpdump CLI</span>
+            </div>
+          </div>
+          <div class="card identity-card step-item" data-step="1">
+            <div style="display:flex; justify-content:space-between; font:11px var(--mono); color:var(--muted);">
+              <span>DUOC UC · CIBERSEGURIDAD DEFENSIVA</span>
+              <span class="accent">NET FORENSICS</span>
+            </div>
+            <div class="monogram">DA</div>
+            <div style="border-top:1px solid var(--border); padding-top:14px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong style="font-size:15px;">Mgs. Dennis Arroyo Marín</strong><br>
+                <span style="font:11px var(--mono); color:var(--muted);">DOCENTE · SENIOR SECURITY ARCHITECT</span>
+              </div>
+              <span class="dot"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 02 -->
+      <section class="slide" hidden data-section="1" data-title="Definición, Objetivos y Enfoques"
+        data-cues='[
+          "La forense de red investiga eventos de seguridad en las comunicaciones para determinar causas y reunir pruebas.",
+          "4 Revelaciones clave: Fuente del incidente, camino de intrusión, técnicas usadas y rastros probatorios.",
+          "Dos modalidades: Análisis Post Mortem (exhaustivo sobre capturas/logs) vs. Tiempo Real (contención inmediata)."
+        ]'>
+        <div class="eyebrow">01 · ENTENDIENDO EL FORENSE DE RED</div>
+        <h2>Propósito y Modalidades: <span class="accent">Post Mortem</span> vs <span class="accent-amber">Tiempo Real</span></h2>
+        <p class="lead">Rastreo del origen, ruta de intrusión y técnicas del adversario a partir del tráfico de red.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">4 HALLAZGOS CLAVE</div>
+              <h3>¿Qué Revela el Forense de Red?</h3>
+              <ul>
+                <li><strong>Fuente</strong> del incidente de seguridad.</li>
+                <li><strong>Camino de intrusión</strong> seguido en la red.</li>
+                <li><strong>Técnicas utilizadas</strong> por el atacante.</li>
+                <li><strong>Rastros y evidencia</strong> para tribunal.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">ANÁLISIS EXHAUSTIVO</div>
+              <h3>Examen Post Mortem</h3>
+              <p style="margin-top:8px;">Estudia logs y capturas PCAP de un incidente ya ocurrido. Permite revisar la secuencia varias veces para reconstruir los hechos y emitir el informe final.</p>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">DETECCIÓN EN VIVO</div>
+              <h3>Análisis en Tiempo Real</h3>
+              <p style="margin-top:8px;">Se ejecuta durante un ataque en curso para contener de inmediato. El tiempo es crítico y exige decisiones rápidas sobre flujos activos.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 03 -->
+      <section class="slide" hidden data-section="1" data-title="Ataques Comunes Contra Redes"
+        data-cues='[
+          "Para reconocer huellas en un PCAP debemos conocer los ataques habituales contra redes cableadas e inalámbricas.",
+          "Intercepción y Suplantación: Eavesdropping, Sniffing de paquetes, IP Spoofing y Man-in-the-Middle (MitM).",
+          "Alteración, Disponibilidad y Acceso: Modificación de datos, DoS, ataques de fuerza bruta (ej. Hydra SSH) y compromiso de routers."
+        ]'>
+        <div class="eyebrow">01 · ENTENDIENDO EL FORENSE DE RED</div>
+        <h2>Ataques Comunes <span class="accent-rose">Contra Redes</span></h2>
+        <p class="lead">Vectores de intrusión, interceptación y denegación que dejan rastros característicos en los paquetes.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item tone-rose" data-step="1">
+              <div class="box-num" style="color:var(--rose);">INTERCEPTACIÓN</div>
+              <h3>Sniffing, Eavesdropping y MitM</h3>
+              <ul>
+                <li><strong>Eavesdropping / Sniffing:</strong> Captura de paquetes en texto claro para extraer usuarios y contraseñas.</li>
+                <li><strong>Man-in-the-Middle (MitM):</strong> El atacante se interpone entre dos nodos retransmitiendo y alterando comunicaciones.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">SUPLANTACIÓN Y ALTERACIÓN</div>
+              <h3>IP Spoofing y Modificación</h3>
+              <ul>
+                <li><strong>IP Spoofing:</strong> Envío de paquetes falsificando la IP de origen para hacerse pasar por un host confiable.</li>
+                <li><strong>Modificación de datos:</strong> Alteración o borrado de información en tránsito tras lograr acceso.</li>
+              </ul>
+            </article>
+            <article class="card box step-item" data-step="3">
+              <div class="box-num">SATURACIÓN Y ACCESO</div>
+              <h3>DoS, Contraseñas y Routers</h3>
+              <ul>
+                <li><strong>Denegación de Servicio (DoS):</strong> Inundación de tráfico inválido para agotar recursos.</li>
+                <li><strong>Fuerza Bruta (ej. Hydra SSH) y Routers:</strong> Intentos masivos de login y toma de control de equipos de borde.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 04 -->
+      <section class="slide" hidden data-section="2" data-title="Indicadores de Compromiso (IoC) en Red"
+        data-cues='[
+          "Iniciamos el segundo bloque: Indicadores de Compromiso (IoC), Tipos de Evidencia y Correlación.",
+          "Los IoCs son artefactos forenses en logs de red, firewalls y sistemas que evidencian una intrusión pasada o en curso.",
+          "6 IoCs típicos: Tráfico saliente inusual, URLs maliciosas, User-Agent anómalos, fallos de login, peticiones repetidas y puertos no estándar."
+        ]'>
+        <div class="eyebrow">02 · INDICADORES DE COMPROMISO (IOC)</div>
+        <h2>Artefactos Forenses: <span class="accent">6 IoCs Típicos en Red</span></h2>
+        <p class="lead">Señales observables en capturas y registros que delatan actividad maliciosa.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item tone-rose" data-step="1">
+              <div class="box-num" style="color:var(--rose);">ANOMALÍAS DE FLUJO</div>
+              <h3>Tráfico y Puertos Inusuales</h3>
+              <ul>
+                <li><strong>Tráfico saliente inusual:</strong> Picos repentinos de subida hacia IPs externas (exfiltración).</li>
+                <li><strong>Puertos no estándar:</strong> Aplicaciones comunicándose por puertos atípicos disfrazadas de tráfico legítimo.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">CAPA DE APLICACIÓN WEB</div>
+              <h3>URLs y User-Agent Strings</h3>
+              <ul>
+                <li><strong>URLs maliciosas:</strong> Dominios de phishing, descarga de payloads o callbacks C2.</li>
+                <li><strong>User-Agent anómalos:</strong> Identificadores de herramientas ofensivas o incoherentes con el SO del equipo.</li>
+              </ul>
+            </article>
+            <article class="card box step-item" data-step="3">
+              <div class="box-num">ACCESO Y ENUMERACIÓN</div>
+              <h3>Inicios de Sesión y Escaneos</h3>
+              <ul>
+                <li><strong>Anomalías de login:</strong> Ráfagas de fallos de autenticación seguidas de éxito (fuerza bruta).</li>
+                <li><strong>Peticiones repetidas:</strong> Múltiples solicitudes rápidas al mismo recurso o ruta web.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 05 -->
+      <section class="slide" hidden data-section="2" data-title="4 Tipos de Evidencia Basada en Red"
+        data-cues='[
+          "La evidencia de red se clasifica en 4 niveles según su nivel de detalle y volumen de almacenamiento.",
+          "1. Datos de Contenido Completo (Full Packet Capture / PCAP): Máxima granularidad para reconstruir archivos y sesiones.",
+          "2. Datos de Sesión (NetFlow): Metadatos de conversación (IPs, puertos, timestamps, bytes).",
+          "3. Datos de Alerta (Snort/Suricata) y 4. Datos Estadísticos: Perfiles generales de tráfico y tasas de paquetes."
+        ]'>
+        <div class="eyebrow">02 · EVIDENCIA BASADA EN RED</div>
+        <h2>Los <span class="accent">4 Tipos</span> de Evidencia de Red</h2>
+        <p class="lead">Equilibrio entre profundidad forense (paquete completo) y escalabilidad (metadatos y estadísticas).</p>
+        <div class="stage-body">
+          <div class="grid-4">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">NIVEL 01 · MÁXIMO DETALLE</div>
+              <h3>Contenido Completo</h3>
+              <p style="margin-top:8px;">Captura todos los paquetes sin filtrar (<strong>PCAP</strong>). Permite reconstruir archivos y payloads con Wireshark/tcpdump.</p>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">NIVEL 02 · METADATOS</div>
+              <h3>Datos de Sesión</h3>
+              <p style="margin-top:8px;">Resumen de conversaciones: IP/puerto origen y destino, hora de inicio/fin y volumen intercambiado.</p>
+            </article>
+            <article class="card box step-item tone-rose" data-step="2">
+              <div class="box-num" style="color:var(--rose);">NIVEL 03 · FIRMAS</div>
+              <h3>Datos de Alerta</h3>
+              <p style="margin-top:8px;">Notificaciones generadas por IDS/IPS como <strong>Suricata o Snort</strong> (exigen filtrar falsos positivos).</p>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">NIVEL 04 · PERFIL GENERAL</div>
+              <h3>Datos Estadísticos</h3>
+              <p style="margin-top:8px;">Distribución de protocolos, tamaño promedio y velocidad de paquetes para detectar anomalías.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 06 -->
+      <section class="slide" hidden data-section="2" data-title="Correlación de Eventos y Requisitos"
+        data-cues='[
+          "La correlación de eventos conecta registros aislados ocurridos en una ventana de tiempo para hallar la causa raíz.",
+          "3 Requisitos previos: Transmisión segura/cifrada, Normalización a formato único y Reducción de datos.",
+          "4 Pasos de correlación: Agregación (deduplicación), Enmascaramiento, Filtrado y Análisis de Causa Raíz."
+        ]'>
+        <div class="eyebrow">02 · CORRELACIÓN DE EVENTOS EN RED</div>
+        <h2>Correlación de Eventos: <span class="accent">3 Requisitos y 4 Pasos</span></h2>
+        <p class="lead">Cómo transformar miles de registros dispersos en el evento origen del incidente.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">PREPARACIÓN DE TELEMETRÍA</div>
+              <h3>3 Requisitos Previos</h3>
+              <ul>
+                <li><strong>Transmisión Segura:</strong> Envío cifrado y autenticado de logs desde sensores hacia el punto de consolidación.</li>
+                <li><strong>Normalización:</strong> Convertir distintos formatos de log en un esquema único consultable.</li>
+                <li><strong>Reducción de Datos:</strong> Comprimir y eliminar eventos repetidos antes de correlacionar.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">MOTOR DE CORRELACIÓN</div>
+              <h3>4 Pasos de Correlación</h3>
+              <ul>
+                <li><strong>1. Agregación:</strong> Deduplicar eventos idénticos en uno solo.</li>
+                <li><strong>2. Enmascaramiento:</strong> Suprimir alertas derivadas de un equipo ya caído.</li>
+                <li><strong>3. Filtrado:</strong> Descartar tráfico benigno irrelevante.</li>
+                <li><strong>4. Análisis de Causa Raíz:</strong> Distinguir síntomas del evento origen real.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 07 -->
+      <section class="slide" hidden data-section="3" data-title="Análisis de Logs de IDS y Routers"
+        data-cues='[
+          "Iniciamos el tercer bloque: Análisis de Logs de IDS/Routers y Roles Asociados.",
+          "Los IDS registran eventos localmente, los envían al SIEM, notifican alertas y generan informes estadísticos.",
+          "7 Campos esenciales en logs de borde/router: Fecha, Hora, IP origen, Puerto origen, URL/Dominio, IP destino y Puerto destino."
+        ]'>
+        <div class="eyebrow">03 · ANÁLISIS DE REGISTROS DE IDS Y BORDE</div>
+        <h2>Logs de IDS y Routers: <span class="accent">Indicadores y Campos Clave</span></h2>
+        <p class="lead">Lectura forense de alertas de intrusión y trazas de conexiones salientes.</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <article class="card box step-item tone-amber" data-step="1">
+              <div class="box-num" style="color:var(--amber);">SEÑALES DE ALERTA</div>
+              <h3>Indicadores de Intrusión en IDS</h3>
+              <ul>
+                <li>Solicitudes dirigidas a <strong>vulnerabilidades conocidas</strong> (CVEs).</li>
+                <li><strong>Incumplimiento de protocolos</strong> y sintaxis malformada.</li>
+                <li>Actividad repetida en horarios o recursos inesperados.</li>
+                <li>Comandos mal escritos o inyecciones en parámetros.</li>
+              </ul>
+            </article>
+            <article class="card box step-item" data-step="2">
+              <div class="box-num">TRAZABILIDAD DE CONEXIÓN SALIENTE</div>
+              <h3>7 Campos Forenses en Logs de Router</h3>
+              <ul>
+                <li><strong>1. Fecha</strong> y <strong>2. Hora</strong> exacta de la conexión.</li>
+                <li><strong>3. IP de origen</strong> interna y <strong>4. Puerto de origen</strong> efímero.</li>
+                <li><strong>5. URL / Dominio</strong> solicitado por el host.</li>
+                <li><strong>6. IP de destino</strong> resuelta y <strong>7. Puerto utilizado</strong> (ej. 80/443).</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 08 -->
+      <section class="slide" hidden data-section="3" data-title="Roles Asociados en Forense de Red"
+        data-cues='[
+          "Cuatro perfiles técnicos explotan el análisis forense de red desde perspectivas complementarias.",
+          "Threat Hunter y Analista SOC: Cazan comunicaciones encubiertas y diferencian escaneos/DDoS del tráfico normal.",
+          "Respondedor de Incidentes y Pentester / Simulador de Amenazas: Rastrean conexiones C2 y evalúan evasión en red."
+        ]'>
+        <div class="eyebrow">03 · ROLES ASOCIADOS AL ANÁLISIS DE RED</div>
+        <h2>4 Roles que Explotan el <span class="accent">Análisis de Tráfico</span></h2>
+        <p class="lead">Desde la defensa proactiva en el SOC hasta la simulación controlada de adversarios.</p>
+        <div class="stage-body">
+          <div class="grid-4">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">CAZA PROACTIVA</div>
+              <h3>Threat Hunter</h3>
+              <p style="margin-top:8px;">Analiza PCAPs y flujos en vivo buscando comunicaciones encubiertas, puertos no estándar y exfiltración.</p>
+            </article>
+            <article class="card box step-item tone-amber" data-step="1">
+              <div class="box-num" style="color:var(--amber);">VIGILANCIA 24/7</div>
+              <h3>Analista SOC</h3>
+              <p style="margin-top:8px;">Distingue tráfico legítimo de escaneos de puertos, análisis de vulnerabilidades y ataques DDoS.</p>
+            </article>
+            <article class="card box step-item tone-rose" data-step="2">
+              <div class="box-num" style="color:var(--rose);">CONTENCIÓN</div>
+              <h3>Respondedor de Incidentes</h3>
+              <p style="margin-top:8px;">Mapea conexiones laterales entre equipos comprometidos y canales hacia servidores C2.</p>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">PERSPECTIVA OFENSIVA</div>
+              <h3>Pentester / Simulador</h3>
+              <p style="margin-top:8px;">Identifica puertos/servicios abiertos y prueba técnicas de evasión para fortalecer las reglas defensivas.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 09 -->
+      <section class="slide" hidden data-section="4" data-title="Wireshark: Arquitectura y 5 Paneles"
+        data-cues='[
+          "Iniciamos el cuarto bloque práctico: Capturadores y Analizadores de Paquetes (Wireshark y tcpdump).",
+          "Wireshark permite inspeccionar desde los bytes crudos de una trama hasta estadísticas globales de conversación.",
+          "5 Zonas de interfaz: 1. Barra de menús, 2. Filtro de visualización, 3. Lista de paquetes, 4. Encabezados por capa y 5. Hex/ASCII."
+        ]'>
+        <div class="eyebrow">04 · CAPTURADORES Y ANALIZADORES DE PAQUETES</div>
+        <h2>Wireshark: <span class="accent">Anatomía de los 5 Paneles</span> de Análisis</h2>
+        <p class="lead">Inspección gráfica multicapa desde los bytes en hexadecimal hasta las conversaciones completas.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">PANELES 1 Y 2 · CONTROL Y FILTRO</div>
+              <h3>Menús y Display Filter</h3>
+              <ul>
+                <li><strong>1. Barra de menús:</strong> Iniciar/detener captura, guardar PCAP y buscar cadenas/bytes.</li>
+                <li><strong>2. Filtro de visualización:</strong> Aísla paquetes específicos en pantalla (ej. <span class="mono">udp.port == 53 and ip.addr == 8.8.8.8</span>).</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">PANELES 3 Y 4 · FLUJO Y CAPAS</div>
+              <h3>Lista y Encabezados OSI</h3>
+              <ul>
+                <li><strong>3. Lista de paquetes:</strong> N.° paquete, tiempo, IP origen/destino, protocolo, longitud e info.</li>
+                <li><strong>4. Encabezados de paquete:</strong> Desglose desplegable desde Capa 1/2 (Ethernet) hasta Capa 7 (HTTP/DNS).</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">PANEL 5 · PAYLOAD CRUDO</div>
+              <h3>Hex Dump y ASCII</h3>
+              <ul>
+                <li><strong>5. Vista Hexadecimal y ASCII:</strong> Muestra los bytes exactos transmitidos en la trama.</li>
+                <li>Permite detectar cadenas ocultas, firmas de archivos o texto en claro.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10 -->
+      <section class="slide" hidden data-section="4" data-title="Wireshark Forense: Credenciales, Objetos y Estadísticas"
+        data-cues='[
+          "Tres técnicas forenses de alto valor en Wireshark para resolver investigaciones de red.",
+          "1. Follow TCP/HTTP Stream: Reconstruye la conversación completa revelando credenciales en texto claro.",
+          "2. Exportar Objetos HTTP/SMB/FTP: Extrae archivos, imágenes o malware transferidos por la red.",
+          "3. Estadísticas → Conversaciones: Identifica los pares de hosts con mayor intercambio de paquetes y bytes."
+        ]'>
+        <div class="eyebrow">04 · TÉCNICAS FORENSES EN WIRESHARK</div>
+        <h2>Extracción de Evidencia: <span class="accent">Streams, Objetos y Conversaciones</span></h2>
+        <p class="lead">Capacidades clave para reconstruir sesiones, recuperar archivos y detectar exfiltración.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item tone-rose" data-step="1">
+              <div class="box-num" style="color:var(--rose);">01 · SEGUIR SECUENCIA</div>
+              <h3>Follow TCP / HTTP Stream</h3>
+              <p style="margin-top:8px;">Reconstruye la conversación completa en formato ASCII. Si el protocolo no está cifrado (HTTP, Telnet, FTP), expone <strong>credenciales y comandos</strong> en texto claro.</p>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">02 · RECUPERAR ARCHIVOS</div>
+              <h3>Exportar Objetos</h3>
+              <p style="margin-top:8px;">Desde <em>Archivo → Exportar objetos</em> (HTTP, SMB, FTP-DATA, IMF) permite extraer páginas web, imágenes o binarios descargados para calcular su hash.</p>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">03 · ANOMALÍAS DE VOLUMEN</div>
+              <h3>Estadísticas de Conversaciones</h3>
+              <p style="margin-top:8px;">En <em>Estadísticas → Conversaciones</em> se identifican los hosts con mayor volumen de paquetes y bytes transferidos, delatando fugas de datos.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11 -->
+      <section class="slide" hidden data-section="4" data-title="tcpdump CLI: Captura, Filtros y Pipelines"
+        data-cues='[
+          "Cuando trabajamos por consola SSH sin interfaz gráfica, tcpdump es la herramienta esencial.",
+          "Captura y almacenamiento: Listar interfaces (-D), capturar en interfaz (-i eth0) y guardar PCAP (-w captura.pcap).",
+          "Filtros avanzados y tuberías Unix: Filtrar por IP/puerto, flags TCP (SYN/ACK), contar paquetes (--count) y encadenar con grep/cut/wc."
+        ]'>
+        <div class="eyebrow">04 · ANÁLISIS EN LÍNEA DE COMANDOS (CLI)</div>
+        <h2>Forense de Red en Consola con <span class="accent">tcpdump</span></h2>
+        <p class="lead">Captura selectiva, filtrado BPF y combinación con tuberías Unix (<span class="mono">grep</span>, <span class="mono">cut</span>, <span class="mono">wc</span>).</p>
+        <div class="stage-body">
+          <div class="grid-2">
+            <div class="card box step-item" data-step="1">
+              <div class="box-num">CAPTURA Y LECTURA PCAP</div>
+              <div class="cli-box">
+                <span class="cli-comment"># Listar interfaces disponibles</span><br>
+                <span class="cli-cmd">tcpdump -D</span><br><br>
+                <span class="cli-comment"># Capturar tráfico en eth0 y guardar en archivo .pcap</span><br>
+                <span class="cli-cmd">tcpdump -i eth0 -w captura.pcap</span><br><br>
+                <span class="cli-comment"># Leer captura guardada y filtrar DNS hacia 8.8.8.8</span><br>
+                <span class="cli-cmd">tcpdump -r captura.pcap dst 8.8.8.8 and dst port 53</span>
+              </div>
+            </div>
+            <div class="card box step-item tone-emerald" data-step="2">
+              <div class="box-num" style="color:var(--emerald);">FILTROS TCP Y PIPELINES FORENSES</div>
+              <div class="cli-box">
+                <span class="cli-comment"># Contar segmentos TCP con flags SYN+ACK (18)</span><br>
+                <span class="cli-cmd">tcpdump -r captura.pcap "tcp[tcpflags] == 18" --count</span><br><br>
+                <span class="cli-comment"># Buscar versión de navegador o archivos .png en ASCII</span><br>
+                <span class="cli-cmd">tcpdump -v -r captura.pcap | grep -i chrome</span><br>
+                <span class="cli-cmd">tcpdump -A -r captura.pcap | grep png</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: Cierre Metacognitivo e Hilo Conductor -->
+      <section class="slide" hidden data-section="4" data-title="Síntesis, Metacognición e Hilo Conductor"
+        data-cues='[
+          "Cerramos la Semana 7 sintetizando el análisis forense de red y proyectando la siguiente clase.",
+          "1. Síntesis: Evidencia de red (PCAP, sesión, alerta, estadística), IoCs, correlación y dominio de Wireshark/tcpdump.",
+          "2. Cierre Metacognitivo: Reflexionemos sobre las limitaciones del tráfico cifrado y el valor de los metadatos.",
+          "3. Hilo Conductor → Semana 8 (Act 2.3.1): ¿Qué hacemos cuando extraemos un binario sospechoso del PCAP? Análisis de Malware."
+        ]'>
+        <div class="eyebrow">04 · CIERRE DE CLASE · METACOGNICIÓN Y CONEXIÓN CURRICULAR</div>
+        <h2>Síntesis, <span class="accent">Reflexión Metacognitiva</span> e Hilo Conductor</h2>
+        <p class="lead">Consolidación del forense de red y puente directo hacia el Análisis de Malware.</p>
+        <div class="stage-body">
+          <div class="grid-3">
+            <article class="card box step-item" data-step="1">
+              <div class="box-num">01 · CONCLUSIONES DE HOY</div>
+              <h3>Ideas Fuerza de la Sesión</h3>
+              <ul>
+                <li><strong>4 Fuentes de Red:</strong> Contenido completo (PCAP), sesión (metadatos), alertas IDS y estadísticas.</li>
+                <li><strong>Correlación y IoCs:</strong> Filtrar ruido y reconstruir causa raíz mediante agregación y normalización.</li>
+                <li><strong>Wireshark + tcpdump:</strong> Análisis gráfico profundo y captura/filtrado rápido por consola.</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-amber" data-step="2">
+              <div class="box-num" style="color:var(--amber);">02 · CIERRE METACOGNITIVO</div>
+              <h3>Preguntas para Reflexionar</h3>
+              <ul>
+                <li><strong>Criterio de herramienta:</strong> ¿En qué situación operativa prefieres <span class="mono">tcpdump</span> sobre Wireshark y viceversa?</li>
+                <li><strong>Tráfico cifrado:</strong> ¿Qué pistas forenses deja una conexión maliciosa aunque el payload viaje cifrado por TLS?</li>
+                <li><strong>Autoevaluación:</strong> ¿Qué filtro de visualización o comando CLI necesito practicar en el laboratorio?</li>
+              </ul>
+            </article>
+            <article class="card box step-item tone-emerald" data-step="3">
+              <div class="box-num" style="color:var(--emerald);">03 · HILO CONDUCTOR → SEMANA 8</div>
+              <h3>Conexión con la Próxima Clase</h3>
+              <p style="margin-top:8px;">Hoy aprendimos a detectar tráfico anómalo y <strong>extraer archivos sospechosos</strong> desde una captura de red.</p>
+              <ul>
+                <li><strong>Próxima sesión (Act 2.3.1):</strong> Tomaremos ese archivo malicioso y aplicaremos <strong>Análisis de Malware</strong> (estático, dinámico y en sandboxes aislados) para entender su comportamiento e indicadores.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Live Narrative Caption Bar -->
+    <div id="captionBar" aria-live="polite">
+      <span id="captionText">Cargando guion narrativo...</span>
+      <div class="step-dots" id="stepPips" aria-label="Progreso de pasos de la lámina"></div>
+    </div>
+
+    <!-- Outline Popover -->
+    <div id="menuScrim" hidden aria-hidden="true"></div>
+    <aside id="outline" role="dialog" aria-modal="true" aria-labelledby="outlineTitle" hidden>
+      <div class="outline-heading">
+        <h3 id="outlineTitle" style="font-size:16px;">Temario · Investigación de Evidencias de Red (Act 2.2.1)</h3>
+        <button id="closeMenu" type="button" class="control" style="height:30px; padding:0 10px;">×</button>
+      </div>
+      <div id="outlineSections"></div>
+    </aside>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-left">
+        <span>OCY1105 · SEMANA 07 · ACT 2.2.1</span>
+        <span><kbd>Espacio</kbd> paso</span>
+        <span><kbd>←</kbd><kbd>→</kbd> lámina</span>
+        <span><kbd>M</kbd> temario</span>
+      </div>
+
+      <div class="anim-controls">
+        <button id="resetStepBtn" class="control" type="button" title="Reiniciar animación de esta lámina (R)">↺ Reiniciar</button>
+        <button id="nextStepBtn" class="btn-step-primary" type="button" title="Avanzar siguiente paso de animación (Espacio)">
+          <span id="nextStepLabel">Siguiente paso (1/2)</span>
+          <span>▶</span>
+        </button>
+      </div>
+
+      <div class="footer-right">
+        <span id="pageCount">01 / 12</span>
+        <button id="prevButton" class="control nav-arrow" type="button" aria-label="Lámina anterior">←</button>
+        <button id="nextButton" class="control nav-arrow" type="button" aria-label="Lámina siguiente">→</button>
+      </div>
+    </footer>
+
+    <div class="progress-track" aria-hidden="true">
+      <div id="progress"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const BASE_WIDTH = 1280;
+  const BASE_HEIGHT = 720;
+
+  const viewport = document.getElementById("viewport");
+  const canvas = document.getElementById("canvas");
+  const slides = Array.from(document.querySelectorAll(".slide"));
+
+  const menuButton = document.getElementById("menuButton");
+  const outline = document.getElementById("outline");
+  const scrim = document.getElementById("menuScrim");
+  const closeMenuButton = document.getElementById("closeMenu");
+  const outlineSections = document.getElementById("outlineSections");
+
+const captionToggleButton = document.getElementById("captionToggleButton");
+  const captionBar = document.getElementById("captionBar");
+  const captionText = document.getElementById("captionText");
+  const stepPips = document.getElementById("stepPips");
+
+  const nextStepBtn = document.getElementById("nextStepBtn");
+  const nextStepLabel = document.getElementById("nextStepLabel");
+  const resetStepBtn = document.getElementById("resetStepBtn");
+
+  const sectionLabel = document.getElementById("sectionLabel");
+  const pageCount = document.getElementById("pageCount");
+  const progress = document.getElementById("progress");
+  const prevButton = document.getElementById("prevButton");
+  const nextButton = document.getElementById("nextButton");
+  const fullscreenButton = document.getElementById("fullscreenButton");
+
+  const sectionTitles = {"1":"01 · Fundamentos del Forense de Red y Ataques Comunes","2":"02 · Indicadores de Compromiso (IoC), Evidencia y Correlación","3":"03 · Análisis de Logs de IDS/Routers y Roles Asociados","4":"04 · Capturadores y Analizadores: Wireshark y tcpdump"};
+
+  let currentSlide = 0;
+  let currentStep = 0;
+  let maxStepsForSlide = 0;
+  let menuOpen = false;
+  let captionsVisible = true;
+  let resizeFrame = 0;
+
+  const pad = n => String(n).padStart(2, "0");
+
+  function fitCanvas() {
+    const w = viewport.clientWidth;
+    const h = viewport.clientHeight;
+    if (!w || !h) return;
+    const scale = Math.min(w / BASE_WIDTH, h / BASE_HEIGHT);
+    canvas.style.left = `${(w - BASE_WIDTH * scale) / 2}px`;
+    canvas.style.top = `${(h - BASE_HEIGHT * scale) / 2}px`;
+    canvas.style.transform = `scale(${scale})`;
+  }
+
+  function scheduleFit() {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(fitCanvas);
+  }
+
+  function getSlideCues(slide) {
+    try { return JSON.parse(slide.dataset.cues || "[]"); } catch { return []; }
+  }
+
+  function getMaxStep(slide) {
+    const items = Array.from(slide.querySelectorAll("[data-step]"));
+    if (!items.length) return 0;
+    return Math.max(...items.map(el => Number(el.dataset.step) || 0));
+  }
+
+  function applyStepState() {
+    const slide = slides[currentSlide];
+    const items = Array.from(slide.querySelectorAll("[data-step]"));
+    const cues = getSlideCues(slide);
+
+    items.forEach(el => {
+      const stepNum = Number(el.dataset.step) || 0;
+      el.classList.toggle("is-revealed", stepNum <= currentStep);
+      el.classList.toggle("is-current", stepNum === currentStep && currentStep > 0);
+    });
+
+    const activeCue = cues[currentStep] || cues[cues.length - 1] || slide.dataset.title;
+    captionText.textContent = activeCue;
+
+    stepPips.innerHTML = "";
+    for (let s = 0; s <= maxStepsForSlide; s++) {
+      const pip = document.createElement("span");
+      pip.className = "step-pip";
+      if (s < currentStep) pip.classList.add("is-done");
+      if (s === currentStep) pip.classList.add("is-now");
+      stepPips.appendChild(pip);
+    }
+
+    if (maxStepsForSlide === 0) {
+      nextStepLabel.textContent = "Lámina completa";
+      nextStepBtn.disabled = true;
+    } else if (currentStep < maxStepsForSlide) {
+      nextStepLabel.textContent = `Siguiente paso (${currentStep + 1}/${maxStepsForSlide})`;
+      nextStepBtn.disabled = false;
+    } else {
+      nextStepLabel.textContent = "Animación completa ✓";
+      nextStepBtn.disabled = true;
+    }
+
+}
+
+function nextStep() {
+    if (currentStep < maxStepsForSlide) { currentStep++; applyStepState(); }
+    else if (currentSlide < slides.length - 1) { goToSlide(currentSlide + 1); }
+  }
+
+  function resetSteps() { currentStep = 0; applyStepState(); }
+
+  function goToSlide(index, revealAll = false) {
+    currentSlide = Math.max(0, Math.min(index, slides.length - 1));
+    slides.forEach((s, idx) => { s.hidden = idx !== currentSlide; });
+
+    const slide = slides[currentSlide];
+    maxStepsForSlide = getMaxStep(slide);
+    currentStep = revealAll ? maxStepsForSlide : 0;
+
+    const sec = slide.dataset.section;
+    sectionLabel.textContent = `TEMA ${pad(sec)} · ${pad(currentSlide + 1)}/${pad(slides.length)}`;
+    pageCount.textContent = `${pad(currentSlide + 1)} / ${pad(slides.length)}`;
+    progress.style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+
+    prevButton.disabled = currentSlide === 0;
+    nextButton.disabled = currentSlide === slides.length - 1;
+
+    document.querySelectorAll(".slide-dot").forEach(btn => {
+      if (Number(btn.dataset.index) === currentSlide) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
+    });
+
+    applyStepState();
+  }
+
+  function buildOutline() {
+    const sections = [...new Set(slides.map(s => s.dataset.section))];
+    sections.forEach(sec => {
+      const group = document.createElement("div");
+      group.className = "outline-section";
+
+      const label = document.createElement("div");
+      label.className = "outline-section-label";
+      label.textContent = `BLOQUE TEMÁTICO ${pad(sec)}`;
+
+      const title = document.createElement("div");
+      title.className = "outline-section-title";
+      title.textContent = sectionTitles[sec] || `Tema ${sec}`;
+
+      const row = document.createElement("div");
+      row.className = "outline-circles";
+
+      slides.forEach((slide, idx) => {
+        if (slide.dataset.section !== sec) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slide-dot";
+        btn.dataset.index = String(idx);
+        btn.title = `${pad(idx + 1)} · ${slide.dataset.title}`;
+        btn.textContent = pad(idx + 1);
+        btn.addEventListener("click", () => { goToSlide(idx); setMenu(false); });
+        row.appendChild(btn);
+      });
+
+      group.append(label, title, row);
+      outlineSections.appendChild(group);
+    });
+  }
+
+  function setMenu(open) {
+    menuOpen = open;
+    outline.hidden = !open;
+    scrim.hidden = !open;
+    menuButton.setAttribute("aria-expanded", String(open));
+  }
+
+  function toggleCaptions() {
+    captionsVisible = !captionsVisible;
+    captionBar.hidden = !captionsVisible;
+    captionToggleButton.classList.toggle("is-active", captionsVisible);
+    captionToggleButton.querySelector("span").textContent = captionsVisible ? "💬 Guion: ON" : "💬 Guion: OFF";
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (viewport.requestFullscreen) await viewport.requestFullscreen();
+    } catch {}
+    scheduleFit();
+  }
+
+  nextStepBtn.addEventListener("click", nextStep);
+  resetStepBtn.addEventListener("click", resetSteps);
+  prevButton.addEventListener("click", () => goToSlide(currentSlide - 1));
+  nextButton.addEventListener("click", () => goToSlide(currentSlide + 1));
+
+  menuButton.addEventListener("click", () => setMenu(!menuOpen));
+  closeMenuButton.addEventListener("click", () => setMenu(false));
+  scrim.addEventListener("click", () => setMenu(false));
+
+captionToggleButton.addEventListener("click", toggleCaptions);
+  fullscreenButton.addEventListener("click", toggleFullscreen);
+
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key === "escape") { if (menuOpen) setMenu(false); return; }
+    if (key === "m") { e.preventDefault(); setMenu(!menuOpen); return; }
+if (key === "g") { e.preventDefault(); toggleCaptions(); return; }
+    if (key === "f") { e.preventDefault(); toggleFullscreen(); return; }
+    if (key === "r") { e.preventDefault(); resetSteps(); return; }
+    if (e.code === "Space") { e.preventDefault(); nextStep(); return; }
+    if (key === "arrowright" || key === "pagedown") { e.preventDefault(); goToSlide(currentSlide + 1); }
+    else if (key === "arrowleft" || key === "pageup") { e.preventDefault(); goToSlide(currentSlide - 1); }
+    else if (key === "home") { e.preventDefault(); goToSlide(0); }
+    else if (key === "end") { e.preventDefault(); goToSlide(slides.length - 1); }
+  });
+
+  window.addEventListener("resize", scheduleFit);
+  document.addEventListener("fullscreenchange", scheduleFit);
+  if ("ResizeObserver" in window) new ResizeObserver(scheduleFit).observe(viewport);
+
+  buildOutline();
+  goToSlide(0);
+  fitCanvas();
+})();
+</script>
+</body>
+</html>
